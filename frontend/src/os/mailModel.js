@@ -73,7 +73,8 @@ const OPENING = {
 /** The plain summary at the top of the inspector, when the API has none of its own. */
 export function explain(inspect) {
   if (inspect.explanation) return inspect.explanation;
-  const strongest = inspect.signals.slice(0, 2).map((s) => s.detail?.replace(/[.\s]+$/, '')).filter(Boolean);
+  // The text model's score is in the signal list. It does not help in a plain summary.
+  const strongest = inspect.signals.filter((s) => !/classifier|probability/i.test(s.detail ?? '')).slice(0, 2).map((s) => s.detail?.replace(/[.\s]+$/, '')).filter(Boolean);
   return [OPENING[inspect.verdict] ?? 'This email has no score yet.', ...strongest.map((d) => `${d}.`)].join(' ');
 }
 

@@ -45,6 +45,12 @@ test('the inspector accepts flat and nested answers', () => {
   for (const key of ['from', 'spf', 'link_text', 'link_url', 'campaign_id', 'case_ids', 'signals']) assert.deepEqual(nested[key], flat[key]);
 });
 
+test('the plain summary uses the strongest signals but not the text model', () => {
+  const text = m.explain({ verdict: 'phishing', signals: [{ name: 'a', detail: 'Text classifier probability 0.78' }, { name: 'b', detail: 'The link goes elsewhere' }] });
+  assert.match(text, /^This email looks like phishing.*The link goes elsewhere\.$/);
+  assert.equal(m.explain({ explanation: 'From the API.', signals: [] }), 'From the API.');
+});
+
 test('mock emails match contract v3', () => {
   const byId = new Map(mails.map((x) => [x.event_id, x]));
   assert.equal(byId.size, mails.length);

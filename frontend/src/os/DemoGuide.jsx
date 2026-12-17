@@ -6,7 +6,7 @@ const stepsFor = (campaign, eventId, caseId) => [
   { title: 'Open Mail', text: 'Meera got an email from "IT Support". It looks normal at first.', open: ['mail', { id: eventId }], target: 'inspect' },
   { title: 'Inspect the fake helpdesk', text: 'The link text shows our site, but it goes to a look-alike. The bars show what each signal adds.', open: ['mail', { id: eventId, inspect: true }], target: 'link' },
   { title: 'Open the campaign', text: `${campaign?.stats.sent ?? 0} people got the same email and ${campaign?.stats.clicked ?? 0} clicked. They were tricked, so they need help.`, open: ['campaigns', { id: campaign?.campaign_id }], target: 'quarantine' },
-  { title: 'Link it to the case', text: 'The timeline shows the fake email first, then the strange logins, then the uploads.', open: ['cases', { id: caseId }], target: 'timeline' },
+  { title: 'Link it to the case', text: 'The timeline shows the fake email first, then the strange logins, then the uploads.', open: ['cases', { id: caseId }], target: 'phishing-event', fallback: 'timeline' },
   { title: 'Quarantine the sender', text: 'Press Quarantine sender. The threat count at the top goes down.', open: ['campaigns', { id: campaign?.campaign_id }], target: 'quarantine' },
   { title: 'Make the call', text: 'Meera is a victim, so choose Clear. Pin evidence first. Containing the sender gives 15 points.', open: ['notepad', { id: caseId }], target: 'call' },
 ];
@@ -31,12 +31,12 @@ export default function DemoGuide({ open, onClose }) {
     // The window may still be loading, so keep looking for the target.
     let shown = null;
     const look = () => {
-      const target = document.querySelector(`[data-guide="${step.target}"]`);
+      const target = document.querySelector(`[data-guide="${step.target}"]`) ?? document.querySelector(`[data-guide="${step.fallback}"]`);
       if (target === shown) return;
       shown?.removeAttribute('data-guided');
       shown = target;
       target?.setAttribute('data-guided', '');
-      target?.scrollIntoView({ block: 'nearest' });
+      target?.scrollIntoView({ block: step.fallback ? 'center' : 'nearest' });
     };
     const timer = setInterval(look, 250);
     return () => {

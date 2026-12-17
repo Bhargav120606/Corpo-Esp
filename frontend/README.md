@@ -38,6 +38,33 @@ In demo mode:
 - "Verify chain" checks that each item links to the one before it. The live API also hashes the raw logs again.
 - "Download report" builds the Markdown in the browser.
 
+## ShieldOS (CP2)
+
+`#/os` is a fake office desktop that puts every screen in a window. "Start investigation" on the intro opens it. All old addresses still work as full pages.
+
+### Demo path (about 3 minutes)
+
+1. Intro, then "Start investigation". Click to skip the start-up.
+2. A note says that someone reported an email. Press "Open Mail".
+3. Press "Inspect". Show the red link mismatch, SPF and DKIM, and the signal bars.
+4. Press "Open campaign": 8 sent, 2 clicked, 1 reported.
+5. Open the linked case, then "Watch the replay": the fake email, the click, then the intruder.
+6. Back in Campaigns, press "Quarantine sender". The threat count goes down.
+7. Open Notepad, tick the evidence, choose Clear, "File your call". The score shows 15 points for "Contained".
+
+The "Demo guide" button opens the same steps one by one.
+
+| Path | Job |
+|---|---|
+| `src/os/windowModel.js` | Window rules as plain functions: open, close, minimise, focus, move |
+| `src/os/apps/registry.js` | The list of apps. Add a line here, a view in `views.js` and an icon in `AppIcon.jsx` |
+| `src/os/links.js` | Turns an old address such as `#/cases/CASE-001` into an app, so old links open windows |
+| `src/os/mailModel.js` | Link mismatch, folders, domain age. Also accepts small differences in the inspect answer |
+| `src/story/pixel/cast.js` | Draws the office cast from each job. Names and jobs are a copy of `employees.csv` |
+| `scripts/mock-mail.mjs` | The demo emails and campaigns. Run `npm run mock` after a change |
+
+If the API has no mail or campaign endpoints yet, those apps show an empty list. In demo mode a quarantine lasts until the page is reloaded. A live quarantine is saved by the server, so clear `output/quarantine.json` before you give the demo again.
+
 ## Story mode
 
 The address `/` opens the story intro. "Classic view" on any story screen goes back to the dashboard, and the "Detective office" tab goes the other way.

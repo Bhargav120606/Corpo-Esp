@@ -42,7 +42,7 @@ export default function Timeline({ events, flagged }) {
             {list.map((e) => {
               const alertIds = flagged.get(e.event_id);
               return (
-                <li key={`${e.event_id} ${e.kind ?? ''}`} className={alertIds ? 'event event-flagged' : 'event'}>
+                <li key={`${e.event_id} ${e.kind ?? ''}`} className={alertIds ? 'event event-flagged' : 'event'} data-guide={e.kind === 'phishing_email' ? 'phishing-event' : undefined}>
                   <time dateTime={e.timestamp}>{formatTime(e.timestamp)}</time>
                   <span className="event-icon" title={sourceLabel(e.source)}><SourceIcon source={e.source} /></span>
                   <div className="event-text">
