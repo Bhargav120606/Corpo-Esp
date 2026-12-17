@@ -701,7 +701,7 @@
     "first_seen": "2026-12-03T01:24:19+05:30",
     "last_seen": "2026-12-03T19:30:00+05:30",
     "title": "Anomalous daily pattern for E007 on 2026-12-03 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (194190.86 vs threshold 5.43) flagged employee E007 on 2026-12-03, driven by after-hours activity events (313, 4.5x std), external email attachment volume (KB) (6735, 4.5x std), confidential pages printed (46, 4.5x std)."
+    "explanation": "Autoencoder reconstruction error (1403284.61 vs threshold 120.92) flagged employee E007 on 2026-12-03, driven by after-hours activity events (313, 4.5x std), external email attachment volume (KB) (6735, 4.5x std), confidential pages printed (46, 4.5x std)."
   },
   {
     "alert_id": "A-0003",
@@ -1105,7 +1105,7 @@
     "first_seen": "2026-12-05T01:23:34+05:30",
     "last_seen": "2026-12-05T03:25:00+05:30",
     "title": "Anomalous daily pattern for E016 on 2026-12-05 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (3209750105.49 vs threshold 5.43) flagged employee E016 on 2026-12-05, driven by logins from new or foreign locations (7, 5.4x std), after-hours activity events (11, 5.4x std), failed login attempts (6, 5.4x std)."
+    "explanation": "Autoencoder reconstruction error (146153676703.92 vs threshold 120.92) flagged employee E016 on 2026-12-05, driven by logins from new or foreign locations (7, 5.4x std), after-hours activity events (11, 5.4x std), failed login attempts (6, 5.4x std)."
   },
   {
     "alert_id": "A-0007",
@@ -1269,7 +1269,7 @@
     "first_seen": "2026-12-07T01:55:09+05:30",
     "last_seen": "2026-12-07T19:54:56+05:30",
     "title": "Anomalous daily pattern for E011 on 2026-12-07 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (10946.65 vs threshold 5.43) flagged employee E011 on 2026-12-07, driven by USB data copied (MB) (1210, 5.4x std), unregistered USB events (4, 5.4x std), external email attachment volume (KB) (465, 0.5x std)."
+    "explanation": "Autoencoder reconstruction error (1952911.57 vs threshold 120.92) flagged employee E011 on 2026-12-07, driven by USB data copied (MB) (1210, 5.4x std), unregistered USB events (4, 5.4x std), external email attachment volume (KB) (465, 0.5x std)."
   },
   {
     "alert_id": "A-0011",
@@ -1349,6 +1349,64 @@
   },
   {
     "alert_id": "A-0013",
+    "detector": "ml_autoencoder",
+    "detector_type": "autoencoder",
+    "severity": "medium",
+    "score": 0.62,
+    "employee_id": "E002",
+    "event_ids": [
+      "n-00025",
+      "e-00047",
+      "f-00057",
+      "f-00058",
+      "l-00097",
+      "p-00109",
+      "f-00113",
+      "f-00154",
+      "f-00200",
+      "n-00239",
+      "f-00334",
+      "e-00455",
+      "f-00533",
+      "n-00579",
+      "n-00609",
+      "n-00614",
+      "f-00624",
+      "f-00641",
+      "n-00648",
+      "e-00692",
+      "p-00715",
+      "e-00737",
+      "n-00764",
+      "f-00807",
+      "n-00832",
+      "f-00839",
+      "n-00841",
+      "f-00842",
+      "f-00868",
+      "n-00872",
+      "f-00879",
+      "f-00885",
+      "f-00914",
+      "n-00948",
+      "e-00953",
+      "f-00967",
+      "f-00982",
+      "f-00998",
+      "f-01011",
+      "f-01012",
+      "f-01013",
+      "f-01014",
+      "e-01015",
+      "f-01016"
+    ],
+    "first_seen": "2026-11-16T01:44:01+05:30",
+    "last_seen": "2026-11-16T20:25:52+05:30",
+    "title": "Anomalous daily pattern for E002 on 2026-11-16 (Autoencoder)",
+    "explanation": "Autoencoder reconstruction error (211.52 vs threshold 120.92) flagged employee E002 on 2026-11-16, driven by after-hours activity events (5, 3.2x std), outbound external emails (3, 2.0x std), external email attachment volume (KB) (814, 1.8x std)."
+  },
+  {
+    "alert_id": "A-0014",
     "detector": "ml_isolation_forest",
     "detector_type": "isolation_forest",
     "severity": "medium",
@@ -1393,7 +1451,7 @@
     "explanation": "Employee E025 had an anomalous activity profile on 2026-11-20 compared to their own history, driven by external email attachment volume (KB) (4207, 3.3x std above baseline), outbound external emails (5, 2.6x std above baseline)."
   },
   {
-    "alert_id": "A-0014",
+    "alert_id": "A-0015",
     "detector": "ml_isolation_forest",
     "detector_type": "isolation_forest",
     "severity": "medium",
@@ -1457,7 +1515,7 @@
     "explanation": "Employee E009 had an anomalous activity profile on 2026-11-23 compared to their own history, driven by external email attachment volume (KB) (2265, 5.4x std above baseline), failed login attempts (1, 3.0x std above baseline), confidential file downloads (2, 2.2x std above baseline)."
   },
   {
-    "alert_id": "A-0015",
+    "alert_id": "A-0016",
     "detector": "ml_isolation_forest",
     "detector_type": "isolation_forest",
     "severity": "medium",
@@ -1525,7 +1583,7 @@
     "explanation": "Employee E002 had an anomalous activity profile on 2026-11-23 compared to their own history, driven by confidential file downloads (4, 4.6x std above baseline), total file downloads (7, 4.0x std above baseline), after-hours activity events (4, 2.3x std above baseline)."
   },
   {
-    "alert_id": "A-0016",
+    "alert_id": "A-0017",
     "detector": "ml_autoencoder",
     "detector_type": "autoencoder",
     "severity": "medium",
@@ -1590,10 +1648,10 @@
     "first_seen": "2026-11-23T01:58:46+05:30",
     "last_seen": "2026-11-23T20:51:34+05:30",
     "title": "Anomalous daily pattern for E002 on 2026-11-23 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (25.78 vs threshold 5.43) flagged employee E002 on 2026-11-23, driven by confidential file downloads (4, 4.6x std), total file downloads (7, 4.0x std), after-hours activity events (4, 2.3x std)."
+    "explanation": "Autoencoder reconstruction error (138.47 vs threshold 120.92) flagged employee E002 on 2026-11-23, driven by confidential file downloads (4, 4.6x std), total file downloads (7, 4.0x std), after-hours activity events (4, 2.3x std)."
   },
   {
-    "alert_id": "A-0017",
+    "alert_id": "A-0018",
     "detector": "ml_isolation_forest",
     "detector_type": "isolation_forest",
     "severity": "medium",
@@ -1641,54 +1699,6 @@
     "explanation": "Employee E025 had an anomalous activity profile on 2026-11-24 compared to their own history, driven by after-hours activity events (3, 3.2x std above baseline), outbound external emails (4, 1.9x std above baseline), external email attachment volume (KB) (2133, 1.4x std above baseline)."
   },
   {
-    "alert_id": "A-0018",
-    "detector": "ml_autoencoder",
-    "detector_type": "autoencoder",
-    "severity": "medium",
-    "score": 0.62,
-    "employee_id": "E025",
-    "event_ids": [
-      "n-06085",
-      "l-06182",
-      "e-06301",
-      "e-06303",
-      "f-06341",
-      "n-06352",
-      "n-06360",
-      "n-06379",
-      "f-06395",
-      "n-06415",
-      "e-06420",
-      "e-06442",
-      "f-06451",
-      "n-06462",
-      "e-06472",
-      "n-06484",
-      "f-06486",
-      "f-06498",
-      "f-06505",
-      "n-06511",
-      "n-06640",
-      "e-06698",
-      "n-06723",
-      "f-06750",
-      "f-06761",
-      "e-06823",
-      "n-06829",
-      "e-06908",
-      "e-06925",
-      "f-06947",
-      "f-07071",
-      "f-07102",
-      "e-07105",
-      "f-07107"
-    ],
-    "first_seen": "2026-11-24T01:17:40+05:30",
-    "last_seen": "2026-11-24T20:26:44+05:30",
-    "title": "Anomalous daily pattern for E025 on 2026-11-24 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (5.65 vs threshold 5.43) flagged employee E025 on 2026-11-24, driven by after-hours activity events (3, 3.2x std), outbound external emails (4, 1.9x std), external email attachment volume (KB) (2133, 1.4x std)."
-  },
-  {
     "alert_id": "A-0019",
     "detector": "ml_autoencoder",
     "detector_type": "autoencoder",
@@ -1734,7 +1744,7 @@
     "first_seen": "2026-11-26T01:54:25+05:30",
     "last_seen": "2026-11-26T22:41:55+05:30",
     "title": "Anomalous daily pattern for E012 on 2026-11-26 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (19.08 vs threshold 5.43) flagged employee E012 on 2026-11-26, driven by after-hours activity events (10, 5.4x std), outbound external emails (1, 2.2x std)."
+    "explanation": "Autoencoder reconstruction error (1068.15 vs threshold 120.92) flagged employee E012 on 2026-11-26, driven by after-hours activity events (10, 5.4x std), outbound external emails (1, 2.2x std)."
   },
   {
     "alert_id": "A-0020",
@@ -2220,10 +2230,53 @@
     "first_seen": "2026-12-02T01:05:38+05:30",
     "last_seen": "2026-12-02T17:53:59+05:30",
     "title": "Anomalous daily pattern for E001 on 2026-12-02 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (3187.80 vs threshold 5.43) flagged employee E001 on 2026-12-02, driven by confidential file downloads (201, 5.4x std), total file downloads (201, 5.4x std), outbound external emails (2, 1.4x std)."
+    "explanation": "Autoencoder reconstruction error (41909.52 vs threshold 120.92) flagged employee E001 on 2026-12-02, driven by confidential file downloads (201, 5.4x std), total file downloads (201, 5.4x std), outbound external emails (2, 1.4x std)."
   },
   {
     "alert_id": "A-0022",
+    "detector": "email_shield",
+    "detector_type": "email_shield",
+    "severity": "medium",
+    "score": 0.7172,
+    "employee_id": "E016",
+    "event_ids": [
+      "e-15523"
+    ],
+    "first_seen": "2026-12-04 15:12:00+05:30",
+    "last_seen": "2026-12-04 15:12:00+05:30",
+    "title": "Phishing email from it-support@dundermifflin-helpdesk.example: Your password expires today, verify now",
+    "explanation": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example; Urgency wording detected (expires today, verify now, password expires); First day seeing sender domain dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (expires today, verify now, password expires)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (password)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.2342,
+        "detail": "TF-IDF text classifier phishing probability 0.78"
+      }
+    ]
+  },
+  {
+    "alert_id": "A-0023",
     "detector": "ml_isolation_forest",
     "detector_type": "isolation_forest",
     "severity": "medium",
@@ -2297,80 +2350,6 @@
     "explanation": "Employee E013 had an anomalous activity profile on 2026-12-07 compared to their own history, driven by total file downloads (5, 3.1x std above baseline), after-hours activity events (3, 2.8x std above baseline), confidential file downloads (2, 2.0x std above baseline)."
   },
   {
-    "alert_id": "A-0023",
-    "detector": "ml_autoencoder",
-    "detector_type": "autoencoder",
-    "severity": "medium",
-    "score": 0.62,
-    "employee_id": "E013",
-    "event_ids": [
-      "n-15808",
-      "n-15854",
-      "f-15873",
-      "l-15885",
-      "f-15896",
-      "f-15901",
-      "n-15920",
-      "f-15931",
-      "f-15949",
-      "f-15966",
-      "n-15972",
-      "f-15983",
-      "e-15993",
-      "f-16025",
-      "f-16029",
-      "n-16033",
-      "f-16060",
-      "f-16084",
-      "f-16104",
-      "f-16123",
-      "f-16132",
-      "f-16148",
-      "f-16161",
-      "e-16166",
-      "f-16180",
-      "f-16182",
-      "f-16206",
-      "f-16225",
-      "f-16229",
-      "f-16253",
-      "e-16259",
-      "n-16261",
-      "n-16272",
-      "f-16309",
-      "f-16342",
-      "n-16349",
-      "n-16392",
-      "f-16439",
-      "f-16441",
-      "f-16452",
-      "f-16480",
-      "n-16492",
-      "f-16513",
-      "f-16533",
-      "f-16534",
-      "n-16580",
-      "f-16591",
-      "f-16614",
-      "f-16648",
-      "f-16661",
-      "f-16692",
-      "n-16739",
-      "f-16736",
-      "f-16735",
-      "f-16734",
-      "f-16745",
-      "e-16746",
-      "f-16747",
-      "f-16800",
-      "f-16803"
-    ],
-    "first_seen": "2026-12-07T01:53:48+05:30",
-    "last_seen": "2026-12-07T20:59:32+05:30",
-    "title": "Anomalous daily pattern for E013 on 2026-12-07 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (6.65 vs threshold 5.43) flagged employee E013 on 2026-12-07, driven by total file downloads (5, 3.1x std), after-hours activity events (3, 2.8x std), confidential file downloads (2, 2.0x std)."
-  },
-  {
     "alert_id": "A-0024",
     "detector": "ml_autoencoder",
     "detector_type": "autoencoder",
@@ -2414,6 +2393,50 @@
     "first_seen": "2026-12-10T01:25:35+05:30",
     "last_seen": "2026-12-10T20:35:22+05:30",
     "title": "Anomalous daily pattern for E025 on 2026-12-10 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (48.34 vs threshold 5.43) flagged employee E025 on 2026-12-10, driven by USB data copied (MB) (28, 5.4x std), after-hours activity events (2, 1.4x std)."
+    "explanation": "Autoencoder reconstruction error (1028.81 vs threshold 120.92) flagged employee E025 on 2026-12-10, driven by USB data copied (MB) (28, 5.4x std), after-hours activity events (2, 1.4x std)."
+  },
+  {
+    "alert_id": "A-0025",
+    "detector": "ml_autoencoder",
+    "detector_type": "autoencoder",
+    "severity": "medium",
+    "score": 0.62,
+    "employee_id": "E015",
+    "event_ids": [
+      "n-19728",
+      "l-19847",
+      "e-19867",
+      "n-19890",
+      "e-19901",
+      "e-19984",
+      "n-20001",
+      "e-20045",
+      "f-20046",
+      "f-20055",
+      "f-20070",
+      "e-20178",
+      "n-20197",
+      "n-20220",
+      "n-20240",
+      "e-20296",
+      "n-20302",
+      "n-20357",
+      "n-20444",
+      "n-20469",
+      "f-20481",
+      "f-20503",
+      "f-20507",
+      "u-20538",
+      "u-20541",
+      "e-20545",
+      "e-20577",
+      "f-20592",
+      "f-20684",
+      "e-20675"
+    ],
+    "first_seen": "2026-12-11T01:04:49+05:30",
+    "last_seen": "2026-12-11T17:53:59+05:30",
+    "title": "Anomalous daily pattern for E015 on 2026-12-11 (Autoencoder)",
+    "explanation": "Autoencoder reconstruction error (384.82 vs threshold 120.92) flagged employee E015 on 2026-12-11, driven by USB data copied (MB) (17, 5.4x std), external email attachment volume (KB) (658, 0.8x std)."
   }
 ]

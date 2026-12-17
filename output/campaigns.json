@@ -1,0 +1,30 @@
+[
+  {
+    "campaign_id": "CAMP-001",
+    "kind": "phishing_campaign",
+    "sender": "",
+    "sender_domain": "",
+    "subject": "Your password expires today, verify now",
+    "first_seen": "2026-12-04T15:12:00+05:30",
+    "risk": 0.72,
+    "recipients": [
+      {
+        "employee_id": "E016",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-15523"
+      }
+    ],
+    "stats": {
+      "sent": 1,
+      "clicked": 0,
+      "reported": 0
+    },
+    "linked_case_ids": [],
+    "domain_info": {
+      "registered_date": "",
+      "note_public": ""
+    },
+    "quarantined": false
+  }
+]

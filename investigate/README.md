@@ -1,4 +1,4 @@
-# Branch Shield Forensics — Investigate (`investigate/`)
+# Branch Shield Forensics - Investigate (`investigate/`)
 
 Correlation, timeline reconstruction, person-of-interest scoring, tamper-evident SHA-256 evidence chaining, Markdown reporting, and HTTP API.
 
@@ -10,10 +10,10 @@ pip install -r investigate/requirements.txt
 
 ## Run Commands
 
-Build `output/cases.json` from generated CSVs and `output/alerts.json`:
+Build `output/cases.json` and `output/campaigns.json` from generated CSVs, `output/alerts.json`, and optional `output/mail_scores.json`:
 
 ```bash
-python -m investigate.build --data data/generated --alerts output/alerts.json --out output/cases.json
+python -m investigate.build --data data/generated --alerts output/alerts.json --out output/cases.json --campaigns-out output/campaigns.json
 ```
 
 Start the FastAPI server on port 8000:
@@ -38,9 +38,14 @@ pytest investigate/tests
 - `GET /api/cases/{case_id}/verify` — recomputes the SHA-256 evidence chain from raw CSVs
 - `GET /api/eval` — evaluation metrics from `output/eval.json`
 - `POST /api/run` — runs `detect.run` then `investigate.build` and returns alert/case counts
-- `GET /api/story` — returns `data/generated/story.json` with `stance` and `secret` stripped (`{}` if missing)
-- `POST /api/cases/{case_id}/interrogate` — forwards suspect questioning to `agents.suspect.answer` (returns `501` if not installed)
-- `POST /api/cases/{case_id}/accuse` — scores the investigator's final call (`accuse` / `clear` / `need_more`), evidence citations, chain verification, and interview
+- `GET /api/mail?employee_id=&verdict=` - list emails joined with metadata and `mail_scores.json`
+- `GET /api/mail/{event_id}/inspect` - full email headers, link mismatch, signals, domain info, and linked campaigns/cases
+- `GET /api/campaigns` and `GET /api/campaigns/{id}` - list or inspect phishing and impersonation campaigns
+- `POST /api/campaigns/{id}/quarantine` - idempotently quarantine a campaign (persisted to `output/quarantine.json`)
+- `POST /api/campaigns/{id}/warn` - record awareness warnings for campaign recipients (persisted to `output/warnings.json`)
+- `GET /api/story` - returns `data/generated/story.json` with `stance` and `secret` stripped (`{}` if missing)
+- `POST /api/cases/{case_id}/interrogate` - forwards suspect questioning to `agents.suspect.answer` (returns `501` if not installed)
+- `POST /api/cases/{case_id}/accuse` - scores the investigator's final call (verdict 40, evidence 25 or 40 if no campaigns, chain 10, interviewed 10, contained 15)
 
 ## Scoring Formula (`investigate/scoring.py`)
 

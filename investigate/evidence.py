@@ -26,8 +26,19 @@ def compute_evidence_hash(prev_hash: str, raw_row: Dict[str, str]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def _select_key_event_ids(case: CaseDraft, limit: int = MAX_KEY_EVIDENCE) -> Set[str]:
-    """Select up to ``limit`` event_ids from the highest-severity alerts."""
+def _select_key_event_ids(
+    case: CaseDraft,
+    limit: int = MAX_KEY_EVIDENCE,
+    extra_key_event_ids: Set[str] | None = None,
+) -> Set[str]:
+    """Select up to ``limit`` event_ids, prioritizing lure and high-severity alerts."""
+    key_ids: Set[str] = set()
+    if extra_key_event_ids:
+        for ev_id in sorted(extra_key_event_ids):
+            key_ids.add(ev_id)
+            if len(key_ids) >= limit:
+                return key_ids
+
     ranked_alerts = sorted(
         case.alerts,
         key=lambda a: (
@@ -36,7 +47,6 @@ def _select_key_event_ids(case: CaseDraft, limit: int = MAX_KEY_EVIDENCE) -> Set
             str(a.get("first_seen", "")),
         ),
     )
-    key_ids: Set[str] = set()
     for alert in ranked_alerts:
         for ev_id in alert.get("event_ids", []):
             key_ids.add(ev_id)
@@ -48,8 +58,9 @@ def _select_key_event_ids(case: CaseDraft, limit: int = MAX_KEY_EVIDENCE) -> Set
 def build_evidence_chain(
     case: CaseDraft,
     dataset: ForensicsDataset,
+    extra_event_ids: Set[str] | None = None,
 ) -> List[Dict[str, Any]]:
-    """Build an ordered SHA-256 evidence chain over alert-referenced events."""
+    """Build an ordered SHA-256 evidence chain over alert-referenced and linked events."""
     seen: Set[str] = set()
     records: List[EventRecord] = []
     for alert in case.alerts:
@@ -61,8 +72,17 @@ def build_evidence_chain(
                 seen.add(ev_id)
                 records.append(rec)
 
+    if extra_event_ids:
+        for ev_id in sorted(extra_event_ids):
+            if ev_id in seen:
+                continue
+            rec = dataset.events_by_id.get(ev_id)
+            if rec is not None:
+                seen.add(ev_id)
+                records.append(rec)
+
     records.sort(key=lambda r: (r.timestamp, r.event_id))
-    key_event_ids = _select_key_event_ids(case)
+    key_event_ids = _select_key_event_ids(case, extra_key_event_ids=extra_event_ids)
 
     chain: List[Dict[str, Any]] = []
     prev_hash = GENESIS_HASH
