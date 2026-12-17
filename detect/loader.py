@@ -2,10 +2,26 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pandas as pd
+
+EMAIL_META_COLUMNS = [
+    "event_id",
+    "from_address",
+    "display_name",
+    "reply_to",
+    "link_text",
+    "link_url",
+    "spf",
+    "dkim",
+    "clicked",
+    "clicked_at",
+    "reported",
+]
+
+DOMAIN_COLUMNS = ["domain", "registered_date", "registrar", "note_public"]
 
 
 def _parse_bool_series(series: pd.Series) -> pd.Series:
@@ -40,6 +56,8 @@ class LogDataset:
     print_logs: pd.DataFrame
     logins: pd.DataFrame
     network_logs: pd.DataFrame
+    email_meta: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(columns=EMAIL_META_COLUMNS))
+    domains: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(columns=DOMAIN_COLUMNS))
 
 
 def load_logs(data_dir: str | Path) -> LogDataset:
@@ -116,6 +134,24 @@ def load_logs(data_dir: str | Path) -> LogDataset:
         network_logs["dst_domain"] = network_logs["dst_domain"].fillna("").astype(str)
         network_logs["employee_id"] = network_logs["device_id"].map(device_to_emp).fillna("UNKNOWN")
 
+    email_meta_path = base / "email_meta.csv"
+    if email_meta_path.exists():
+        email_meta = pd.read_csv(email_meta_path, dtype=str).fillna("")
+        for col in EMAIL_META_COLUMNS:
+            if col not in email_meta.columns:
+                email_meta[col] = ""
+    else:
+        email_meta = pd.DataFrame(columns=EMAIL_META_COLUMNS)
+
+    domains_path = base / "domains.csv"
+    if domains_path.exists():
+        domains = pd.read_csv(domains_path, dtype=str).fillna("")
+        for col in DOMAIN_COLUMNS:
+            if col not in domains.columns:
+                domains[col] = ""
+    else:
+        domains = pd.DataFrame(columns=DOMAIN_COLUMNS)
+
     return LogDataset(
         employees=employees,
         file_access=file_access,
@@ -124,4 +160,6 @@ def load_logs(data_dir: str | Path) -> LogDataset:
         print_logs=print_logs,
         logins=logins,
         network_logs=network_logs,
+        email_meta=email_meta,
+        domains=domains,
     )
