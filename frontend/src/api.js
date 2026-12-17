@@ -72,7 +72,13 @@ export async function probeApi() {
 
 const liveClient = {
   alerts: () => request(`${BASE}/api/alerts`),
-  cases: () => request(`${BASE}/api/cases`),
+  cases: async () => {
+    const list = await request(`${BASE}/api/cases`);
+    if (!list.length || list.some((c) => c.chapter_title)) return list;
+    // The summaries may not carry the story headline, so take it from the full cases.
+    const full = await Promise.allSettled(list.map((c) => liveClient.caseById(c.case_id)));
+    return list.map((c, i) => ({ ...c, chapter_title: full[i].value?.chapter_title, case_type: full[i].value?.case_type }));
+  },
   caseById: (id) => request(`${BASE}/api/cases/${encodeURIComponent(id)}`),
   report: (id) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/report`, { as: 'text' }),
   verify: (id) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/verify`),

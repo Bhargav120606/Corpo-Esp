@@ -142,14 +142,14 @@
 .unpin { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; padding: 0; line-height: 1; border: 0; background: none; font-weight: 600; }
 .unpin:hover { color: #fff; background: var(--critical); }
 .mark { position: absolute; right: 4px; bottom: 4px; padding: 0 7px; font-size: 14px; font-weight: 600; color: #fff; background: var(--low); }
-.is-key { border-color: var(--valid); outline: 3px solid var(--valid); }
-.is-key .mark { background: var(--valid); }
+.pinned.is-key { border-color: var(--valid); outline: 3px solid var(--valid); }
+.pinned.is-key .mark { background: var(--valid); }
 
 /* Final call */
 .call { display: flex; flex-direction: column; gap: 11px; min-height: 0; overflow-y: auto; }
 .call a, .call .link-button { color: var(--yellow); }
 .call-who { display: grid; gap: 4px; }
-.call-who select { padding: 7px 8px; color: var(--ink); background: #fff; border: 2px solid #000; border-radius: 0; }
+.call-who select, .tray select { padding: 7px 8px; color: var(--ink); background: #fff; border: 2px solid #000; border-radius: 0; }
 .call fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .verdict { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 7px 10px; font-size: 15px; line-height: 1.4; background: #2a2d52; border: 2px solid #4a4e7d; cursor: pointer; }
 .verdict strong { font-size: 17px; }

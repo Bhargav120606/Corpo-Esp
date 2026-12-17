@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Avatar from '../components/Avatar.jsx';
 import SourceIcon from '../components/SourceIcon.jsx';
 import { usePaged } from '../components/ShowMore.jsx';
+import { sourceLabel } from '../format.js';
 import { CARD, clampTo, freeSpot, toggleString } from './boardLayout.js';
 
 const DRAG_START = 5; // pixels before a press counts as a drag
@@ -16,11 +17,14 @@ export default function Corkboard({ items, pins, strings, onChange, reveal }) {
   const [size, setSize] = useState({ w: 740, h: 520 });
   const [drag, setDrag] = useState(null); // { key, dx, dy, x, y, moved }
   const [from, setFrom] = useState(null); // card that a new string starts from
+  const [kind, setKind] = useState(''); // tray filter
   const justDragged = useRef(false);
   const byKey = new Map(items.map((i) => [i.key, i]));
   const placed = pins.filter((p) => byKey.has(p.key)).map((p) => ({ ...p, ...clampTo(size, p) }));
   const where = new Map(placed.map((p) => [p.key, p]));
-  const { visible: tray, more } = usePaged(items.filter((i) => !where.has(i.key)), 30);
+  const kindOf = (item) => (item.type === 'evidence' ? item.source : item.type);
+  const kinds = [...new Set(items.map(kindOf))];
+  const { visible: tray, more } = usePaged(items.filter((i) => !where.has(i.key) && (!kind || kindOf(i) === kind)), 30);
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }));
@@ -98,6 +102,10 @@ export default function Corkboard({ items, pins, strings, onChange, reveal }) {
       <div className="tray">
         <h2>Evidence tray</h2>
         <p className="tray-help">Drag a card to the board, or click it.</p>
+        <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Filter the tray">
+          <option value="">Everything</option>
+          {kinds.map((k) => <option key={k} value={k}>{{ person: 'People', quote: 'Quotes' }[k] ?? sourceLabel(k)}</option>)}
+        </select>
         <ul>
           {tray.map((item) => (
             <li key={item.key}>
@@ -108,7 +116,7 @@ export default function Corkboard({ items, pins, strings, onChange, reveal }) {
             </li>
           ))}
         </ul>
-        {!tray.length && <p>Everything is on the board.</p>}
+        {!tray.length && <p>Nothing left to pin here.</p>}
         {more}
       </div>
 

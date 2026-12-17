@@ -117,7 +117,7 @@ function Room({ c, person, flagged }) {
             {ideas.map((text) => <button key={text} type="button" className="chip" disabled={Boolean(waiting)} onClick={() => ask(text)}>{text}</button>)}
           </div>
           <div className="ask-row">
-            <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={400} aria-label="Your question" placeholder="Type your own question" />
+            <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={300} aria-label="Your question" placeholder="Type your own question" />
             <button type="submit" className="button button-main" disabled={!question.trim() || Boolean(waiting)}>Ask</button>
           </div>
         </form>

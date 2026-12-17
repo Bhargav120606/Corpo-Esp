@@ -22,8 +22,8 @@ export default function StoryShell({ caseId, title, children }) {
           <div><dt>Score</dt><dd>{score}</dd></div>
         </dl>
         <div className="hud-right">
-          {mode === 'live' && <span>Live data. <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Use demo cases</button></span>}
-          {mode === 'demo' && <span>Demo data{forceDemo && <>. <button type="button" className="link-button" onClick={() => setForceDemo(false)}>Use live data</button></>}</span>}
+          {mode === 'live' && <span>Live <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Use demo</button></span>}
+          {mode === 'demo' && <span>Demo data{forceDemo && <> <button type="button" className="link-button" onClick={() => setForceDemo(false)}>Use live</button></>}</span>}
           <a className="button" href={active ? `#/cases/${encodeURIComponent(active)}` : '#/overview'}>Classic view</a>
         </div>
       </header>
