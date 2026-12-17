@@ -3,12 +3,14 @@ import { formatMoment } from '../../format.js';
 import PEOPLE from '../../story/paperCut.json';
 import PersonList from '../../story/PersonList.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
+import WhoDidIt from '../../story/WhoDidIt.jsx';
 import '../../styles/papercut.css';
 
 /** The corkboard of problem statement 1: pick a person, then pick one of their emails. */
 export default function Pinboard() {
   const [personId, setPersonId] = useState(null);
   const [mailId, setMailId] = useState(null);
+  const [asking, setAsking] = useState(false);
   const person = PEOPLE.find((p) => p.id === personId);
   const mail = person?.emails.find((m) => m.id === mailId);
 
@@ -21,7 +23,10 @@ export default function Pinboard() {
     <StoryShell title="Corkboard">
       <div className="pc-top">
         <p>{person ? 'Now pick an email.' : 'Pick a person to see their emails.'}</p>
-        <a className="button" href="#/office">&lt; Back to office</a>
+        <div className="pc-actions">
+          <button type="button" className="button button-main" onClick={() => setAsking(true)}>Who did it?</button>
+          <a className="button" href="#/office">&lt; Back to office</a>
+        </div>
       </div>
       <div className="pin">
         <PersonList people={PEOPLE} picked={personId} onPick={pick} />
@@ -49,6 +54,7 @@ export default function Pinboard() {
         </div>
         <RedString deps={[personId, mailId]} />
       </div>
+      {asking && <WhoDidIt people={PEOPLE} onClose={() => setAsking(false)} />}
     </StoryShell>
   );
 }

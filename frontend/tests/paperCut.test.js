@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { arms, boss, createBossRoom, mug, SHOT, toy } from '../src/story/pixel/bossRoom.js';
 
+import { doorCast } from '../src/story/doorCast.js';
+import { CASE_ID, checkPick } from '../src/story/whoDidIt.js';
+
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const people = JSON.parse(read('../src/story/paperCut.json'));
 const logFiles = ['emails', 'logins', 'file_access', 'print_logs'].map((name) => read(`../../data/generated/${name}.csv`)).join('\n');
@@ -28,4 +31,19 @@ test('the boss fits his frame in every mood and pose', () => {
     for (let x = 0; x < g.w; x += 1) assert.equal(g.cells[x], null);
   }
   assert.ok(SHOT.w <= 130 && typeof createBossRoom === 'function');
+});
+
+test('only the strongest lead of the case is the right answer', () => {
+  const [demo] = JSON.parse(read('../public/mock/cases.json')).filter((c) => c.case_id === CASE_ID);
+  assert.deepEqual(people.filter((p) => checkPick(demo, people, p.id).right).map((p) => p.name), ['Ryan Howard']);
+  assert.equal(checkPick(demo, people, 'E007').clues.length, 3);
+  assert.equal(checkPick(demo, people, 'E003').clues.length, 0);
+});
+
+test('the door shows the same four people, with live and with demo data', () => {
+  const ids = people.map((p) => p.id);
+  for (const path of ['../public/mock/cases.json', '../../output/cases.json']) {
+    const c = JSON.parse(read(path)).find((x) => x.case_id === CASE_ID);
+    assert.deepEqual(doorCast(c).map((p) => p.employee_id), ids);
+  }
 });
