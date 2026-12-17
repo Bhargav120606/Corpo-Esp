@@ -25,6 +25,7 @@ const STORY_VIEWS = {
   board: lazy(() => import('./views/story/Board.jsx')),
   interview: lazy(() => import('./views/story/Interview.jsx')),
   office: lazy(() => import('./views/story/Office.jsx')),
+  os: lazy(() => import('./os/Desktop.jsx')),
   replay: lazy(() => import('./views/story/Replay.jsx')),
 };
 const opening = <div className="story"><main className="story-main"><Loading what="the office" /></main></div>;
@@ -35,14 +36,14 @@ export default function App() {
   const StoryView = STORY_VIEWS[route.view];
 
   useEffect(() => {
-    const name = route.id || route.view[0].toUpperCase() + route.view.slice(1);
+    const name = route.view === 'os' ? 'ShieldOS' : route.id || route.view[0].toUpperCase() + route.view.slice(1);
     document.title = `${name} | Branch Shield Forensics`;
   }, [route]);
 
   return (
     <StoryProvider>
       {StoryView
-        ? <Suspense fallback={opening}><StoryView key={route.id} route={route} /></Suspense>
+        ? <Suspense fallback={opening}><StoryView key={route.view === 'os' ? 'os' : route.id} route={route} /></Suspense>
         : <Classic view={route.view}>{View && <View route={route} />}</Classic>}
     </StoryProvider>
   );

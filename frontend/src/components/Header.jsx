@@ -20,6 +20,7 @@ export default function Header({ view }) {
               <a key={id} href={`#/${id}`} className="tab" aria-current={view === id ? 'page' : undefined}>{label}</a>
             ))}
             <a href="#/office" className="tab tab-story">Detective office</a>
+            <a href="#/os" className="tab tab-story">ShieldOS</a>
           </nav>
         </div>
       </header>

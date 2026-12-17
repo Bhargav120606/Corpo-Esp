@@ -21,7 +21,7 @@ export default function CallResult({ caseId, result, counted, onClose }) {
         <ul className="reasons">{(result.feedback ?? []).map((line) => <li key={line}>{line}</li>)}</ul>
         <div className="result-actions">
           <DownloadReport caseId={caseId} />
-          <a className="button button-main" href="#/office">Back to the office</a>
+          <a className="button button-main" href="#/office" onClick={onClose}>Back to the office</a>
         </div>
       </div>
     </Dialog>

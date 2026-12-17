@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Resource } from '../../components/States.jsx';
 import { useResource } from '../../DataContext.jsx';
 import { headline } from '../../format.js';
+import { useNav } from '../../nav.js';
 import CasePicker from '../../story/CasePicker.jsx';
 import Dialog from '../../story/Dialog.jsx';
 import Locker from '../../story/Locker.jsx';
@@ -19,15 +20,16 @@ export default function Office() {
   const { currentCase, setCurrentCase, progress } = useStory();
   const [panel, setPanel] = useState(null); // 'cases' or 'locker'
   const scene = useRef(null);
+  const { go, active } = useNav();
 
   function open(place) {
     if (place === 'computer') {
-      window.location.hash = '#/overview';
+      go('#/overview');
       return;
     }
     if (place === 'cases' || !currentCase) setPanel('cases');
     else if (place === 'locker') setPanel('locker');
-    else window.location.hash = `#/${place}/${encodeURIComponent(currentCase)}`;
+    else go(`#/${place}/${encodeURIComponent(currentCase)}`);
   }
   const openLatest = useRef(open);
   openLatest.current = open;
@@ -40,7 +42,7 @@ export default function Office() {
   useEffect(() => { scene.current?.setLocked(Boolean(panel)); }, [panel]);
 
   useEffect(() => {
-    if (panel) return undefined;
+    if (panel || !active) return undefined;
     const onKey = (e) => {
       const down = e.type === 'keydown';
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -56,11 +58,12 @@ export default function Office() {
     window.addEventListener('keyup', onKey);
     window.addEventListener('blur', stop);
     return () => {
+      stop();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);
       window.removeEventListener('blur', stop);
     };
-  }, [panel]);
+  }, [panel, active]);
 
   const done = currentCase ? progress(currentCase) : {};
   const todo = [
