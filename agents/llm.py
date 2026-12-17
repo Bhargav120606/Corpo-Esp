@@ -53,12 +53,14 @@ def _parse_mood_and_answer(raw_text: str, default_mood: str = "calm") -> Tuple[s
     """Extract optional ``MOOD: <mood>`` prefix from model output."""
     text = raw_text.strip()
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    if lines and lines[0].upper().startswith("MOOD:"):
-        candidate = lines[0].split(":", 1)[1].strip().lower()
-        mood = candidate if candidate in VALID_MOODS else default_mood
-        body = " ".join(lines[1:]).strip()
-        return body or "I don't recall.", mood
-    return text or "I don't recall.", default_mood
+    if lines:
+        head = lines[0].strip("*_` ").upper()
+        if head.startswith("MOOD:"):
+            candidate = head.split(":", 1)[1].strip().lower()
+            mood = candidate if candidate in VALID_MOODS else default_mood
+            body = " ".join(lines[1:]).strip().strip('"')
+            return body or "I don't recall.", mood
+    return text.strip('"') or "I don't recall.", default_mood
 
 
 def _complete_openai_chat(
