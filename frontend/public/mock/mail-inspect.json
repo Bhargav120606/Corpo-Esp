@@ -539,7 +539,7 @@
   },
   "e-00864": {
     "event_id": "e-00864",
-    "risk": 0.16,
+    "risk": 0.1,
     "verdict": "safe",
     "headers": {
       "from_address": "news@staplerco.example",

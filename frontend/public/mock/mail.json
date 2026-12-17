@@ -78,7 +78,7 @@
     "to_address": "michael.scott@dundermifflin.example",
     "subject": "Limited time offer: 20% off red staplers",
     "body_snippet": "This week only. Order ten red staplers and get a tape dispenser for free.",
-    "risk": 0.16,
+    "risk": 0.1,
     "verdict": "safe",
     "clicked": false,
     "reported": false

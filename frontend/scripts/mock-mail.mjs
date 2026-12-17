@@ -80,7 +80,7 @@ export const MAILS = [
     from: 'news@staplerco.example', name: 'StaplerCo News', to: own('Michael Scott'),
     subject: 'Limited time offer: 20% off red staplers', body: 'This week only. Order ten red staplers and get a tape dispenser for free.',
     link: ['See the offer', 'https://staplerco.example/offers/red'],
-    risk: 0.16, verdict: 'safe', signals: [['urgent_language', 0.08, '"Limited time offer" is common in sales emails'], ...note('A known vendor. SPF and DKIM pass')],
+    risk: 0.1, verdict: 'safe', signals: [['urgent_language', 0.08, '"Limited time offer" is common in sales emails'], ...note('A known vendor. SPF and DKIM pass')],
   },
   {
     key: 'd3', employee_id: 'E010', day: '12-04', time: '14:20:00',
