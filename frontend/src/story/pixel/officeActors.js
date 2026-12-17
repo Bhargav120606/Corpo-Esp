@@ -62,7 +62,91 @@ const SPECS = {
     shoes: '#5c3a27', shoesHi: '#87583e',
     glasses: false, prop: 'tablet',
   },
+  E004: {
+    name: 'Phyllis',
+    skin: '#f0c9a6', skinShade: '#c0a185', skinHi: '#f5dcc5',
+    hair: '#b98a52', hairHi: '#c7a175', hairShade: '#785a35', hairStyle: 'long',
+    shirt: '#8a5aa8', shirtShade: '#714a8a',
+    jacket: '', jacketHi: '', jacketShade: '',
+    tie: '', pants: '#4a3a5c', pantsShade: '#342940',
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: false, prop: '',
+  },
+  E005: {
+    name: 'Stanley',
+    skin: '#8f5c3d', skinShade: '#724a31', skinHi: '#b69581',
+    hair: '#8f5c3d', hairHi: '#b69581', hairShade: '#2a2226', hairStyle: 'bald',
+    shirt: '#e8d9a8', shirtShade: '#beb28a',
+    jacket: '#6b5a48', jacketHi: '#807162', jacketShade: '#4b3f32',
+    tie: '#b8343a', pants: '#3b3330', pantsShade: '#292422',
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: false, prop: '',
+  },
+  E006: {
+    name: 'Andy',
+    skin: '#f2cba2', skinShade: '#c2a282', skinHi: '#f7ddc3',
+    hair: '#8a6238', hairHi: '#a18160', hairShade: '#5a4024', hairStyle: 'parted',
+    shirt: '#f2c7cf', shirtShade: '#c6a3aa',
+    jacket: '#4a5f8c', jacketHi: '#63759c', jacketShade: '#344262',
+    tie: '#3f8f5a', pants: '#8c7a58', pantsShade: '#62553e',
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: false, prop: '',
+  },
+  E017: {
+    name: 'Kelly',
+    skin: '#b87d52', skinShade: '#936442', skinHi: '#d1aa8f',
+    hair: '#1d1820', hairHi: '#4a464d', hairShade: '#131015', hairStyle: 'long',
+    shirt: '#e0559a', shirtShade: '#b8467e',
+    jacket: '', jacketHi: '', jacketShade: '',
+    tie: '', pants: '#3a2f4a', pantsShade: '#292134',
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: false, prop: '',
+  },
+  E009: {
+    name: 'Oscar',
+    skin: '#c98f62', skinShade: '#a1724e', skinHi: '#dcb699',
+    hair: '#1d1b26', hairHi: '#4a4951', hairShade: '#131219', hairStyle: 'parted',
+    shirt: '#c9dcf0', shirtShade: '#a5b4c5',
+    jacket: '#4c5a72', jacketHi: '#657186', jacketShade: '#353f50',
+    tie: '#8c3038', pants: '#2d3348', pantsShade: '#1f2432',
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: false, prop: '',
+  },
+  E010: {
+    name: 'Angela',
+    skin: '#f3cfb0', skinShade: '#c2a68d', skinHi: '#f7e0cc',
+    hair: '#e6c067', hairHi: '#ebcd85', hairShade: '#967d43', hairStyle: 'bun',
+    shirt: '#fffdf6', shirtShade: '#d1cfca',
+    jacket: '#8f98a8', jacketHi: '#9fa6b4', jacketShade: '#646a76',
+    tie: '', pants: '#4a4f60', pantsShade: '#343743',
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: false, prop: '',
+  },
+  E011: {
+    name: 'Creed',
+    skin: '#e8bf98', skinShade: '#ba997a', skinHi: '#f0d5bc',
+    hair: '#e8bf98', hairHi: '#f0d5bc', hairShade: '#c9c4ba', hairStyle: 'bald',
+    shirt: '#d9d3c3', shirtShade: '#b2ada0',
+    jacket: '#4b5568', jacketHi: '#646d7d', jacketShade: '#343b49',
+    tie: '#5b7a52', pants: '#3a3d4a', pantsShade: '#292b34',
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: false, prop: '',
+  },
+  E012: {
+    name: 'Kevin',
+    skin: '#f0c49c', skinShade: '#c09d7d', skinHi: '#f5d9bf',
+    hair: '#f0c49c', hairHi: '#f5d9bf', hairShade: '#6b4a32', hairStyle: 'bald',
+    shirt: '#d8c48a', shirtShade: '#b1a171',
+    jacket: '', jacketHi: '', jacketShade: '',
+    tie: '#3f6a8c', pants: '#5a4a3c', pantsShade: '#3f342a',
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: false, prop: '',
+  },
 };
+
+/** Colours for hands and sleeves that the scene draws itself. */
+export const skinOf = (employeeId) => SPECS[employeeId].skin;
+export const sleeveOf = (employeeId) => SPECS[employeeId].jacket || SPECS[employeeId].shirt;
 
 function outline(g) {
   const edge = createGrid(g.w, g.h);
@@ -77,7 +161,7 @@ function outline(g) {
 }
 
 /** Draw one cel-shaded 26x36 character frame. `facing`: down|up|side (right); `step`: 0..3. */
-export function officeActorFrame(employeeId, facing = 'down', step = 0) {
+export function officeActorFrame(employeeId, facing = 'down', step = 0, hands = true) {
   const s = SPECS[employeeId] ?? SPECS.E001;
   const side = facing === 'left' || facing === 'right';
   const up = facing === 'up';
@@ -149,8 +233,8 @@ export function officeActorFrame(employeeId, facing = 'down', step = 0) {
     g.rect(18, rArmY, 2, 6, sleeveHi).rect(18, rArmY + 5, 2, 1, sleeveShade).rect(18, rArmY + 6, 2, 2, s.skin);
   }
 
-  // Live character props (mug steam, glowing phone, clipboard, IT tablet)
-  if (!up) {
+  // Live character props (mug steam, glowing phone, clipboard, IT tablet). People at work have their hands free.
+  if (!up && hands) {
     const px = side ? 15 - stride : 18;
     const py = ty + 6;
     if (s.prop === 'mug' || s.prop === 'coffee') {
@@ -180,6 +264,9 @@ export function officeActorFrame(employeeId, facing = 'down', step = 0) {
     g.rect(8, hy + 5, 1, 2, s.skinShade); // ears
     g.rect(17, hy + 5, 1, 2, s.skinShade);
   }
+
+  if (s.hairStyle === 'bun') g.rect(10, hy - 2, 6, 3, s.hair).rect(11, hy - 2, 3, 1, s.hairHi);
+  if (s.hairStyle === 'bald' && !side && !up) g.rect(8, hy + 2, 1, 4, s.hairShade).rect(17, hy + 2, 1, 4, s.hairShade);
 
   // Hair + shading highlights
   if (up) {
@@ -227,14 +314,14 @@ export function officeActorFrame(employeeId, facing = 'down', step = 0) {
 
 const officeFrameName = (facing, step = 0) => `${facing}-${step}`;
 
-function officeActorSheet(employeeId) {
+function officeActorSheet(employeeId, hands) {
   const canvas = document.createElement('canvas');
   canvas.width = OFFICE_FRAME.w * TOTAL_STEPS;
   canvas.height = OFFICE_FRAME.h * OFFICE_FACINGS.length;
   const ctx = canvas.getContext('2d');
   OFFICE_FACINGS.forEach((facing, row) => {
     for (let step = 0; step < TOTAL_STEPS; step += 1) {
-      const art = toCanvas(officeActorFrame(employeeId, facing, step));
+      const art = toCanvas(officeActorFrame(employeeId, facing, step, hands));
       ctx.save();
       ctx.translate(step * OFFICE_FRAME.w, row * OFFICE_FRAME.h);
       if (facing === 'left') {
@@ -249,10 +336,10 @@ function officeActorSheet(employeeId) {
 }
 
 /** Add shaded 26x36 Office sprite with live idle + walk animations, standing on its feet. */
-export function makeOfficeSprite(scene, employeeId) {
-  const key = `office-actor-${employeeId}`;
+export function makeOfficeSprite(scene, employeeId, { hands = true } = {}) {
+  const key = `office-actor-${employeeId}${hands ? '' : '-work'}`;
   if (!scene.textures.exists(key)) {
-    const tex = scene.textures.addCanvas(key, officeActorSheet(employeeId));
+    const tex = scene.textures.addCanvas(key, officeActorSheet(employeeId, hands));
     OFFICE_FACINGS.forEach((facing, row) => {
       for (let step = 0; step < TOTAL_STEPS; step += 1) {
         tex.add(officeFrameName(facing, step), 0, step * OFFICE_FRAME.w, row * OFFICE_FRAME.h, OFFICE_FRAME.w, OFFICE_FRAME.h);

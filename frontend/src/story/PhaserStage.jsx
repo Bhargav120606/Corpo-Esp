@@ -4,7 +4,7 @@ import { P } from './pixel/palette.js';
 import { HEIGHT, loadFont, WIDTH } from './scenes/kit.js';
 
 /**
- * Runs one Phaser scene inside React. The picture is 320 by 180 and only grows in whole steps.
+ * Runs one Phaser scene inside React. The picture is 320 by 180, or the SIZE of the scene. It grows in whole steps and only shrinks when the screen is too small.
  * `onReady` gets the scene once it is drawn. Remount (change `key`) to start over.
  */
 export default function PhaserStage({ scene: SceneClass, data, onReady, label }) {
@@ -16,15 +16,19 @@ export default function PhaserStage({ scene: SceneClass, data, onReady, label })
     let game;
     let gone = false;
     const element = holder.current;
-    const zoom = () => Math.max(1, Math.floor(Math.min(element.clientWidth / WIDTH, element.clientHeight / HEIGHT)));
+    const { w, h } = SceneClass.SIZE ?? { w: WIDTH, h: HEIGHT };
+    const zoom = () => {
+      const fit = Math.min(element.clientWidth / w, element.clientHeight / h);
+      return fit >= 1 ? Math.floor(fit) : Math.max(0.25, fit);
+    };
 
     loadFont().then(() => {
       if (gone) return;
       game = new Game({
         type: CANVAS,
         parent: element,
-        width: WIDTH,
-        height: HEIGHT,
+        width: w,
+        height: h,
         pixelArt: true,
         banner: false,
         audio: { noAudio: true },

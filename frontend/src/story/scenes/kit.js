@@ -57,7 +57,7 @@ export function label(scene, centreX, y, text, { fill = P.ink, colour = P.cream,
   const key = `label-${labelCount += 1}`;
   scene.textures.addCanvas(key, box);
   const w = box.width * scale;
-  const x = Math.round(Math.max(7, Math.min(WIDTH - 7 - w, centreX - w / 2)));
+  const x = Math.round(Math.max(7, Math.min(scene.scale.width - 7 - w, centreX - w / 2)));
   const sprite = scene.add.image(x, y, key).setOrigin(0).setScale(scale).setDepth(60);
   sprite.once('destroy', () => scene.textures?.remove(key));
   return sprite;
