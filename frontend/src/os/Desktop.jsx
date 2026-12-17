@@ -183,13 +183,9 @@ function Taskbar({ desk }) {
   );
 }
 
-/** A faint paper mill mark in the middle of the desktop. */
+/** The Dunder Mifflin intranet hub picture, centred on the desktop. */
 const Wallpaper = () => (
   <div className="os-wall" aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="150" height="150" shapeRendering="crispEdges">
-      <path fill="currentColor" fillRule="evenodd" d="M4 2h12v4h4v16H4zM6 4v16h12V8h-4V4zM8 10h8v1H8zM8 13h8v1H8zM8 16h5v1H8z" />
-    </svg>
-    <p>Dunder Mifflin</p>
-    <p className="os-wall-sub">Paper you can trust</p>
+    <img src="/wallpaper.jpg" alt="" />
   </div>
 );
