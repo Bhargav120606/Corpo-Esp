@@ -84,11 +84,10 @@ function Brawl() {
   );
 }
 
-// What the eyes do, over and over: [eyes, look, milliseconds]
+// What the eyes do, over and over: [eyes, look, milliseconds]. He stares straight at us.
 const LOOP = [
-  ['open', 0, 2200], ['half', 0, 70], ['closed', 0, 130], ['half', 0, 70],
-  ['open', -1, 1500], ['open', 0, 900], ['half', 0, 70], ['closed', 0, 110], ['half', 0, 60], ['open', 0, 160], ['closed', 0, 110],
-  ['open', 1, 1300],
+  ['open', 0, 3200], ['half', 0, 70], ['closed', 0, 120], ['half', 0, 70],
+  ['open', 0, 1800], ['half', 0, 900], ['open', 0, 2400], ['half', 0, 60], ['closed', 0, 110],
 ];
 
 /** He watches, he blinks, he moves a little. */
