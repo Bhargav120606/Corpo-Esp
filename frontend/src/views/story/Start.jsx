@@ -35,7 +35,41 @@ export default function Start() {
           })}
         </ol>
       </div>
+      <aside
+        aria-label="SDG Alignment"
+        style={{
+          position: 'fixed',
+          left: '14px',
+          bottom: '14px',
+          zIndex: 20,
+          display: 'flex',
+          gap: '10px',
+          alignItems: 'center',
+        }}
+      >
+        <PixelSdg src="/sdg/sdg9.webp" alt="SDG 9: Industry, Innovation and Infrastructure" />
+        <PixelSdg src="/sdg/sdg16.webp" alt="SDG 16: Peace, Justice and Strong Institutions" />
+      </aside>
     </main>
+  );
+}
+
+function PixelSdg({ src, alt }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      title={alt}
+      style={{
+        width: '104px',
+        height: '104px',
+        objectFit: 'cover',
+        imageRendering: 'pixelated',
+        border: '3px solid #181825',
+        boxShadow: '4px 4px 0 #181825',
+        display: 'block',
+      }}
+    />
   );
 }
 
