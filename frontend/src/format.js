@@ -9,6 +9,7 @@ export const DETECTORS = {
   rule: 'Rule',
   isolation_forest: 'Isolation forest',
   autoencoder: 'Autoencoder',
+  email_shield: 'Email shield',
 };
 export const detectorLabel = (type) => DETECTORS[type] ?? type;
 

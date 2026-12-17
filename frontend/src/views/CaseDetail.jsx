@@ -59,15 +59,18 @@ function CaseBody({ c }) {
         <nav className="story-links" aria-label="Story view of this case">
           <a className="button button-main" href={`#/replay/${encodeURIComponent(c.case_id)}`}>Watch the replay</a>
           <a className="button" href={`#/board/${encodeURIComponent(c.case_id)}`}>Open the corkboard</a>
+          {(c.campaign_ids ?? []).map((id) => <a key={id} className="button" href={`#/os/campaigns/${encodeURIComponent(id)}`}>Open campaign {id}</a>)}
         </nav>
       </Window>
 
       <CaseFile c={c} />
 
       <div className="cols cols-case">
-        <Window file="timeline.log" title="Timeline" actions={<span>{plural(c.timeline.length, 'event')}</span>}>
-          <Timeline events={c.timeline} flagged={flagged} />
-        </Window>
+        <div data-guide="timeline">
+          <Window file="timeline.log" title="Timeline" actions={<span>{plural(c.timeline.length, 'event')}</span>}>
+            <Timeline events={c.timeline} flagged={flagged} />
+          </Window>
+        </div>
         <div className="stack">
           <Window file="persons-of-interest.txt" title="Persons of interest">
             {people.length ? people.map((p) => <PersonCard key={p.employee_id} person={p} />)

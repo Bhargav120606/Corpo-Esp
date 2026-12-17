@@ -5,6 +5,7 @@ import SourceIcon from './SourceIcon.jsx';
 import { Empty } from './States.jsx';
 
 const FLAGGED = 'flagged';
+const KINDS = { phishing_email: 'Fake helpdesk email', phishing_click: 'Link clicked', report: 'Reported by staff' };
 
 /** @param flagged Map of event_id to the alert IDs that include it */
 export default function Timeline({ events, flagged }) {
@@ -17,7 +18,9 @@ export default function Timeline({ events, flagged }) {
   const sources = [...new Set([...Object.keys(SOURCES).filter((s) => present.has(s)), ...present])];
   const chips = [['all', 'All'], [FLAGGED, 'In an alert'], ...sources.map((s) => [s, sourceLabel(s)])];
 
-  const { visible, more } = usePaged(matches(filter));
+  // The first page always reaches the phishing events, because the case turns on them.
+  const lastPhishing = sorted.findLastIndex((e) => KINDS[e.kind]);
+  const { visible, more } = usePaged(matches(filter), Math.max(40, lastPhishing + 5));
   const days = new Map();
   for (const e of visible) {
     const day = formatDay(e.timestamp);
@@ -41,13 +44,14 @@ export default function Timeline({ events, flagged }) {
             {list.map((e) => {
               const alertIds = flagged.get(e.event_id);
               return (
-                <li key={e.event_id} className={alertIds ? 'event event-flagged' : 'event'}>
+                <li key={`${e.event_id} ${e.kind ?? ''}`} className={alertIds ? 'event event-flagged' : 'event'} data-guide={e.kind === 'phishing_email' ? 'phishing-event' : undefined}>
                   <time dateTime={e.timestamp}>{formatTime(e.timestamp)}</time>
                   <span className="event-icon" title={sourceLabel(e.source)}><SourceIcon source={e.source} /></span>
                   <div className="event-text">
                     <p>{e.description}</p>
                     <p className="event-meta">
                       {sourceLabel(e.source)}, {e.event_id}, {e.employee_id}
+                      {KINDS[e.kind] && <strong>{KINDS[e.kind]}</strong>}
                       {alertIds && <strong>In {alertIds.join(', ')}</strong>}
                     </p>
                   </div>

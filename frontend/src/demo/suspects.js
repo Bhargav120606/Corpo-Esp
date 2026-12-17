@@ -50,7 +50,7 @@ const SUSPECTS = {
   E016: {
     rival: ['angry', 'I run servers. I do not sell paper, and I do not sell secrets.'],
     login: ['cooperative', 'That address is not mine. I sign in from my desk at nine. Please look at the four failed tries before it.'],
-    email: ['nervous', 'I did get a message about storage being 40% full. I thought it was spam. I should have reported it.'],
+    email: ['nervous', 'The helpdesk email? I clicked it. It looked like ours. Then the address felt wrong, so I reported it.'],
     usb: ['calm', 'A registered drive, for a printer update. The ticket is in the system.'],
     print: ['calm', 'Two pages, the network map. I was fixing a switch.'],
     files: ['angry', 'I did not copy the bid archives. I have no reason to open them.'],

@@ -1,8 +1,9 @@
-// Writes public/mock/{alerts,cases,eval,story}.json in the shape of the shared data contract
-// (sections 5.1 to 5.4). Run with `npm run mock`. Output is the same on every run.
+// Writes public/mock/{alerts,cases,eval,story,mail,mail-inspect,campaigns}.json in the shape of the
+// shared data contract (sections 5.1 to 5.4, and contract v3 for email). Run with `npm run mock`. Output is the same on every run.
 // Hashes are real: they follow the contract's evidence rule over the mock rows below.
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { CAMPAIGNS, DOMAINS, MAILS } from './mock-mail.mjs';
 
 const OUT = new URL('../public/mock/', import.meta.url);
 const NOTE = 'Lead for human review, not a verdict.';
@@ -43,6 +44,30 @@ const net = (key, day, time, employee_id, device_id, src_ip, dst_ip, dst_domain,
   row: { timestamp: at(day, time), device_id, src_ip, dst_ip, dst_domain, bytes_out: Math.round(mb * 1048576), protocol: 'TCP', port: 443 },
   description: `${device_id} sent ${mb} MB to ${dst_domain}`,
 });
+
+// Emails with their shield scores live in mock-mail.mjs.
+const mail = (key) => {
+  const m = MAILS.find((x) => x.key === key);
+  const event = email(key, m.day, m.time, m.employee_id, m.direction ?? 'inbound', m.to, m.subject, '', 0);
+  event.row.body_snippet = m.body;
+  if (m.verdict === 'phishing') {
+    event.kind = 'phishing_email';
+    event.description = `Received "${m.subject}" from ${m.from}`;
+  }
+  return event;
+};
+/** A click or a report on an email. It points at the email but has its own ID. */
+const mailAction = (key, about, day, time, kind, description) => {
+  const { employee_id } = MAILS.find((x) => x.key === about);
+  return { key, about, kind, source: 'email', prefix: 'e', row: { timestamp: at(day, time), employee_id }, description };
+};
+const mailAlert = (key) => {
+  const m = MAILS.find((x) => x.key === key);
+  const impersonation = m.verdict === 'impersonation';
+  return [impersonation ? 'shield_impersonation' : 'shield_phishing', 'email_shield', 'high', m.risk, m.employee_id, [key],
+    impersonation ? `Possible impersonation of ${m.name}` : `Phishing email to ${m.employee_id}`,
+    m.signals.map((x) => x[2]).slice(0, 2).join('. '), { category: m.verdict, signals: m.signals.map((x) => x[0]) }];
+};
 
 const CASES = [
   {
@@ -158,47 +183,53 @@ const CASES = [
     chapter_title: 'Case 003: The Borrowed Name',
     case_type: 'possible_account_takeover',
     narrative:
-      'Meera Joshi went home at six, like always. At 23:17 someone started guessing at the lock: four wrong passwords, then the right one, all from an address that no one at Dunder Mifflin had ever used. For five nights the same stranger wore the same name, copied one bid archive, and sent it to a site called dropcrate.example at about 23:40. Each morning Meera signed in from the usual desk and noticed only an odd email about storage space. The logs say Meera did it. The logs only know the name on the account.',
-    key: ['c2', 'c6', 'c8', 'c13'],
-    title: 'Nightly uploads from an outside login on a staff account',
+      'At nine in the morning a helpdesk that does not exist asked Meera Joshi for a password. Meera clicked, felt uneasy, and reported it. Then Meera went home at six, like always. At 23:17 someone started guessing at the lock: four wrong passwords, then the right one, all from an address that no one at Dunder Mifflin had ever used. For five nights the same stranger wore the same name, copied one bid archive, and sent it to a site called dropcrate.example at about 23:40. Each morning Meera signed in from the usual desk and noticed only an odd email about storage space. The logs say Meera did it. The logs only know the name on the account.',
+    key: ['m1', 'c2', 'c6', 'c8', 'c13'],
+    campaign_ids: ['CAMP-001'],
+    title: 'Fake helpdesk email, then nightly uploads from an outside login',
     severity: 'medium',
     summary:
-      'From 24 November, the account of E016 was used for five nights from an outside address, after four failed logins in a row. Each night one bid archive was copied and between 38 and 46 MB went to dropcrate.example at close to 23:40. The account owner kept logging in from the office each morning, so someone else may have had the password.',
+      'On 4 December, E016 clicked a link in a fake helpdesk email. From that night, the account was used for five nights from an outside address, after four failed logins in a row. Each night one bid archive was copied and between 38 and 46 MB went to dropcrate.example at close to 23:40. The account owner kept logging in from the office each morning, so someone else may have had the password.',
     persons_of_interest: [
       { employee_id: 'E016', name: 'Meera Joshi', confidence: 0.67, reasons: [
+        'Clicked a link in a fake helpdesk email on 4 December, and later reported it',
         'This account sent 211 MB to dropcrate.example over five nights',
         'Each upload came within 10 minutes of copying a bid archive file',
         'Four failed logins came first, all from an address never seen before',
         'The same account logged in normally from the office the next morning'] },
     ],
     events: [
-      login('c0', '11-24', '09:02:30', 'E016', 'D016', '10.0.9.23', true, 'Bengaluru office'),
-      login('c1a', '11-24', '23:17:04', 'E016', 'D016', '203.0.113.112', false, 'Outside VPN exit'),
-      login('c1b', '11-24', '23:17:41', 'E016', 'D016', '203.0.113.112', false, 'Outside VPN exit'),
-      login('c1c', '11-24', '23:18:26', 'E016', 'D016', '203.0.113.112', false, 'Outside VPN exit'),
-      login('c1', '11-24', '23:19:55', 'E016', 'D016', '203.0.113.112', false, 'Outside VPN exit'),
-      login('c2', '11-24', '23:21:10', 'E016', 'D016', '203.0.113.112', true, 'Outside VPN exit'),
-      file('c3', '11-24', '23:32:41', 'E016', 'D016', '/archive/bids/bids_2022.zip', 'internal', 'copy', 42394),
-      net('c4', '11-24', '23:40:05', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 41.4),
-      file('c5', '11-25', '23:33:18', 'E016', 'D016', '/archive/bids/bids_2023.zip', 'internal', 'copy', 46080),
-      net('c6', '11-25', '23:41:30', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 45.6),
-      usb('c7', '11-26', '15:50:22', 'E016', 'D016', 'USB-DM-0102', 'insert', 0, 0, true),
-      login('c8', '11-26', '09:01:12', 'E016', 'D016', '10.0.9.23', true, 'Bengaluru office'),
-      email('c9', '11-26', '10:15:09', 'E016', 'inbound', 'meera.joshi@dundermifflin.example', 'Your DropCrate storage is 40% full', '', 0),
-      file('c10', '11-26', '23:31:02', 'E016', 'D016', '/archive/bids/bids_2024.zip', 'confidential', 'copy', 39219),
-      net('c11', '11-26', '23:39:48', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 38.5),
-      print('c12', '11-27', '11:06:17', 'E016', 'network_map.pdf', 2, 'internal'),
-      file('c13', '11-27', '23:34:29', 'E016', 'D016', '/archive/bids/bids_2025.zip', 'confidential', 'copy', 44237),
-      net('c14', '11-27', '23:42:11', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 43.3),
-      file('c15', '11-28', '23:32:56', 'E016', 'D016', '/archive/bids/bids_2026_draft.zip', 'confidential', 'copy', 43008),
-      net('c16', '11-28', '23:40:44', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 42.2),
+      login('c0', '12-04', '08:52:30', 'E016', 'D016', '10.0.9.23', true, 'Bengaluru office'),
+      mail('m1'),
+      mailAction('m1-click', 'm1', '12-04', '09:12:26', 'phishing_click', 'Clicked the link in "Your password expires today, verify now". It opened dundermifflin-helpdesk.example'),
+      mailAction('m1-report', 'm1', '12-04', '09:41:08', 'report', 'Reported "Your password expires today, verify now" to the security team'),
+      login('c1a', '12-04', '23:17:04', 'E016', 'D016', '203.0.113.112', false, 'Outside VPN exit'),
+      login('c1b', '12-04', '23:17:41', 'E016', 'D016', '203.0.113.112', false, 'Outside VPN exit'),
+      login('c1c', '12-04', '23:18:26', 'E016', 'D016', '203.0.113.112', false, 'Outside VPN exit'),
+      login('c1', '12-04', '23:19:55', 'E016', 'D016', '203.0.113.112', false, 'Outside VPN exit'),
+      login('c2', '12-04', '23:21:10', 'E016', 'D016', '203.0.113.112', true, 'Outside VPN exit'),
+      file('c3', '12-04', '23:32:41', 'E016', 'D016', '/archive/bids/bids_2022.zip', 'internal', 'copy', 42394),
+      net('c4', '12-04', '23:40:05', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 41.4),
+      file('c5', '12-05', '23:33:18', 'E016', 'D016', '/archive/bids/bids_2023.zip', 'internal', 'copy', 46080),
+      net('c6', '12-05', '23:41:30', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 45.6),
+      usb('c7', '12-06', '15:50:22', 'E016', 'D016', 'USB-DM-0102', 'insert', 0, 0, true),
+      login('c8', '12-06', '09:01:12', 'E016', 'D016', '10.0.9.23', true, 'Bengaluru office'),
+      mail('c9'),
+      file('c10', '12-06', '23:31:02', 'E016', 'D016', '/archive/bids/bids_2024.zip', 'confidential', 'copy', 39219),
+      net('c11', '12-06', '23:39:48', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 38.5),
+      print('c12', '12-07', '11:06:17', 'E016', 'network_map.pdf', 2, 'internal'),
+      file('c13', '12-07', '23:34:29', 'E016', 'D016', '/archive/bids/bids_2025.zip', 'confidential', 'copy', 44237),
+      net('c14', '12-07', '23:42:11', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 43.3),
+      file('c15', '12-08', '23:32:56', 'E016', 'D016', '/archive/bids/bids_2026_draft.zip', 'confidential', 'copy', 43008),
+      net('c16', '12-08', '23:40:44', 'E016', 'D016', '10.0.9.23', '198.51.100.140', 'dropcrate.example', 42.2),
     ],
     evidence: {
-      c1: 'Fourth failed login in a row from an outside address', c2: 'Login succeeded from the same outside address',
+      m1: 'Fake helpdesk email from a look-alike domain', c1: 'Fourth failed login in a row from an outside address', c2: 'Login succeeded from the same outside address',
       c6: 'Upload to dropcrate.example', c8: 'Account owner logged in from the office as usual',
       c12: 'Two-page print job during the day', c13: 'Confidential bid archive copied',
     },
     alerts: [
+      mailAlert('m1'),
       ['rule_failed_then_remote_login', 'rule', 'high', 0.74, 'E016', ['c1a', 'c1b', 'c1c', 'c1', 'c2'], '4 failed logins, then a success from outside', 'The address 203.0.113.112 had never been used by any employee before this night.'],
       ['rule_repeated_unknown_domain', 'rule', 'medium', 0.64, 'E016', ['c4', 'c6', 'c11', 'c14', 'c16'], '5 nightly uploads to dropcrate.example', 'Device D016 sent data to a domain that no other device uses, at nearly the same time each night.'],
       ['autoencoder_sequence', 'autoencoder', 'medium', 0.69, 'E016', ['c10', 'c11', 'c13', 'c14'], 'Repeating pattern: copy, then upload', 'The copy and upload pair repeats with a steady gap that the model did not see in normal days.'],
@@ -215,16 +246,24 @@ const LOOSE = [
     alert: ['rule_new_location_login', 'rule', 'low', 0.28, 'E018', ['z2'], 'First login from Chennai', 'Employee E018 has not logged in from this city before. No file activity followed.'] },
 ];
 
+// Every other email is a loose event. Flagged ones also raise an alert.
+const used = new Set(CASES.flatMap((c) => c.events.map((e) => e.key)));
+for (const m of MAILS.filter((x) => !used.has(x.key))) {
+  LOOSE.push({ event: mail(m.key), alert: ['phishing', 'impersonation'].includes(m.verdict) ? mailAlert(m.key) : null });
+}
+
 // Event IDs: numbered in time order per log type, with gaps as if from a larger log.
 const allEvents = [...CASES.flatMap((c) => c.events), ...LOOSE.map((l) => l.event)]
   .sort((a, b) => a.row.timestamp.localeCompare(b.row.timestamp));
 const counters = { f: 1180, e: 640, u: 72, p: 210, l: 905, n: 3310 };
 const byKey = new Map();
-for (const event of allEvents) {
+for (const event of allEvents.filter((e) => !e.about)) {
   counters[event.prefix] += 7 + (event.description.length % 23);
   event.id = `${event.prefix}-${String(counters[event.prefix]).padStart(5, '0')}`;
   byKey.set(event.key, event);
 }
+
+for (const event of allEvents.filter((e) => e.about)) event.id = `${byKey.get(event.about).id}-${event.key.split('-')[1]}`;
 
 // CSV values are strings, so hash them as strings.
 const canonicalJson = (row) =>
@@ -232,7 +271,7 @@ const canonicalJson = (row) =>
 
 let evidenceCount = 0;
 const alerts = [];
-const addAlert = ([detector, detector_type, severity, score, employee_id, keys, title, explanation]) => {
+const addAlert = ([detector, detector_type, severity, score, employee_id, keys, title, explanation, extra]) => {
   const events = keys.map((k) => byKey.get(k));
   const alert = {
     alert_id: `A-${String(alerts.length + 1).padStart(4, '0')}`,
@@ -240,7 +279,7 @@ const addAlert = ([detector, detector_type, severity, score, employee_id, keys, 
     event_ids: events.map((e) => e.id),
     first_seen: events[0].row.timestamp,
     last_seen: events.at(-1).row.timestamp,
-    title, explanation,
+    title, explanation, ...extra,
   };
   alerts.push(alert);
   return alert.alert_id;
@@ -267,17 +306,18 @@ const cases = CASES.map((c) => {
     alert_ids: c.alerts.map(addAlert),
     timeline: c.events.map((e) => ({
       timestamp: e.row.timestamp, source: e.source, event_id: e.id,
-      employee_id: e.row.employee_id ?? e.employee_id, description: e.description,
+      employee_id: e.row.employee_id ?? e.employee_id, description: e.description, ...(e.kind && { kind: e.kind }),
     })),
     evidence,
+    campaign_ids: c.campaign_ids ?? [],
   };
 });
-LOOSE.forEach((l) => addAlert(l.alert));
+LOOSE.forEach((l) => l.alert && addAlert(l.alert));
 
 const count = (type) => ({ alerts: alerts.filter((a) => a.detector_type === type).length });
 const evaluation = {
   cases_total: 3, cases_detected: 3, decoys_total: 2, decoys_flagged: 0, precision: 0.86, recall: 1.0,
-  by_detector: { rule: count('rule'), isolation_forest: count('isolation_forest'), autoencoder: count('autoencoder') },
+  by_detector: { rule: count('rule'), isolation_forest: count('isolation_forest'), autoencoder: count('autoencoder'), email_shield: count('email_shield') },
 };
 
 // The story world, as GET /api/story returns it: no `stance` and no `secret`.
@@ -300,8 +340,41 @@ const story = {
   ],
 };
 
+// Email: the list, one inspection per email, and the campaigns.
+const idOf = (key) => byKey.get(key).id;
+const casesOf = (campaign_id) => cases.filter((c) => c.campaign_ids.includes(campaign_id)).map((c) => c.case_id);
+const mailList = MAILS.map((m) => ({
+  event_id: idOf(m.key), employee_id: m.employee_id, timestamp: at(m.day, m.time),
+  from_address: m.from, display_name: m.name, to_address: m.to, subject: m.subject, body_snippet: m.body,
+  risk: m.risk, verdict: m.verdict, clicked: Boolean(m.clicked), reported: Boolean(m.reported),
+})).sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+const inspections = Object.fromEntries(MAILS.map((m) => {
+  const campaign = CAMPAIGNS.find((c) => c.mails.includes(m.key));
+  const domain = m.from.split('@')[1];
+  return [idOf(m.key), {
+    event_id: idOf(m.key), risk: m.risk, verdict: m.verdict,
+    headers: { from_address: m.from, display_name: m.name, reply_to: m.reply_to ?? m.from, spf: m.spf ?? 'pass', dkim: m.dkim ?? 'pass' },
+    link_text: m.link?.[0] ?? '', link_url: m.link?.[1] ?? '',
+    signals: m.signals.map(([name, weight, detail]) => ({ name, weight, detail })),
+    domain_info: DOMAINS[domain] ?? null,
+    campaign_id: campaign?.campaign_id ?? null,
+    case_ids: campaign ? casesOf(campaign.campaign_id) : [],
+  }];
+}));
+const campaigns = CAMPAIGNS.map(({ campaign_id, kind, mails, risk }) => {
+  const list = mails.map((key) => MAILS.find((m) => m.key === key));
+  const [first] = list;
+  const sender_domain = first.from.split('@')[1];
+  return {
+    campaign_id, kind, sender: first.from, sender_domain, subject: first.subject, first_seen: at(first.day, first.time), risk,
+    recipients: list.map((m) => ({ employee_id: m.employee_id, clicked: Boolean(m.clicked), reported: Boolean(m.reported), event_id: idOf(m.key) })),
+    stats: { sent: list.length, clicked: list.filter((m) => m.clicked).length, reported: list.filter((m) => m.reported).length },
+    linked_case_ids: casesOf(campaign_id), domain_info: DOMAINS[sender_domain], quarantined: false,
+  };
+});
+
 mkdirSync(OUT, { recursive: true });
-for (const [name, data] of Object.entries({ alerts, cases, eval: evaluation, story })) {
+for (const [name, data] of Object.entries({ alerts, cases, eval: evaluation, story, mail: mailList, 'mail-inspect': inspections, campaigns })) {
   writeFileSync(new URL(`${name}.json`, OUT), `${JSON.stringify(data, null, 2)}\n`);
 }
-console.log(`Wrote ${alerts.length} alerts and ${cases.length} cases.`);
+console.log(`Wrote ${alerts.length} alerts, ${cases.length} cases, ${mailList.length} emails and ${campaigns.length} campaigns.`);

@@ -38,9 +38,10 @@ function Briefing({ story }) {
         )}
       </div>
       <div className="intro-actions">
-        <a className="button button-main" href="#/office">Start investigation</a>
+        <a className="button button-main" href="#/os">Start investigation</a>
         {!done && <button type="button" className="button" onClick={skip}>Skip text</button>}
         <a className="intro-classic" href="#/overview">Open classic view</a>
+        <a className="intro-classic" href="#/start">All problem statements</a>
       </div>
       <p className="intro-note">All people and data are made up. Persons of interest are leads for human review, not verdicts.</p>
     </div>

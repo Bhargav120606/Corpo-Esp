@@ -1,9 +1,9 @@
 import { Scene } from 'phaser';
 import * as items from '../pixel/items.js';
 import { P } from '../pixel/palette.js';
-import { looksOf } from '../pixel/people.js';
-import { formatMb, gapLabel } from '../steps.js';
-import { addPerson, addTexture, HEIGHT, hex, label, WIDTH } from './kit.js';
+import { castSpec, firstName, makeSprite, stand, walk } from '../pixel/cast.js';
+import { formatMb, gapLabel, sceneFor } from '../steps.js';
+import { addEmote, addTexture, bubble, HEIGHT, hex, label, WIDTH } from './kit.js';
 
 // Where things stand. Nothing overlaps, so labels and moving items always have free space.
 const DOOR = { x: 10, y: 26 };
@@ -18,6 +18,9 @@ const WINDOW = { x: 196, y: 8, w: 114, h: 52 };
 const CLOUD = { x: 276, y: 26 };
 const SKY = { x: 298, y: 24 };
 const SEAT = { x: 148, y: 138 };
+const DOORSTEP = { x: 46, y: 103 };
+const EMOTE = { x: 166, y: 121 };
+const EXIT = { x: 26, y: 56 };
 const ENTRY = { x: 26, y: 100 };
 
 const TOTAL = { fill: P.yellow, colour: P.ink };
@@ -31,6 +34,7 @@ const short = (text, max = 17) => (text.length > max ? `${text.slice(0, max - 2)
 export default class ReplayScene extends Scene {
   init({ steps }) {
     this.steps = steps;
+    this.acts = sceneFor(steps);
     this.index = -1;
     this.playing = false;
     this.speed = 1;
@@ -54,11 +58,12 @@ export default class ReplayScene extends Scene {
 
     addTexture(this, 'paper', items.paper());
     addTexture(this, 'envelope', items.envelope());
+    addTexture(this, 'envelope-bad', items.badEnvelope());
     addTexture(this, 'packet', items.packet());
     addTexture(this, 'usb-ok', items.usbStick(false));
     addTexture(this, 'usb-bad', items.usbStick(true));
-    for (const id of new Set(this.steps.map((s) => s.employee_id))) addPerson(this, id, looksOf(id));
-    this.person = this.add.image(0, 0, `${this.steps[0].employee_id}-up-0`).setOrigin(0.5, 1).setDepth(10);
+    this.people = new Map([...new Set(this.acts.map((a) => a.actor))].map((id) => [id, makeSprite(this, castSpec(id)).setDepth(10).setVisible(false)]));
+    this.person = this.people.get(this.acts[0].actor);
     this.frame = this.add.rectangle(2, 2, WIDTH - 4, HEIGHT - 4).setOrigin(0).setStrokeStyle(4, hex(P.yellow)).setDepth(70).setVisible(false);
     this.setScenery(this.steps[0]);
     this.whenReady?.();
@@ -145,6 +150,7 @@ export default class ReplayScene extends Scene {
 
   clear() {
     this.time.removeAllEvents();
+    this.time.addEvent({ delay: 520, loop: true, callback: () => this.bob() });
     this.tweens.killAll();
     this.actors.forEach((a) => a.destroy());
     this.actors = [];
@@ -170,22 +176,52 @@ export default class ReplayScene extends Scene {
     const time = items.timeOfDay(Number(hh));
     this.view.setTexture(`window-${time}`);
     this.night.setFillStyle(hex(P.ink), { day: 0, dusk: 0.15, night: 0.4 }[time]);
+    this.plate?.destroy();
+    this.plate = label(this, 262, 144, this.actor === 'intruder' ? 'UNKNOWN' : firstName(this.actor).toUpperCase());
     this.clock?.destroy();
     this.clock = label(this, 141, 27, `${hh}:${mm}`, { colour: time === 'night' ? P.yellow : P.cream, scale: 2 });
-    this.stand(step.employee_id, SEAT, 'up');
+    this.place(SEAT, 'up');
   }
 
-  stand(id, { x, y }, facing) {
-    this.person.setTexture(`${id}-${facing}-0`).setPosition(x, y);
+  get actor() {
+    return this.acts[Math.max(0, this.index)].actor;
+  }
+
+  /** Puts the person of this step somewhere, and hides everyone else. */
+  place({ x, y }, facing) {
+    this.person = this.people.get(this.actor);
+    this.people.forEach((sprite) => sprite.setVisible(sprite === this.person));
+    this.restY = y;
+    stand(this.person, facing).setPosition(x, y);
+  }
+
+  bob() {
+    if (this.person.anims.isPlaying) return;
+    this.person.y = this.person.y === this.restY ? this.restY - 1 : this.restY;
+  }
+
+  emote(kind, { x, y } = EMOTE) {
+    const sign = this.keep(addEmote(this, x, y + 5, kind));
+    this.tweens.add({ targets: sign, y, duration: 180, ease: 'Back.easeOut' });
+  }
+
+  say(text) {
+    this.keep(bubble(this, 232, 122, text));
   }
 
   perform(step) {
+    const { emote, say } = this.acts[this.index];
+    if (emote) this.emote(emote, step.verb === 'fail' ? DOORSTEP : EMOTE);
+    if (say) this.say(say);
     const actions = {
       'file_access:take': () => this.files(step, CABINET_FRONT, SCREEN),
       'file_access:open': () => this.files(step, CABINET_FRONT, SCREEN),
       'file_access:delete': () => this.files(step, SCREEN, BIN),
       'email:out': () => this.email(step, SCREEN, SKY),
       'email:in': () => this.email(step, SKY, SCREEN),
+      'email:phish': () => this.phish(),
+      'email:click': () => this.clickLink(),
+      'email:report': () => this.report(),
       'usb:insert': () => this.usb(step),
       'usb:copy': () => this.usb(step),
       'print:print': () => this.print(step),
@@ -233,6 +269,23 @@ export default class ReplayScene extends Scene {
     if (step.mb) this.note(222, 118, formatMb(step.mb), TOTAL);
   }
 
+  phish() {
+    this.fly('envelope-bad', SKY, SCREEN, { duration: 1400, arc: 8 });
+    this.note(252, 63, 'FAKE HELPDESK', DANGER);
+    this.note(62, 144, 'PHISHING EMAIL', DANGER);
+  }
+
+  clickLink() {
+    this.note(62, 144, 'LINK CLICKED', DANGER);
+    this.note(252, 63, 'FAKE HELPDESK', DANGER);
+    for (let i = 0; i < 5; i += 1) this.fly('packet', SCREEN, SKY, { delay: 200 + i * 160, duration: 800, arc: 8 });
+  }
+
+  report() {
+    this.fly('envelope-bad', SCREEN, BIN, { duration: 1100 });
+    this.note(62, 144, 'REPORTED', { fill: P.green });
+  }
+
   usb(step) {
     const stick = this.keep(this.add.image(80, 130, step.risky ? 'usb-bad' : 'usb-ok').setDepth(50));
     this.tweens.add({ targets: stick, x: 104, y: 102, duration: 500, ease: 'Sine.easeOut' });
@@ -264,37 +317,39 @@ export default class ReplayScene extends Scene {
 
   login(step) {
     this.badge(step, step.risky ? 'OUTSIDE LOGIN' : 'LOGGED IN');
-    const id = step.employee_id;
-    this.stand(id, ENTRY, 'down');
-    const walk = { t: 0 };
+    this.place(ENTRY, 'down');
+    const trip = { t: 0 };
     this.tweens.add({
-      targets: walk,
+      targets: trip,
       t: 1,
       delay: 350,
       duration: 1400,
       onUpdate: () => {
         // down from the door first, then across to the desk
-        const down = Math.min(1, walk.t / 0.25);
-        const across = Math.max(0, (walk.t - 0.25) / 0.75);
-        const frame = 1 + (Math.floor(walk.t * 12) % 2);
-        this.person
-          .setTexture(`${id}-${across ? 'side' : 'down'}-${frame}`)
+        const down = Math.min(1, trip.t / 0.25);
+        const across = Math.max(0, (trip.t - 0.25) / 0.75);
+        walk(this.person, across ? 'right' : 'down')
           .setPosition(Math.round(ENTRY.x + (SEAT.x - ENTRY.x) * across), Math.round(ENTRY.y + (SEAT.y - ENTRY.y) * down));
       },
-      onComplete: () => this.stand(id, SEAT, 'up'),
+      onComplete: () => this.place(SEAT, 'up'),
     });
   }
 
   failedLogin(step) {
     const n = step.events.length;
     this.badge(step, n > 1 ? `${n} FAILED TRIES` : 'FAILED LOGIN');
-    this.stand(step.employee_id, ENTRY, 'up');
+    this.place(ENTRY, 'up');
     this.shake(this.door, DOOR.x);
   }
 
   network(step) {
-    for (let i = 0; i < 14; i += 1) this.fly('packet', SCREEN, CLOUD, { delay: i * 85, duration: 700, arc: 10 });
-    this.tweens.add({ targets: this.cloud, scale: 1.12, duration: 300, yoyo: true, repeat: 2 });
+    if (this.actor === 'intruder') { // stolen files walk out of the door
+      for (let i = 0; i < 12; i += 1) this.fly('paper', SCREEN, EXIT, { delay: i * 95, duration: 800, arc: 14 });
+      this.shake(this.door, DOOR.x);
+    } else {
+      for (let i = 0; i < 14; i += 1) this.fly('packet', SCREEN, CLOUD, { delay: i * 85, duration: 700, arc: 10 });
+      this.tweens.add({ targets: this.cloud, scale: 1.12, duration: 300, yoyo: true, repeat: 2 });
+    }
     this.note(252, 63, short(step.target || 'network'));
     this.note(222, 118, formatMb(step.mb), TOTAL);
   }

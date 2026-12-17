@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { useData } from '../DataContext.jsx';
+import { useNav } from '../nav.js';
 import { useStory } from './StoryContext.jsx';
 
-/** The frame around every story screen: where you are, your score, and the way back to the classic view. */
+/** The frame around every story screen: where you are, your score, and the way back to the classic view. ShieldOS windows bring their own frame. */
 export default function StoryShell({ caseId, title, children }) {
   const { mode, forceDemo, setForceDemo } = useData();
   const { currentCase, setCurrentCase, score, closed } = useStory();
@@ -10,6 +11,8 @@ export default function StoryShell({ caseId, title, children }) {
     if (caseId && mode !== 'checking') setCurrentCase(caseId);
   }, [caseId, mode]);
   const active = caseId || currentCase;
+  const { embedded } = useNav();
+  if (embedded) return <div className="story embedded"><main className="story-main">{children}</main></div>;
 
   return (
     <div className="story">

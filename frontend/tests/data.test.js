@@ -14,7 +14,7 @@ const evaluation = read('eval');
 test('mock alerts match contract 5.2 and the counts in eval.json', () => {
   for (const a of alerts) {
     assert.match(a.alert_id, /^A-\d{4}$/);
-    assert.ok(['rule', 'isolation_forest', 'autoencoder'].includes(a.detector_type));
+    assert.ok(['rule', 'isolation_forest', 'autoencoder', 'email_shield'].includes(a.detector_type));
     assert.ok(['low', 'medium', 'high', 'critical'].includes(a.severity));
     assert.ok(a.score >= 0 && a.score <= 1 && a.employee_id);
     a.event_ids.forEach((id) => assert.match(id, /^[feupln]-\d{5}$/));

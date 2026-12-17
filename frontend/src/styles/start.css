@@ -1,0 +1,27 @@
+/* The first page */
+.start { position: relative; min-height: 100vh; overflow: hidden; display: flex; align-items: center; padding: 40px 5vw; color: var(--paper); background: var(--ink) radial-gradient(#2f3258 1.2px, transparent 1.2px) 0 0 / 20px 20px; }
+.start-inner { position: relative; width: min(680px, 54vw); }
+.start-kicker { font: 400 18px/1.5 var(--pixel); color: var(--yellow); }
+.start h1 { margin: 12px 0 36px; font-size: clamp(26px, 3.6vw, 50px); line-height: 1.4; }
+.start-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.start-block { display: grid; gap: 8px; align-content: start; height: 100%; min-height: 150px; padding: 18px; color: var(--ink); background: var(--panel); border: 4px solid #000; box-shadow: 6px 6px 0 #000; text-decoration: none; }
+.start-block strong { font: 400 17px/1.6 var(--pixel); }
+.start-block span:first-child { font-weight: 600; color: var(--blue); }
+a.start-block:hover, a.start-block:focus-visible { background: var(--yellow); }
+a.start-block:active { transform: translate(6px, 6px); box-shadow: none; }
+.start-block.locked { color: #b9bad0; background: #2a2d52; border-style: dashed; border-color: #5b5f86; box-shadow: none; }
+.start-block.locked span:first-child { color: inherit; }
+.start :focus-visible { outline-color: var(--yellow); }
+
+/* 72 by 92 dots, grown in whole steps so every dot stays sharp. The bottom hides the last rows while he moves. */
+.watcher { --dot: 7px; position: absolute; right: 2vw; bottom: calc(var(--dot) * -3); width: calc(72 * var(--dot)); height: calc(92 * var(--dot)); image-rendering: pixelated; animation: watch 2.4s steps(1) infinite; }
+@keyframes watch { 0%, 100% { transform: none; } 25% { transform: translateY(var(--dot)); } 50% { transform: translateY(calc(var(--dot) * 2)); } 75% { transform: translateY(var(--dot)); } }
+@media (max-width: 1250px), (max-height: 660px) { .watcher { --dot: 6px; } }
+@media (max-width: 1050px) { .watcher { --dot: 5px; } }
+@media (min-width: 1700px) and (min-height: 860px) { .watcher { --dot: 9px; right: 5vw; } }
+@media (max-width: 860px) {
+  .start { display: block; padding: 28px 20px 300px; }
+  .start-inner { width: auto; }
+  .watcher { --dot: 3px; right: calc(50% - 108px); }
+}
+@media (max-width: 480px) { .start-blocks { grid-template-columns: 1fr; } .start-block { min-height: 0; } }
