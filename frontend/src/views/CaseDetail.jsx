@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useResource } from '../DataContext.jsx';
 import CaseComments from '../components/CaseComments.jsx';
+import CaseFile from '../components/CaseFile.jsx';
 import DownloadReport from '../components/DownloadReport.jsx';
 import EvidenceChain from '../components/EvidenceChain.jsx';
 import PersonCard from '../components/PersonCard.jsx';
@@ -9,7 +10,8 @@ import SeverityBadge from '../components/SeverityBadge.jsx';
 import { Empty, Resource } from '../components/States.jsx';
 import Timeline from '../components/Timeline.jsx';
 import Window from '../components/Window.jsx';
-import { formatRange, plural } from '../format.js';
+import { useStory } from '../story/StoryContext.jsx';
+import { formatRange, headline, plural } from '../format.js';
 
 export default function CaseDetail({ id }) {
   const found = useResource((api) => api.caseById(id), [id]);
@@ -24,6 +26,7 @@ export default function CaseDetail({ id }) {
 }
 
 function CaseBody({ c }) {
+  const story = useStory();
   const alerts = useResource((api) => api.alerts());
   const related = useMemo(
     () => (alerts.data ?? []).filter((a) => c.alert_ids.includes(a.alert_id)).sort((a, b) => b.score - a.score),
@@ -41,7 +44,8 @@ function CaseBody({ c }) {
       <Window file={`${c.case_id.toLowerCase()}.md`} className="case-summary">
         <div className="case-heading">
           <div>
-            <h1>{c.title}</h1>
+            <h1>{headline(c)}</h1>
+            {c.chapter_title && <p className="case-sub">{c.title}</p>}
             <p className="case-facts">
               <SeverityBadge severity={c.severity} />
               <span>{c.case_id}</span>
@@ -52,7 +56,13 @@ function CaseBody({ c }) {
           <DownloadReport caseId={c.case_id} />
         </div>
         <p className="summary">{c.summary}</p>
+        <nav className="story-links" aria-label="Story view of this case">
+          <a className="button button-main" href={`#/replay/${encodeURIComponent(c.case_id)}`}>Watch the replay</a>
+          <a className="button" href={`#/board/${encodeURIComponent(c.case_id)}`}>Open the corkboard</a>
+        </nav>
       </Window>
+
+      <CaseFile c={c} />
 
       <div className="cols cols-case">
         <Window file="timeline.log" title="Timeline" actions={<span>{plural(c.timeline.length, 'event')}</span>}>
@@ -70,7 +80,7 @@ function CaseBody({ c }) {
       </div>
 
       <Window file="evidence-chain.sha256" title="Evidence chain">
-        <EvidenceChain caseId={c.case_id} evidence={c.evidence} />
+        <EvidenceChain caseId={c.case_id} evidence={c.evidence} onVerified={() => story.update(c.case_id, { verified: true })} />
       </Window>
 
       <Window file="case-notes.log" title="Investigator comments">

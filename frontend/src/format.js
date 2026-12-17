@@ -46,3 +46,10 @@ export function formatRange(from, to) {
 
 export const byTime = (a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp);
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+export const CASE_TYPES = {
+  insider_exfiltration: 'INSIDER LEAK',
+  possible_account_takeover: 'POSSIBLE ACCOUNT TAKEOVER',
+};
+/** The story headline when there is one. Older or partial data has only `title`. */
+export const headline = (c) => c.chapter_title || c.title;

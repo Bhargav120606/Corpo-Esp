@@ -27,7 +27,9 @@ function saveStoredAuth(auth) {
 
 /** Holds the data mode (checking, live or demo), auth session, and analysis run state. */
 export function DataProvider({ children }) {
-  const [mode, setMode] = useState('checking');
+  const [found, setMode] = useState('checking');
+  const [forceDemo, setForceDemo] = useState(false); // lets a presenter use the demo case while the API is up
+  const mode = forceDemo ? 'demo' : found;
   const [version, setVersion] = useState(0); // goes up to make every screen reload
   const [run, setRun] = useState({ status: 'idle' });
   const [auth, setAuth] = useState(loadStoredAuth);
@@ -43,14 +45,14 @@ export function DataProvider({ children }) {
 
   // In demo mode, keep looking for the API so live data appears without a page reload.
   useEffect(() => {
-    if (mode !== 'demo') return undefined;
+    if (found !== 'demo') return undefined;
     const timer = setInterval(recheck, RECHECK_MS);
     window.addEventListener('focus', recheck);
     return () => {
       clearInterval(timer);
       window.removeEventListener('focus', recheck);
     };
-  }, [mode, recheck]);
+  }, [found, recheck]);
 
   const client = useMemo(() => (mode === 'checking' ? null : createClient(mode)), [mode]);
 
@@ -120,8 +122,8 @@ export function DataProvider({ children }) {
   }, [client, recheck]);
 
   const value = useMemo(
-    () => ({ mode, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout }),
-    [mode, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout],
+    () => ({ mode, forceDemo, setForceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout }),
+    [mode, forceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout],
   );
   return <DataContext value={value}>{children}</DataContext>;
 }

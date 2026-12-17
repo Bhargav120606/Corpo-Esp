@@ -38,6 +38,41 @@ In demo mode:
 - "Verify chain" checks that each item links to the one before it. The live API also hashes the raw logs again.
 - "Download report" builds the Markdown in the browser.
 
+## Story mode
+
+The address `/` opens the story intro. "Classic view" on any story screen goes back to the dashboard, and the "Detective office" tab goes the other way.
+
+| Route | Screen |
+|---|---|
+| `#/intro` | The lost bid, told as a memo |
+| `#/office` | Walkable office: case board, replay screen, corkboard, interview door, computer, evidence locker |
+| `#/replay/CASE-001` | Pixel replay of the case timeline |
+| `#/interview/CASE-001/E007` | Question a person of interest |
+| `#/board/CASE-001` | Corkboard and final call |
+| `#/overview`, `#/cases`, `#/cases/CASE-001`, `#/alerts` | Classic view |
+
+### Demo flow (under 3 minutes)
+
+1. Intro: "Skip text", then "Start investigation".
+2. Office: walk to the case board, press E, take Case 001.
+3. Replay: watch the 02:10 burst and the email to PaperPlex. Use 4x if time is short.
+4. Evidence locker: "Verify chain".
+5. Interview: ask where they were, then "Pin to board".
+6. Corkboard: pin the key evidence, link it, choose Accuse, "File your call".
+7. If there is time, open the account takeover case. The right call there is Clear, not Accuse.
+
+With the API running, "Use demo" in the top bar switches to the three demo cases. Use it if the live server has a problem during a pitch.
+
+### How it is built
+
+- `src/story/steps.js` turns a timeline into replay steps. Similar events within 10 minutes become one step, so 312 downloads play as one burst. It reads numbers and names from the event descriptions, so check `tests/steps.test.js` if the API wording changes.
+- `src/story/scenes/` holds the Phaser scenes, and `src/story/pixel/` draws all art in code with 12 colours.
+- `src/story/StoryContext.jsx` keeps progress in session storage, separately for live and demo. Only the first call on a case adds to the score.
+- `src/demo/` holds the scripted suspects and the scoring for demo mode.
+- To add a scene: write it in `src/story/scenes/`, show it with `PhaserStage`, and register its view in `STORY_VIEWS` in `src/App.jsx`.
+
+If interviews answer "not set up on this server", install the Python packages in `agents/requirements.txt`.
+
 ## Where things are
 
 | Path | Job |
@@ -64,7 +99,10 @@ Components in `src/components/`:
 | `RelatedAlerts`, `DownloadReport` | Rest of the case screen |
 | `AlertsTable` | Sortable alerts table |
 | `ShowMore` | Opens long lists 40 rows at a time |
-| `CaseReplay` | Empty placeholder for a later checkpoint |
+| `CaseFile` | Story narrative and case-type stamp |
+| `CaseReplay` | Replay player: picture, clock, controls and step list |
+| `Avatar` | Pixel portrait made from an employee ID |
+| `CaseComments` | Sign-in and investigator notes |
 
 ## Add to it
 

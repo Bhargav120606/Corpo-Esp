@@ -1,19 +1,23 @@
 // The only file that talks to the backend.
 // probeApi() picks the mode once; createClient(mode) then gives every screen the same methods,
 // so live and demo data are never mixed on one screen.
+import { scoreCall } from './demo/scoring.js';
+import { scriptedAnswer } from './demo/suspects.js';
 import { buildReport } from './report.js';
 
 const BASE = (import.meta.env?.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const PROBE_TIMEOUT = 2_000;
 const READ_TIMEOUT = 15_000;
+const ANSWER_TIMEOUT = 40_000; // an AI suspect may need time to think
 const RUN_TIMEOUT = 300_000; // detection trains models, so a run can take minutes
 
 export class ApiError extends Error {
   /** @param {'network'|'timeout'|'http'|'format'} kind */
-  constructor(message, kind) {
+  constructor(message, kind, status) {
     super(message);
     this.name = 'ApiError';
     this.kind = kind;
+    this.status = status; // HTTP status, when there was one
   }
 }
 
@@ -45,6 +49,7 @@ async function request(url, { timeout = READ_TIMEOUT, as = 'json', method = 'GET
     throw new ApiError(
       detail || (response.status === 404 ? 'The server has no data for this request.' : `The server answered with an error (${response.status}).`),
       'http',
+      response.status,
     );
   }
   if (as === 'text') return text;
@@ -67,7 +72,13 @@ export async function probeApi() {
 
 const liveClient = {
   alerts: () => request(`${BASE}/api/alerts`),
-  cases: () => request(`${BASE}/api/cases`),
+  cases: async () => {
+    const list = await request(`${BASE}/api/cases`);
+    if (!list.length || list.some((c) => c.chapter_title)) return list;
+    // The summaries may not carry the story headline, so take it from the full cases.
+    const full = await Promise.allSettled(list.map((c) => liveClient.caseById(c.case_id)));
+    return list.map((c, i) => ({ ...c, chapter_title: full[i].value?.chapter_title, case_type: full[i].value?.case_type }));
+  },
   caseById: (id) => request(`${BASE}/api/cases/${encodeURIComponent(id)}`),
   report: (id) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/report`, { as: 'text' }),
   verify: (id) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/verify`),
@@ -84,6 +95,10 @@ const liveClient = {
     request(`${BASE}/api/cases/${encodeURIComponent(id)}/comments`, { method: 'POST', body: { body }, token }),
   deleteComment: (id, commentId, token) =>
     request(`${BASE}/api/cases/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`, { method: 'DELETE', token }),
+  story: () => request(`${BASE}/api/story`),
+  interrogate: (id, body) =>
+    request(`${BASE}/api/cases/${encodeURIComponent(id)}/interrogate`, { method: 'POST', body, timeout: ANSWER_TIMEOUT }),
+  accuse: (id, body) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/accuse`, { method: 'POST', body }),
 };
 
 const mock = (name) => request(`${import.meta.env?.BASE_URL ?? '/'}mock/${name}.json`);
@@ -100,6 +115,8 @@ export function summariseCase(c) {
   return {
     case_id: c.case_id,
     title: c.title,
+    chapter_title: c.chapter_title,
+    case_type: c.case_type,
     severity: c.severity,
     status: c.status,
     top_person: top ? { employee_id: top.employee_id, name: top.name, confidence: top.confidence } : null,
@@ -191,6 +208,12 @@ const demoClient = {
     demoComments.set(id, list.filter((c) => c.comment_id !== commentId));
     return { status: 'deleted', comment_id: commentId };
   },
+  story: () => mock('story'),
+  interrogate: async (id, { employee_id, question }) => {
+    await new Promise((resolve) => { setTimeout(resolve, 500); }); // a short pause feels like a person
+    return scriptedAnswer(employee_id, question);
+  },
+  accuse: async (id, call) => scoreCall(await mockCase(id), call),
 };
 
 export const createClient = (mode) => (mode === 'live' ? liveClient : demoClient);
