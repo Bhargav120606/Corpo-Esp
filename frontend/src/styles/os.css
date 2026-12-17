@@ -25,7 +25,8 @@
 .hub-links b { flex: none; width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); border: calc(var(--u) * 0.35) solid #fff; border-radius: 50%; }
 
 .os-icons { position: absolute; inset: 12px auto 8px 10px; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 2px; }
-.os-icon { display: grid; justify-items: center; align-content: start; gap: 5px; width: 112px; height: 92px; padding: 5px 2px; border: 2px solid transparent; background: none; color: #fff; font-size: 15px; line-height: 1.15; }
+.os-icon { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; width: 112px; height: 92px; padding: 5px 2px; border: 2px solid transparent; background: none; color: #fff; font-size: 15px; line-height: 1.15; }
+.os-icon-dot { position: absolute; top: 4px; right: 28px; width: 12px; height: 12px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 55%); pointer-events: none; }
 .os-icon span { padding: 1px 5px; }
 .os-icon:hover { border-color: #8fc4c4; }
 .os-icon.picked span { background: var(--ink); }

@@ -26,6 +26,8 @@ DEFAULT_CEREBRAS_MODEL = "llama3.1-8b"
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
 DEFAULT_ANTHROPIC_MODEL = "claude-3-5-haiku-latest"
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+DEFAULT_OLLAMA_MODEL = "phi4-mini"
+DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434/v1"
 TIMEOUT_SECONDS = 15.0
 MAX_RETRIES = 1
 MAX_TOKENS = 160
@@ -192,6 +194,9 @@ def generate_llm_reply(
     use_bedrock = os.environ.get("USE_AWS_BEDROCK", "").strip() == "1"
     anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    ollama_model = os.environ.get("OLLAMA_MODEL", "").strip()
+    ollama_url = os.environ.get("OLLAMA_BASE_URL", "").strip()
+    use_ollama = os.environ.get("USE_LOCAL_OLLAMA", "").strip() == "1"
 
     messages = _trim_history(history)
     messages.append({"role": "user", "content": question.strip()})
@@ -244,6 +249,18 @@ def generate_llm_reply(
         providers.append(lambda: _call_anthropic(system_prompt, messages, anthropic_key))
     if openai_key:
         providers.append(lambda: _call_openai(system_prompt, messages, openai_key))
+    if ollama_model or ollama_url or use_ollama:
+        local_model = ollama_model or DEFAULT_OLLAMA_MODEL
+        local_url = ollama_url or DEFAULT_OLLAMA_BASE_URL
+        providers.append(
+            lambda: _call_openai_compatible(
+                system_prompt,
+                messages,
+                "ollama",
+                model=local_model,
+                base_url=local_url,
+            )
+        )
 
     for call in providers:
         try:

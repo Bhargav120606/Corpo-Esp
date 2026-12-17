@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import HomeLink from '../components/HomeLink.jsx';
-import { useData } from '../DataContext.jsx';
+import { useData, useResource } from '../DataContext.jsx';
 import '../styles/os.css';
 import { AppIcon } from './AppIcon.jsx';
+import { pickFive } from './apps/Mail.jsx';
 import { APPS, appName } from './apps/registry.js';
 import Boot from './Boot.jsx';
 import { useSimClock } from './clock.js';
 import DemoGuide from './DemoGuide.jsx';
 import { appForHash } from './links.js';
+import { loadReadMail, onMailReadChange } from './mailReadStore.js';
 import { OsContext } from './OsContext.js';
 import { useWindows } from './useWindows.js';
 import WindowManager from './WindowManager.jsx';
@@ -74,6 +76,16 @@ const NOT_ON_DESKTOP = new Set(['html', 'interview', 'locker', 'campaigns']);
 
 function IconGrid({ open }) {
   const [picked, setPicked] = useState(null);
+  const mails = useResource((api) => api.mail());
+  const [readIds, setReadIds] = useState(loadReadMail);
+
+  useEffect(() => onMailReadChange(() => setReadIds(loadReadMail())), []);
+
+  const unreadMail = useMemo(() => {
+    if (!mails?.data?.length) return 0;
+    return pickFive(mails.data).filter((m) => !readIds.has(m.event_id)).length;
+  }, [mails?.data, readIds]);
+
   return (
     <ul className="os-icons" aria-label="Apps">
       {APPS.filter((app) => !NOT_ON_DESKTOP.has(app.id)).map((app) => (
@@ -91,6 +103,9 @@ function IconGrid({ open }) {
             onDoubleClick={() => open(app.id)}
           >
             <AppIcon id={app.id} size={44} />
+            {app.id === 'mail' && unreadMail > 0 && (
+              <i className="os-icon-dot" aria-label={`${unreadMail} unread mail`} />
+            )}
             <span>{app.name}</span>
           </button>
         </li>

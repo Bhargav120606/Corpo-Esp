@@ -99,7 +99,7 @@ export default function Office() {
   });
 
   return (
-    <StoryShell title="The night shift">
+    <StoryShell title="The night shift" simple>
       <div className="office">
         <PhaserStage stretch scene={OfficeScene} onReady={onReady} label="The office from above. Everyone works at their desk. Walk with WASD or arrow keys and press E at the Computer or the Door, or click on them." />
         {doorPrompt && (
