@@ -1,3 +1,4 @@
+import HomeLink from '../../components/HomeLink.jsx';
 import { besideMemo } from '../../story/besideMemo.js';
 import PixelScene from '../../story/PixelScene.jsx';
 import { createHelpdesk, SIZE } from '../../story/pixel/helpdesk.js';
@@ -16,6 +17,7 @@ export default function Helpdesk() {
   const [text, done] = useTypewriter(STORY);
   return (
     <main className="intro">
+      <HomeLink floating />
       <PixelScene make={makeHelpdesk} />
       <div className="intro-inner">
         <p className="intro-kicker">Dunder Mifflin inbox</p>

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import HomeLink from '../components/HomeLink.jsx';
 import { useData } from '../DataContext.jsx';
 import { useNav } from '../nav.js';
 import { useStory } from './StoryContext.jsx';
@@ -27,6 +28,7 @@ export default function StoryShell({ caseId, title, children }) {
         <div className="hud-right">
           {mode === 'live' && <span>Live <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Use demo</button></span>}
           {mode === 'demo' && <span>Demo data{forceDemo && <> <button type="button" className="link-button" onClick={() => setForceDemo(false)}>Use live</button></>}</span>}
+          <HomeLink />
         </div>
       </header>
       <main className="story-main">{children}</main>

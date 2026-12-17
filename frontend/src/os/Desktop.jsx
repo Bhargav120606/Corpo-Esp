@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import HomeLink from '../components/HomeLink.jsx';
 import { useData } from '../DataContext.jsx';
 import '../styles/os.css';
 import { AppIcon } from './AppIcon.jsx';
@@ -46,7 +47,7 @@ export default function Desktop({ route }) {
         {booting && <Boot onDone={() => setBooting(false)} />}
         <main className="os-area" ref={area}>
           <Wallpaper />
-          <a className="button os-back" href="#/office">Back to Office</a>
+          <div className="os-top"><HomeLink /><a className="button" href="#/office">Back to Office</a></div>
           <IconGrid open={open} />
           <WindowManager desk={desk} />
           <div className="toasts" role="status">
