@@ -73,3 +73,13 @@ export const room = (w, h, wallH) => {
   }
   return g;
 };
+
+export const waterCooler = () => createGrid(14, 34).box(2, 0, 10, 12, P.sky, P.ink).rect(4, 3, 2, 6, P.cream)
+  .box(0, 11, 14, 23, P.cream, P.ink).rect(3, 15, 3, 3, P.blue).rect(8, 15, 3, 3, P.red).rect(3, 21, 8, 2, P.slate);
+
+export const copier = () => createGrid(24, 34).box(0, 0, 24, 6, P.slate, P.ink).box(0, 5, 24, 29, P.cream, P.ink)
+  .rect(3, 9, 11, 3, P.ink).rect(17, 9, 3, 2, P.green).box(3, 17, 18, 6, P.slate, P.ink).box(3, 24, 18, 6, P.slate, P.ink);
+
+/** The break room table, with two mugs and a box of something sweet. */
+export const breakTable = () => createGrid(60, 26).box(0, 6, 60, 10, P.wood, P.ink).rect(5, 16, 4, 10, P.umber).rect(51, 16, 4, 10, P.umber)
+  .box(8, 1, 6, 7, P.red, P.ink).box(45, 1, 6, 7, P.blue, P.ink).box(21, 3, 17, 6, P.yellow, P.ink).rect(24, 5, 3, 2, P.umber).rect(31, 5, 3, 2, P.red);

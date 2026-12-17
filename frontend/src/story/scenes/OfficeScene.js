@@ -2,12 +2,17 @@ import { Scene } from 'phaser';
 import { createGrid } from '../pixel/grid.js';
 import * as items from '../pixel/items.js';
 import { P } from '../pixel/palette.js';
+import { castSpec, firstName, makeSprite, stand, walk } from '../pixel/cast.js';
 import { DETECTIVE } from '../pixel/people.js';
-import { addPerson, addTexture, HEIGHT, hex, label, WIDTH } from './kit.js';
+import { addEmote, addTexture, bubble, HEIGHT, hex, label, WIDTH } from './kit.js';
 
 const WALL = 66;
 const SPEED = 78; // pixels per second
 const REACH = 30;
+const TABLE = { x: 142, y: 150, w: 60, h: 26 };
+const LANE = { y: 101, from: 130, to: 232 }; // where the sales manager walks
+const CHAT = { x: 222, y: 174 };
+const LINES = ['WHO TOOK MY MUG?', 'PAPER NEVER DIES.', 'IS IT FRIDAY YET?', 'DO NOT CLICK IT.', 'THE COPIER ATE IT'];
 
 const caseBoard = () => {
   const g = createGrid(56, 38).box(0, 0, 56, 38, P.navy, P.ink);
@@ -43,7 +48,6 @@ export default class OfficeScene extends Scene {
     this.held = new Set();
     this.near = null;
     this.locked = false;
-    this.walked = 0;
     const add = (key, grid, x, y, depth) => this.add.image(x, y, addTexture(this, key, grid)).setOrigin(0).setDepth(depth);
     add('office-room', items.room(WIDTH, HEIGHT, WALL), 0, 0, 0);
     add('rug', rug(), 130, 104, 1);
@@ -58,10 +62,62 @@ export default class OfficeScene extends Scene {
     add('office-monitor', items.monitor(), 45, 94, 121);
     this.plant = add('office-plant', items.plant(), 296, 58, 91);
 
-    addPerson(this, 'detective', DETECTIVE);
-    this.hero = this.add.image(178, 132, 'detective-down-0').setOrigin(0.5, 1);
+    add('office-cooler', items.waterCooler(), 157, 42, 3);
+    add('office-copier', items.copier(), 233, 42, 3);
+    add('office-table', items.breakTable(), TABLE.x, TABLE.y, TABLE.y + TABLE.h);
+    label(this, 60, 80, 'DETECTIVE').setDepth(122);
+
+    this.hero = makeSprite(this, { id: 'detective', ...DETECTIVE }).setPosition(112, 134);
+    this.cast();
     this.facing = 'down';
     this.whenReady?.();
+  }
+
+  /** Two colleagues bring the room to life. They never block the detective. */
+  cast() {
+    this.boss = makeSprite(this, castSpec('E001')).setPosition(LANE.to, LANE.y).setDepth(LANE.y);
+    this.boss.way = -1;
+    this.boss.rest = 1500;
+    this.friend = makeSprite(this, castSpec('E016')).setPosition(CHAT.x, CHAT.y).setDepth(CHAT.y);
+    stand(this.friend, 'left');
+    this.bossPlate = label(this, 0, 0, firstName('E001').toUpperCase()).setDepth(LANE.y - 1);
+    let turn = 0;
+    this.time.addEvent({
+      delay: 7000,
+      loop: true,
+      callback: () => {
+        if (this.locked) return;
+        const words = bubble(this, 198, 133, LINES[turn % LINES.length]);
+        turn += 1;
+        this.time.delayedCall(3600, () => words.destroy());
+      },
+    });
+    this.time.addEvent({ delay: 560, loop: true, callback: () => { this.friend.y = this.friend.y === CHAT.y ? CHAT.y - 1 : CHAT.y; } });
+  }
+
+  /** The manager strolls from the copier to the cooler and back, and waits when the detective is in the way. */
+  stroll(delta) {
+    const { boss } = this;
+    this.bossPlate.setPosition(Math.round(boss.x - this.bossPlate.width / 2), LANE.y + 2);
+    const gap = this.hero.x - boss.x;
+    const meeting = Math.abs(this.hero.y - LANE.y) < 40 && Math.abs(gap) < 46;
+    if (meeting !== Boolean(this.bossSign)) {
+      this.bossSign?.destroy();
+      this.bossSign = meeting ? addEmote(this, 0, 0, 'confused') : null;
+    }
+    this.bossSign?.setPosition(Math.round(boss.x) + 15, LANE.y - 18);
+    if (meeting || boss.rest > 0) {
+      if (!meeting) boss.rest -= delta;
+      stand(boss, meeting ? (gap < 0 ? 'left' : 'right') : 'down');
+      return;
+    }
+    this.bossX = (this.bossX ?? boss.x) + (boss.way * 26 * Math.min(delta, 50)) / 1000;
+    boss.x = Math.round(this.bossX);
+    walk(boss, boss.way < 0 ? 'left' : 'right');
+    if (boss.way < 0 ? boss.x <= LANE.from : boss.x >= LANE.to) {
+      boss.way = -boss.way;
+      boss.rest = 2600;
+    }
   }
 
   hold(direction, on) {
@@ -82,6 +138,8 @@ export default class OfficeScene extends Scene {
   blocked(x, y) {
     if (x < 10 || x > WIDTH - 10 || y < WALL + 6 || y > HEIGHT - 4) return true;
     if (x > 290 && y < 94) return true; // the plant
+    if (x > TABLE.x - 9 && x < CHAT.x + 12 && y > TABLE.y - 2) return true; // the break table and the colleague beside it
+    if (Math.abs(y - this.boss.y) < 8 && Math.abs(x - this.boss.x) < 16 && Math.abs(x - this.boss.x) < Math.abs(this.hero.x - this.boss.x)) return true;
     return PLACES.some(({ solid: s }) => s && x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
   }
 
@@ -95,12 +153,11 @@ export default class OfficeScene extends Scene {
       if (!this.blocked(this.at.x + dx * pace, this.at.y)) this.at.x += dx * pace;
       if (!this.blocked(this.at.x, this.at.y + dy * pace)) this.at.y += dy * pace;
       this.hero.setPosition(Math.round(this.at.x), Math.round(this.at.y));
-      this.facing = dx ? 'side' : dy < 0 ? 'up' : 'down';
-      if (dx) this.hero.setFlipX(dx < 0);
-      this.walked += delta;
-    }
-    const frame = moving ? 1 + (Math.floor(this.walked / 140) % 2) : 0;
-    this.hero.setTexture(`detective-${this.facing}-${frame}`).setDepth(this.hero.y);
+      this.facing = dx ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+      walk(this.hero, this.facing);
+    } else stand(this.hero, this.facing);
+    this.hero.setDepth(this.hero.y);
+    this.stroll(delta);
     this.look();
   }
 

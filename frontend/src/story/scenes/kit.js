@@ -1,7 +1,7 @@
 // Helpers shared by the Phaser scenes.
+import { emote } from '../pixel/cast.js';
 import { toCanvas } from '../pixel/grid.js';
 import { P } from '../pixel/palette.js';
-import { figure } from '../pixel/people.js';
 
 export const WIDTH = 320;
 export const HEIGHT = 180;
@@ -10,13 +10,6 @@ export const hex = (colour) => Number.parseInt(colour.slice(1), 16);
 export function addTexture(scene, key, grid) {
   if (!scene.textures.exists(key)) scene.textures.addCanvas(key, toCanvas(grid));
   return key;
-}
-
-/** Adds all standing and walking frames of a person. Texture names: `<key>-<facing>-<step>` */
-export function addPerson(scene, key, looks) {
-  for (const facing of ['down', 'up', 'side']) {
-    for (const step of [0, 1, 2]) addTexture(scene, `${key}-${facing}-${step}`, figure(looks, facing, step));
-  }
 }
 
 const BIG = 8; // the pixel font is drawn 8 times too large, then read back one dot per cell
@@ -69,3 +62,26 @@ export function label(scene, centreX, y, text, { fill = P.ink, colour = P.cream,
   sprite.once('destroy', () => scene.textures?.remove(key));
   return sprite;
 }
+
+/**
+ * A speech bubble that types its text. The box has its full size from the start, so it does not jump.
+ * Destroy the returned object to remove it.
+ */
+export function bubble(scene, centreX, y, text) {
+  const draw = (n) => label(scene, centreX, y, text.slice(0, n).padEnd(text.length, '\u00a0'), { fill: P.cream, colour: P.ink }).setDepth(302);
+  let current = draw(0);
+  let shown = 0;
+  const timer = scene.time.addEvent({
+    delay: 45,
+    repeat: text.length - 1,
+    callback: () => {
+      shown += 1;
+      current.destroy();
+      current = draw(shown);
+    },
+  });
+  return { destroy: () => { timer.remove(); current.destroy(); } };
+}
+
+/** A sign that pops up next to a head: alert, confused, mail, warning or ok. */
+export const addEmote = (scene, x, y, kind) => scene.add.image(x, y, addTexture(scene, `emote-${kind}`, emote(kind))).setDepth(61);
