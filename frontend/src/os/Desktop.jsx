@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import HomeLink from '../components/HomeLink.jsx';
+import BossGuide from '../story/BossGuide.jsx';
 import { useData, useResource } from '../DataContext.jsx';
 import '../styles/os.css';
+import '../styles/papercut.css';
 import { AppIcon } from './AppIcon.jsx';
 import { pickFive } from './apps/Mail.jsx';
 import { APPS, appName } from './apps/registry.js';
@@ -15,6 +17,23 @@ import { useWindows } from './useWindows.js';
 import WindowManager from './WindowManager.jsx';
 
 const TOAST_MS = 5000;
+const OS_INTRO_KEY = 'branch_shield_os_intro_seen';
+
+function hasSeenOsIntro() {
+  try {
+    return window.sessionStorage.getItem(OS_INTRO_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markOsIntroSeen() {
+  try {
+    window.sessionStorage.setItem(OS_INTRO_KEY, '1');
+  } catch {
+    // ignore storage errors
+  }
+}
 
 /** ShieldOS: the desktop, its icons, the two bars and the windows. */
 export default function Desktop({ route }) {
@@ -24,6 +43,12 @@ export default function Desktop({ route }) {
   const nextToast = useRef(1);
   const [booting, setBooting] = useState(!route.id); // a direct link to an app skips the start-up
   const [guide, setGuide] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => !route.id && !hasSeenOsIntro());
+
+  const dismissIntro = useCallback(() => {
+    markOsIntroSeen();
+    setShowIntro(false);
+  }, []);
 
   const dismiss = useCallback((id) => setToasts((list) => list.filter((t) => t.id !== id)), []);
   const toast = useCallback((message) => {
@@ -50,8 +75,27 @@ export default function Desktop({ route }) {
         <main className="os-area" ref={area}>
           <Wallpaper />
           <div className="os-top"><HomeLink /><a className="button" href="#/office">Back to Office</a></div>
-          <IconGrid open={open} />
+          <IconGrid open={open} highlight={!booting && showIntro ? new Set(['mail', 'submit-spam']) : null} />
           <WindowManager desk={desk} />
+          {!booting && showIntro && (
+            <BossGuide
+              text="Hey Pam, there's a lot of scams going on, so make sure that whatever is coming, you read the mail and then you submit it as spam."
+              mood="worried"
+            >
+              <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                <button
+                  type="button"
+                  className="button button-main"
+                  onClick={() => { dismissIntro(); open('mail'); }}
+                >
+                  Open Mail
+                </button>
+                <button type="button" className="button" onClick={dismissIntro}>
+                  Got it
+                </button>
+              </div>
+            </BossGuide>
+          )}
           <div className="toasts" role="status">
             {toasts.map((t) => (
               <div key={t.id} className={`toast toast-${t.tone ?? 'info'}`}>
@@ -74,7 +118,7 @@ export default function Desktop({ route }) {
 // These apps stay in the Start menu but are not on the desktop.
 const NOT_ON_DESKTOP = new Set(['html', 'interview', 'locker', 'campaigns']);
 
-function IconGrid({ open }) {
+function IconGrid({ open, highlight }) {
   const [picked, setPicked] = useState(null);
   const mails = useResource((api) => api.mail());
   const [readIds, setReadIds] = useState(loadReadMail);
@@ -88,28 +132,36 @@ function IconGrid({ open }) {
 
   return (
     <ul className="os-icons" aria-label="Apps">
-      {APPS.filter((app) => !NOT_ON_DESKTOP.has(app.id)).map((app) => (
-        <li key={app.id}>
-          <button
-            type="button"
-            className={`os-icon ${picked === app.id ? 'picked' : ''}`}
-            data-guide={`icon-${app.id}`}
-            title={`Double click to open ${app.name}`}
-            onClick={(e) => {
-              setPicked(app.id);
-              // A tap and the Enter key open at once. A mouse needs a double click.
-              if (e.detail === 0 || e.nativeEvent.pointerType === 'touch') open(app.id);
-            }}
-            onDoubleClick={() => open(app.id)}
-          >
-            <AppIcon id={app.id} size={44} />
-            {app.id === 'mail' && unreadMail > 0 && (
-              <i className="os-icon-dot" aria-label={`${unreadMail} unread mail`} />
-            )}
-            <span>{app.name}</span>
-          </button>
-        </li>
-      ))}
+      {APPS.filter((app) => !NOT_ON_DESKTOP.has(app.id)).map((app) => {
+        const isHighlighted = Boolean(highlight?.has(app.id));
+        return (
+          <li key={app.id}>
+            <button
+              type="button"
+              className={`os-icon ${picked === app.id ? 'picked' : ''}`}
+              data-guide={`icon-${app.id}`}
+              title={`Double click to open ${app.name}`}
+              style={isHighlighted ? {
+                border: '2px solid #facc15',
+                boxShadow: '0 0 0 3px rgba(250, 204, 21, 0.75), 0 0 18px rgba(250, 204, 21, 0.9)',
+                background: 'rgba(24, 24, 37, 0.65)',
+              } : undefined}
+              onClick={(e) => {
+                setPicked(app.id);
+                // A tap and the Enter key open at once. A mouse needs a double click.
+                if (e.detail === 0 || e.nativeEvent.pointerType === 'touch') open(app.id);
+              }}
+              onDoubleClick={() => open(app.id)}
+            >
+              <AppIcon id={app.id} size={44} />
+              {app.id === 'mail' && unreadMail > 0 && (
+                <i className="os-icon-dot" aria-label={`${unreadMail} unread mail`} />
+              )}
+              <span>{app.name}</span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
