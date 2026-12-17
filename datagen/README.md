@@ -27,9 +27,9 @@ To add a log type: add columns in `events.py`, emit events in `noise.py`/`cases.
 
 | Case | Who | What happens |
 |---|---|---|
-| **GT-1** resigning sales rep | E007 Karthik Subramanian (resigns 2026-12-07) | 2026-12-03 02:10-02:41: 312 confidential files downloaded from `/sales/clients/` and `/sales/pricing/`. 09:12-09:19: client list, price plan and bid proposal emailed to own personal address. 19:30: client list printed (46 pages). |
-| **GT-2** USB copy | E011 Vikram Deshpande (Finance) | 2026-12-09 19:40: unregistered, never-seen USB inserted; about 1.2 GB (475 files) copied; 48 `/finance/bid-2026/` files copied. |
-| **GT-3** stolen account | E016 Meera Joshi (IT admin) | 2026-12-11 03:00: 6 failed logins from 185.220.101.47 (Bucharest), then a successful login, then 885 MB sent to `paper-share-drop.example` at 03:20-03:25. |
+| **GT-1** resigning sales rep (insider) | E007 Karthik Subramanian (last day 2026-12-06) | 2026-12-03 02:10-02:41: 312 confidential files downloaded from `/sales/clients/` and `/sales/pricing/`. 09:12-09:19: client list, price plan and bid proposal emailed to own personal address. 19:30: client list printed (46 pages). |
+| **GT-2** USB copy (insider) | E011 Vikram Deshpande (Finance) | 2026-12-07 19:40: unregistered, never-seen USB inserted; about 1.2 GB (475 files) copied; 48 `/finance/bid-2026/` files copied. |
+| **GT-3** stolen account (victim) | E016 Meera Joshi (IT admin) | 2026-12-05 03:00 (victim, phished 4 Dec): 6 failed logins from 185.220.101.47 (Bucharest), then a successful login, then 885 MB sent to `paper-share-drop.example` at 03:20-03:25. |
 | **D-1** decoy | E001 Michael Scott (Sales Manager) | 2026-12-02 11:00: 200 confidential files downloaded for the quarterly review. Business hours, expected role, no exfiltration. |
 | **D-2** decoy | E027 Divya Menon's device | 2026-12-08 01:xx: nightly backup of 1.5 GB, to the approved backup domain. |
 
@@ -38,3 +38,10 @@ own address (2026-11-20); E004 logs in from a Pune hotel (2026-11-25). Roughly 4
 
 Notes: inbound emails put the employee's own work address in `to_address`. The GT-3 logins reuse the admin's
 `device_id` (the attacker is remote on that account), so every device maps to an employee.
+
+## Story layer (Phase 2)
+
+Operation Paper Cut: see [docs/STORY.md](../docs/STORY.md). `story.py` writes `data/generated/story.json` (30 characters;
+`stance` and `secret` for the 5 involved people, for the AI suspect agent only). Clue emails (PaperPlex recruiter, PaperPlex
+"Scranton numbers", phishing and helpdesk-domain connection) are part of each case's `event_ids`, and
+`ground_truth.json` carries `story_role` (insider, victim, decoy).
