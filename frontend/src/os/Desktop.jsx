@@ -100,7 +100,7 @@ function IconGrid({ open }) {
             }}
             onDoubleClick={() => open(app.id)}
           >
-            <AppIcon id={app.id} />
+            <AppIcon id={app.id} size={44} />
             <span>{app.name}</span>
           </button>
         </li>
