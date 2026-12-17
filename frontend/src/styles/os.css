@@ -289,3 +289,23 @@
 .html-source { margin: 0; padding: 14px 16px; overflow: auto; background: #12142b; color: #f4f1e6; font: 400 14px/1.55 var(--mono); }
 .html-line { display: grid; grid-template-columns: 4ch minmax(0, 1fr); gap: 12px; }
 .html-ln { color: #8c92b8; text-align: right; user-select: none; }
+
+/* Suspect form (Mail) */
+.mail-sent { margin: 0; padding: 10px 22px; background: var(--yellow-soft); border-bottom: var(--border); font-weight: 600; }
+.suspect-back { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgb(10 11 28 / 60%); }
+.suspect { display: grid; gap: 12px; width: min(680px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 18px 20px; background: var(--panel); border: var(--border); box-shadow: 6px 6px 0 var(--ink); }
+.suspect-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.suspect-head h3 { font: 600 18px/1.4 var(--mono); }
+.suspect-kinds { display: flex; flex-wrap: wrap; gap: 8px 18px; border: 0; padding: 0; }
+.suspect-kinds legend { font-weight: 600; margin-bottom: 6px; }
+.suspect-mail { display: grid; gap: 8px; padding: 12px; background: var(--paper); border: var(--border); user-select: text; }
+.suspect-line { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.suspect-label { color: var(--ink-soft); font-size: 13px; text-transform: uppercase; }
+.suspect-text { overflow-wrap: anywhere; cursor: text; }
+.suspect-text.fake-link { cursor: text; }
+.suspect-mark { text-decoration: underline wavy var(--critical) 2px; text-underline-offset: 4px; background: #ffe3e0; cursor: pointer; }
+.suspect-why { display: grid; gap: 6px; font-weight: 600; }
+.suspect-why textarea { font: 400 16px/1.5 var(--mono); padding: 8px; border: var(--border); background: #fff; resize: vertical; }
+.suspect-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.suspect-note { margin: 0; color: var(--critical); font-weight: 600; }
+.suspect-need, .suspect-help { margin: 0; }
