@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useData } from '../DataContext.jsx';
+import { useData, useResource } from '../DataContext.jsx';
 
 /** The steps of the demo. `open` brings up the right window and `target` is the part to point at. */
 const stepsFor = (campaign, eventId, caseId) => [
@@ -17,10 +17,13 @@ export default function DemoGuide({ open, onClose }) {
   const campaign = campaigns.data.find((c) => c.kind === 'phishing_campaign' && c.linked_case_ids.length)
     ?? campaigns.data.find((c) => c.kind === 'phishing_campaign');
   const victim = campaign?.recipients.find((r) => r.employee_id === 'E016') ?? campaign?.recipients[0];
-  const caseId = campaign?.linked_case_ids[0];
+  // A campaign can touch several cases. The story is about the person we picked.
+  const cases = useResource((api) => api.cases());
+  const linked = (cases.data ?? []).filter((c) => campaign?.linked_case_ids.includes(c.case_id));
+  const caseId = (linked.find((c) => c.top_person?.employee_id === victim?.employee_id) ?? linked[0])?.case_id;
   const steps = stepsFor(campaign, victim?.event_id, caseId);
   const step = steps[at];
-  const ready = campaigns.status === 'ready' && Boolean(campaign);
+  const ready = campaigns.status === 'ready' && cases.status !== 'loading' && Boolean(campaign);
 
   useEffect(() => {
     if (!ready) return undefined;
@@ -47,7 +50,7 @@ export default function DemoGuide({ open, onClose }) {
       <div className="guide-text" aria-live="polite">
         <p className="soft">Step {at + 1} of {steps.length}</p>
         <h2>{step.title}</h2>
-        <p>{campaigns.status === 'loading' ? 'Loading the campaigns.' : ready ? step.text : 'There is no phishing campaign in this data. Switch to demo data to follow the guide.'}</p>
+        <p>{campaigns.status === 'loading' || cases.status === 'loading' ? 'Loading the campaigns.' : ready ? step.text : 'There is no phishing campaign in this data. Switch to demo data to follow the guide.'}</p>
       </div>
       <div className="guide-actions">
         <button type="button" className="button" disabled={at === 0} onClick={() => setAt(at - 1)}>Back</button>
