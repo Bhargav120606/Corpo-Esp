@@ -2,24 +2,45 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
-from typing import Dict, List
+from types import ModuleType, SimpleNamespace
+from typing import Any, Callable, Dict, List
 
 import pytest
 
-from agents.llm import _trim_history
+from agents.harness import run_harness
+from agents.llm import DEFAULT_AZURE_API_VERSION, DEFAULT_AZURE_MODEL, DEFAULT_BEDROCK_MODEL, VALID_MOODS, _trim_history
 from agents.logs import MAX_SUMMARY_LINES, load_employee_events, load_employee_info
+from agents.scripted import MAX_REPLY_WORDS
 from agents.suspect import _load_character, answer, build_persona_prompt
+from agents.world import get_world, reset_world
 
 SAMPLE_DIR = Path(__file__).resolve().parent / "sample"
 GENERATED_DIR = Path(__file__).resolve().parents[2] / "data" / "generated"
+
+_PROVIDER_ENV_VARS = (
+    "AZURE_OPENAI_API_KEY",
+    "AZURE_OPENAI_ENDPOINT",
+    "AZURE_OPENAI_DEPLOYMENT",
+    "AZURE_OPENAI_API_VERSION",
+    "AWS_BEDROCK_MODEL",
+    "BEDROCK_MODEL_ID",
+    "USE_AWS_BEDROCK",
+    "AWS_REGION",
+    "AWS_DEFAULT_REGION",
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "LLM_MODEL",
+)
 
 
 @pytest.fixture(autouse=True)
 def _force_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """Ensure tests run deterministically in scripted mode without hitting live APIs."""
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    for var in _PROVIDER_ENV_VARS:
+        monkeypatch.delenv(var, raising=False)
+    reset_world()
 
 
 def test_each_stance_behaves_differently() -> None:
@@ -93,3 +114,282 @@ def test_answer_works_against_generated_story_data() -> None:
     assert res["source"] == "scripted"
     assert res["mood"] in {"calm", "nervous", "angry", "cooperative"}
     assert len(res["answer"]) > 0
+
+
+def test_the_office_personas_have_distinct_profiles_and_bounded_replies() -> None:
+    assert (GENERATED_DIR / "story.json").exists()
+    office_ids = ("E001", "E002", "E003", "E009", "E010", "E012", "E021", "E025")
+    world = get_world(GENERATED_DIR, session_id="test-office-cast")
+
+    missions: List[str] = []
+    quirks: List[str] = []
+    for emp_id in office_ids:
+        agent = world.get_agent(emp_id)
+        mission = agent.office_profile.mission.strip()
+        quirk = agent.office_profile.office_quirk.strip()
+        assert mission
+        assert quirk
+        missions.append(mission)
+        quirks.append(quirk)
+
+        prompt = agent.build_prompt()
+        assert mission in prompt
+        assert quirk in prompt
+
+        res = answer(
+            emp_id,
+            "How has your week at the branch been?",
+            history=[],
+            data_dir=GENERATED_DIR,
+            session_id="test-office-cast",
+        )
+        assert res["source"] == "scripted"
+        assert res["mood"] in VALID_MOODS
+        assert res["answer"].strip()
+        assert len(res["answer"].split()) <= MAX_REPLY_WORDS
+
+    assert len(set(missions)) == len(office_ids)
+    assert len(set(quirks)) == len(office_ids)
+
+
+def test_character_agent_state_progression_and_reset_world_isolation() -> None:
+    world_a = get_world(SAMPLE_DIR, session_id="session-alpha")
+    world_b = get_world(SAMPLE_DIR, session_id="session-beta")
+    assert world_a is not world_b
+
+    agent_a = world_a.get_agent("E007")
+    agent_b = world_b.get_agent("E007")
+    assert agent_a is not agent_b
+    assert agent_a.pressure == 0
+    assert agent_a.admitted_facts == []
+
+    r1 = answer("E007", "How was your week?", [], data_dir=SAMPLE_DIR, session_id="session-alpha")
+    p1 = agent_a.pressure
+    assert r1["source"] == "scripted"
+    assert p1 > 0
+    assert agent_a.turns_seen == 1
+    assert agent_a.admitted_facts == []
+
+    r2 = answer(
+        "E007",
+        "Why did you download clients_2026.xlsx at 2 AM?",
+        [],
+        data_dir=SAMPLE_DIR,
+        session_id="session-alpha",
+    )
+    p2 = agent_a.pressure
+    assert r2["mood"] == "nervous"
+    assert p2 > p1
+    assert agent_a.turns_seen == 2
+    assert len(agent_a.admitted_facts) >= 1
+
+    r3 = answer(
+        "E007",
+        "Explain the USB copy on USB-9911.",
+        [{"role": "investigator", "text": "Why did you download clients_2026.xlsx at 2 AM?"}],
+        data_dir=SAMPLE_DIR,
+        session_id="session-alpha",
+    )
+    p3 = agent_a.pressure
+    assert r3["mood"] == "nervous"
+    assert p3 > p2
+    assert agent_a.turns_seen == 3
+    assert len(agent_a.admitted_facts) >= 2
+
+    # Session B must remain completely untouched.
+    assert agent_b.pressure == 0
+    assert agent_b.turns_seen == 0
+    assert agent_b.admitted_facts == []
+
+    # Targeted reset clears only session-alpha.
+    reset_world(SAMPLE_DIR, session_id="session-alpha")
+    world_a_fresh = get_world(SAMPLE_DIR, session_id="session-alpha")
+    assert world_a_fresh is not world_a
+    assert world_a_fresh.get_agent("E007").pressure == 0
+    assert world_a_fresh.get_agent("E007").admitted_facts == []
+    assert get_world(SAMPLE_DIR, session_id="session-beta") is world_b
+
+    # Global reset clears all sessions.
+    reset_world()
+    assert get_world(SAMPLE_DIR, session_id="session-beta") is not world_b
+
+
+@pytest.mark.parametrize("data_dir", [SAMPLE_DIR, GENERATED_DIR])
+def test_seed_office_chatter_never_exposes_secrets_or_stances(data_dir: Path) -> None:
+    import json
+
+    story_path = data_dir / "story.json"
+    assert story_path.exists()
+    with story_path.open("r", encoding="utf-8") as fh:
+        story = json.load(fh)
+
+    secrets = [str(c.get("secret", "")).strip() for c in story.get("characters", []) if c.get("secret")]
+    stances = {"guilty_evasive", "guilty_excuse", "innocent_defensive", "innocent_cooperative"}
+    for char in story.get("characters", []):
+        if char.get("stance"):
+            stances.add(str(char["stance"]).strip())
+
+    world = get_world(data_dir, session_id=f"chatter-{data_dir.name}")
+    pre_agent = world.get_agent("E001")
+    distributed = world.seed_office_chatter()
+    post_agent = world.get_agent("E007")
+
+    assert distributed
+    assert pre_agent.heard_rumors
+    assert post_agent.heard_rumors
+
+    all_rumors = [r for rumors in distributed.values() for r in rumors]
+    all_rumors.extend(pre_agent.heard_rumors)
+    all_rumors.extend(post_agent.heard_rumors)
+
+    for rumor in all_rumors:
+        assert rumor.strip()
+        for secret in secrets:
+            assert secret not in rumor
+            first_sentence = secret.split(".", 1)[0].strip()
+            if len(first_sentence) >= 16:
+                assert first_sentence not in rumor
+        for stance in stances:
+            assert stance not in rumor
+
+
+def _install_fake_openai(monkeypatch: pytest.MonkeyPatch, azure_factory: Any) -> None:
+    fake_openai = ModuleType("openai")
+    setattr(fake_openai, "AzureOpenAI", azure_factory)
+    monkeypatch.setitem(sys.modules, "openai", fake_openai)
+
+
+def _install_fake_boto3(monkeypatch: pytest.MonkeyPatch, client_factory: Callable[..., Any]) -> None:
+    class _FakeConfig:
+        def __init__(self, **kwargs: Any) -> None:
+            self.kwargs = kwargs
+
+    fake_botocore = ModuleType("botocore")
+    fake_botocore_config = ModuleType("botocore.config")
+    setattr(fake_botocore_config, "Config", _FakeConfig)
+    setattr(fake_botocore, "config", fake_botocore_config)
+
+    fake_boto3 = ModuleType("boto3")
+    setattr(fake_boto3, "client", client_factory)
+
+    monkeypatch.setitem(sys.modules, "botocore", fake_botocore)
+    monkeypatch.setitem(sys.modules, "botocore.config", fake_botocore_config)
+    monkeypatch.setitem(sys.modules, "boto3", fake_boto3)
+
+
+def test_llm_azure_openai_path_and_mood_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "test-azure-key")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://example.openai.azure.com/")
+
+    captured: Dict[str, Any] = {}
+
+    class _FakeCompletions:
+        def create(self, **kwargs: Any) -> Any:
+            captured["create_kwargs"] = kwargs
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(content="MOOD: nervous\nI only glanced at the file quickly.")
+                    )
+                ]
+            )
+
+    class _FakeAzureOpenAI:
+        def __init__(self, **kwargs: Any) -> None:
+            captured["init_kwargs"] = kwargs
+            self.chat = SimpleNamespace(completions=_FakeCompletions())
+
+    _install_fake_openai(monkeypatch, _FakeAzureOpenAI)
+
+    res = answer("E007", "Why did you download clients_2026.xlsx?", [], data_dir=SAMPLE_DIR, session_id="azure-path")
+    assert res == {
+        "answer": "I only glanced at the file quickly.",
+        "mood": "nervous",
+        "source": "llm",
+    }
+    assert captured["init_kwargs"] == {
+        "api_key": "test-azure-key",
+        "azure_endpoint": "https://example.openai.azure.com/",
+        "api_version": DEFAULT_AZURE_API_VERSION,
+        "timeout": 15.0,
+        "max_retries": 1,
+    }
+    assert captured["create_kwargs"]["model"] == DEFAULT_AZURE_MODEL == "gpt-4.1-nano"
+    assert captured["create_kwargs"]["messages"][0]["role"] == "system"
+    assert captured["create_kwargs"]["messages"][-1] == {
+        "role": "user",
+        "content": "Why did you download clients_2026.xlsx?",
+    }
+
+
+def test_llm_aws_bedrock_converse_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("USE_AWS_BEDROCK", "1")
+    monkeypatch.setenv("AWS_REGION", "us-east-1")
+
+    captured: Dict[str, Any] = {}
+
+    class _FakeBedrockClient:
+        def converse(self, **kwargs: Any) -> Dict[str, Any]:
+            captured["converse_kwargs"] = kwargs
+            return {
+                "output": {
+                    "message": {
+                        "content": [{"text": "MOOD: cooperative\nHappy to walk through my sales reports."}]
+                    }
+                }
+            }
+
+    def _fake_boto3_client(service_name: str, **kwargs: Any) -> _FakeBedrockClient:
+        captured["service_name"] = service_name
+        captured["client_kwargs"] = kwargs
+        return _FakeBedrockClient()
+
+    _install_fake_boto3(monkeypatch, _fake_boto3_client)
+
+    res = answer("E001", "Can you walk through your downloads?", [], data_dir=SAMPLE_DIR, session_id="bedrock-path")
+    assert res == {
+        "answer": "Happy to walk through my sales reports.",
+        "mood": "cooperative",
+        "source": "llm",
+    }
+    assert captured["service_name"] == "bedrock-runtime"
+    assert captured["client_kwargs"]["region_name"] == "us-east-1"
+    assert captured["converse_kwargs"]["modelId"] == DEFAULT_BEDROCK_MODEL
+    assert captured["converse_kwargs"]["messages"][-1] == {
+        "role": "user",
+        "content": [{"text": "Can you walk through your downloads?"}],
+    }
+
+
+def test_llm_graceful_fallback_to_scripted_on_sdk_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "test-azure-key")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://example.openai.azure.com/")
+    monkeypatch.setenv("USE_AWS_BEDROCK", "1")
+
+    def _broken_azure(**kwargs: Any) -> Any:
+        raise RuntimeError("Azure endpoint unreachable")
+
+    def _broken_boto3(service_name: str, **kwargs: Any) -> Any:
+        raise RuntimeError("Bedrock service error")
+
+    _install_fake_openai(monkeypatch, _broken_azure)
+    _install_fake_boto3(monkeypatch, _broken_boto3)
+
+    res = answer(
+        "E007",
+        "Why did you download clients_2026.xlsx at 2 AM?",
+        [],
+        data_dir=SAMPLE_DIR,
+        session_id="fallback-path",
+    )
+    assert res["source"] == "scripted"
+    assert res["mood"] in VALID_MOODS
+    assert res["answer"].strip()
+
+
+def test_harness_run_on_sample_dir_passes_all_checks() -> None:
+    report = run_harness(SAMPLE_DIR)
+    assert report["total"] > 0
+    assert report["passed"] == report["total"]
+    assert report["all_passed"] is True
+    assert [chk for chk in report["checks"] if not chk["passed"]] == []
