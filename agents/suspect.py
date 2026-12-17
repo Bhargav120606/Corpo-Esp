@@ -1,0 +1,69 @@
+"""AI suspect persona builder and interrogation entry point."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from agents.character_agent import (
+    DEFAULT_MOOD_BY_STANCE,
+    STANCE_GUIDANCE,
+    CharacterAgent,
+    load_story_character,
+)
+from agents.llm import generate_llm_reply
+from agents.logs import EmployeeEvent
+from agents.office_personas import get_office_profile
+from agents.scripted import generate_scripted_reply
+from agents.world import get_world
+
+
+def _load_character(employee_id: str, data_dir: Path) -> Dict[str, Any]:
+    """Load character entry from ``story.json`` (kept for backward compatibility)."""
+    return load_story_character(employee_id, data_dir)
+
+
+def build_persona_prompt(
+    employee_id: str,
+    character: Dict[str, Any],
+    employee_info: Dict[str, str],
+    events: List[EmployeeEvent],
+) -> str:
+    """Build the system prompt for ``employee_id`` without exposing any other employee's secret."""
+    stance = str(character.get("stance", "innocent_cooperative") or "innocent_cooperative")
+    secret = str(character.get("secret", "") or "")
+    profile = get_office_profile(
+        employee_id=employee_id,
+        department=employee_info.get("department", ""),
+        role=employee_info.get("role", ""),
+        stance=stance,
+    )
+    agent = CharacterAgent(
+        employee_id=employee_id,
+        employee_info=employee_info,
+        character=character,
+        office_profile=profile,
+        events=events,
+        stance=stance,
+        secret=secret,
+        mood=DEFAULT_MOOD_BY_STANCE.get(stance, "calm"),
+    )
+    return agent.build_prompt()
+
+
+def answer(
+    employee_id: str,
+    question: str,
+    history: Optional[List[Dict[str, str]]] = None,
+    data_dir: str | Path = "data/generated",
+    session_id: str = "default",
+) -> Dict[str, str]:
+    """Answer an investigator's question as ``employee_id`` via the session ``AgentWorld``."""
+    world = get_world(data_dir=data_dir, session_id=session_id)
+    agent = world.get_agent(employee_id)
+    return agent.respond(
+        question=question,
+        history=history,
+        llm_fn=generate_llm_reply,
+        scripted_fn=generate_scripted_reply,
+    )

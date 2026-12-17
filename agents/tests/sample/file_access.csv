@@ -1,0 +1,4 @@
+event_id,timestamp,employee_id,device_id,file_path,sensitivity,action,size_kb
+f-00001,2026-12-02T11:00:00+05:30,E001,D001,/sales/q4_review.xlsx,internal,download,420
+f-00002,2026-12-03T02:10:00+05:30,E007,D007,/sales/clients/clients_2026.xlsx,confidential,download,2150
+f-00003,2026-12-04T21:15:00+05:30,E008,D008,/finance/price_plan.xlsx,confidential,copy,980
