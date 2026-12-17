@@ -52,12 +52,11 @@ export default function Desktop({ route }) {
           <Wallpaper />
           <IconGrid open={open} />
           <WindowManager desk={desk} />
-          {guide && <DemoGuide open={open} onClose={() => setGuide(false)} />}
           <div className="toasts" role="status">
             {toasts.map((t) => (
               <div key={t.id} className={`toast toast-${t.tone ?? 'info'}`}>
                 <p>{t.title && <strong>{t.title}</strong>}{t.text}</p>
-                <div>
+                <div className="toast-actions">
                   {t.action && <button type="button" className="button button-main" onClick={() => { t.action.run(); dismiss(t.id); }}>{t.action.label}</button>}
                   <button type="button" className="button" onClick={() => dismiss(t.id)}>Close</button>
                 </div>
@@ -65,6 +64,7 @@ export default function Desktop({ route }) {
             ))}
           </div>
         </main>
+        {guide && <DemoGuide open={open} onClose={() => setGuide(false)} />}
         <Taskbar desk={desk} />
       </div>
     </OsContext>

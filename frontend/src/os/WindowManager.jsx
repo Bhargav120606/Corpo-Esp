@@ -49,7 +49,7 @@ function OsWindow({ win, focused, desk }) {
   return (
     <section
       className={`os-window ${focused ? 'focused' : ''} ${win.maximized ? 'maximized' : ''}`}
-      style={{ left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z, display: win.minimized ? 'none' : undefined }}
+      style={{ left: win.x, top: win.y, width: win.w, height: win.h, maxHeight: `max(220px, calc(100% - ${win.y + 6}px))`, zIndex: win.z, display: win.minimized ? 'none' : undefined }}
       aria-label={app.name}
       onPointerDownCapture={() => desk.focus(win.id)}
       onFocusCapture={() => desk.focus(win.id)}

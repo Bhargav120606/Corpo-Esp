@@ -157,7 +157,7 @@
 .verdict.chosen { border-color: var(--yellow); }
 .call-checks { display: grid; gap: 4px; font-size: 16px; }
 .call-error { padding: 8px 12px; border: 2px solid #ff8f7d; }
-.result { display: grid; gap: 20px; font-size: 18px; }
+.result { display: grid; gap: 14px; }
 .result-top { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 48px; }
 .result-stamp { font-size: 28px; padding: 18px 22px 16px; }
 .stamp-partly { color: #7a4b00; background: var(--yellow-soft); }
