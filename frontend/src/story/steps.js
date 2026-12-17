@@ -140,3 +140,28 @@ export function totalsAt(steps, index) {
   }
   return totals;
 }
+
+const ACTS = {
+  'email:phish': { emote: 'mail', say: 'VERIFY NOW?' },
+  'email:click': { emote: 'warning', say: 'OH NO..' },
+  'email:report': { emote: 'ok', say: 'I TOLD IT.' },
+  'login:fail': { emote: 'confused' },
+};
+/**
+ * Who is on stage in each step, with their sign and words.
+ * After a fake email, an outside login is drawn as a hooded intruder until the owner logs in from the office again.
+ */
+export function sceneFor(steps) {
+  let phished = false;
+  let inside = false;
+  return steps.map((step) => {
+    const verb = `${step.source}:${step.verb}`;
+    if (verb === 'email:phish' || verb === 'email:click') phished = true;
+    if (verb === 'login:enter') inside = phished && Boolean(step.risky);
+    const outside = inside && step.source !== 'email';
+    const intruder = outside || (verb === 'login:fail' && phished && step.risky);
+    const act = { actor: intruder ? 'intruder' : step.employee_id, ...ACTS[verb] };
+    if (intruder && verb === 'login:enter') act.emote = 'alert';
+    return act;
+  });
+}
