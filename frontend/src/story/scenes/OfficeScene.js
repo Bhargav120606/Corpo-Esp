@@ -207,7 +207,11 @@ export default class OfficeScene extends Scene {
     }
     this.hero.setDepth(this.hero.y);
     lastSpot = { x: this.hero.x, y: this.hero.y, facing: this.facing };
-    if (this.you) this.you.setPosition(Math.round(Math.max(7, this.hero.x - this.you.width / 2)), this.hero.y - 50);
+    if (this.you) {
+      // Above the head, unless a sign (E COMPUTER, a name) is already there: then below the feet
+      const crowded = Boolean(this.tag || this.plate);
+      this.you.setPosition(Math.round(Math.max(7, this.hero.x - this.you.width / 2)), crowded ? this.hero.y + 4 : this.hero.y - 50);
+    }
     this.look();
     this.greet();
   }
