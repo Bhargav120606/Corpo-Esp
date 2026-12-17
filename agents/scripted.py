@@ -159,6 +159,43 @@ def generate_scripted_reply(
     has_topic = any(tok in q for tok in _GENERIC_TOPICS)
     asking_why = "why" in q or "reason" in q or "motive" in q
     asking_phishing = any(tok in q for tok in _PHISHING_TOPICS) or ("email" in q and bool(phishing_role))
+    asking_identity = any(
+        phrase in q
+        for phrase in ("your name", "who are you", "who am i talking", "whats your name", "what's your name", "ur name")
+    )
+
+    if asking_identity and not matched:
+        if stance == "guilty_evasive":
+            return (
+                _with_quirk(
+                    f"I'm {name}, obviously. Wait, why are you checking my badge again? Ask something specific.",
+                    office_quirk,
+                ),
+                "nervous",
+            )
+        if stance == "guilty_excuse":
+            return (
+                _with_quirk(
+                    f"I'm {name}, in Finance. Just trying to wrap up my spreadsheets without drama.",
+                    office_quirk,
+                ),
+                "calm",
+            )
+        if stance == "innocent_defensive":
+            return (
+                _with_quirk(
+                    f"You know who I am, Michael, I'm {name}. Why are you giving me the third degree?",
+                    office_quirk,
+                ),
+                "angry",
+            )
+        return (
+            _with_quirk(
+                f"I'm {name}, Michael. Always ready to help the Scranton investigation.",
+                office_quirk,
+            ),
+            "cooperative",
+        )
 
     if asking_phishing and phishing_role:
         if phishing_role in {"primary_clicker", "meera_clicker"}:
