@@ -27,6 +27,13 @@ SAMPLE_DIR = Path(__file__).resolve().parent / "sample"
 GENERATED_DIR = Path(__file__).resolve().parents[2] / "data" / "generated"
 
 _PROVIDER_ENV_VARS = (
+    "GROQ_API_KEY",
+    "GROQ_MODEL",
+    "CEREBRAS_API_KEY",
+    "CEREBRAS_MODEL",
+    "GEMINI_API_KEY",
+    "GEMINI_MODEL",
+    "OPENAI_BASE_URL",
     "AZURE_OPENAI_API_KEY",
     "AZURE_OPENAI_ENDPOINT",
     "AZURE_OPENAI_DEPLOYMENT",
@@ -260,9 +267,11 @@ def test_seed_office_chatter_never_exposes_secrets_or_stances(data_dir: Path) ->
             assert stance not in rumor
 
 
-def _install_fake_openai(monkeypatch: pytest.MonkeyPatch, azure_factory: Any) -> None:
+def _install_fake_openai(monkeypatch: pytest.MonkeyPatch, azure_factory: Any, openai_factory: Any = None) -> None:
     fake_openai = ModuleType("openai")
     setattr(fake_openai, "AzureOpenAI", azure_factory)
+    if openai_factory is not None:
+        setattr(fake_openai, "OpenAI", openai_factory)
     monkeypatch.setitem(sys.modules, "openai", fake_openai)
 
 
@@ -327,6 +336,36 @@ def test_llm_azure_openai_path_and_mood_parsing(monkeypatch: pytest.MonkeyPatch)
         "role": "user",
         "content": "Why did you download clients_2026.xlsx?",
     }
+
+
+def test_llm_groq_and_cerebras_paths(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: Dict[str, Any] = {}
+
+    class _FakeCompletions:
+        def create(self, **kwargs: Any) -> Any:
+            captured["create_kwargs"] = kwargs
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content="MOOD: nervous\nI was just checking sales notes."))]
+            )
+
+    class _FakeOpenAI:
+        def __init__(self, **kwargs: Any) -> None:
+            captured["init_kwargs"] = kwargs
+            self.chat = SimpleNamespace(completions=_FakeCompletions())
+
+    _install_fake_openai(monkeypatch, _FakeOpenAI, _FakeOpenAI)
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_key")
+
+    res = answer("E007", "Why at 2 AM?", [], data_dir=SAMPLE_DIR, session_id="groq-path")
+    assert res == {"answer": "I was just checking sales notes.", "mood": "nervous", "source": "llm"}
+    assert captured["init_kwargs"]["base_url"] == "https://api.groq.com/openai/v1"
+    assert captured["init_kwargs"]["api_key"] == "gsk_test_key"
+
+    monkeypatch.delenv("GROQ_API_KEY")
+    monkeypatch.setenv("CEREBRAS_API_KEY", "csk_test_key")
+    res2 = answer("E007", "Why at 2 AM?", [], data_dir=SAMPLE_DIR, session_id="cerebras-path")
+    assert res2["source"] == "llm"
+    assert captured["init_kwargs"]["base_url"] == "https://api.cerebras.ai/v1"
 
 
 def test_llm_aws_bedrock_converse_path(monkeypatch: pytest.MonkeyPatch) -> None:

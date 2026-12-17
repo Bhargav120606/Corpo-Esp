@@ -21,6 +21,9 @@ DEFAULT_AZURE_MODEL = "gpt-4.1-nano"
 DEFAULT_AZURE_API_VERSION = "2024-10-21"
 DEFAULT_BEDROCK_MODEL = "us.amazon.nova-micro-v1:0"
 DEFAULT_BEDROCK_REGION = "us-east-1"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
+DEFAULT_CEREBRAS_MODEL = "llama3.1-8b"
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
 DEFAULT_ANTHROPIC_MODEL = "claude-3-5-haiku-latest"
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 TIMEOUT_SECONDS = 15.0
@@ -142,13 +145,33 @@ def _call_anthropic(system_prompt: str, messages: List[Dict[str, str]], api_key:
     return "\n".join(p for p in parts if p).strip()
 
 
-def _call_openai(system_prompt: str, messages: List[Dict[str, str]], api_key: str) -> str:
-    """Invoke Tier 3 direct OpenAI chat completions API."""
+def _call_openai_compatible(
+    system_prompt: str,
+    messages: List[Dict[str, str]],
+    api_key: str,
+    *,
+    model: str,
+    base_url: Optional[str] = None,
+) -> str:
+    """Invoke any OpenAI-compatible chat completions endpoint (Groq, Cerebras, Gemini, OpenAI)."""
     import openai
 
-    model = os.environ.get("LLM_MODEL") or DEFAULT_OPENAI_MODEL
-    client = openai.OpenAI(api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES)
+    kwargs: Dict[str, Any] = {
+        "api_key": api_key,
+        "timeout": TIMEOUT_SECONDS,
+        "max_retries": MAX_RETRIES,
+    }
+    if base_url:
+        kwargs["base_url"] = base_url
+    client = openai.OpenAI(**kwargs)
     return _complete_openai_chat(client, model, system_prompt, messages)
+
+
+def _call_openai(system_prompt: str, messages: List[Dict[str, str]], api_key: str) -> str:
+    """Invoke direct OpenAI or custom ``OPENAI_BASE_URL`` chat completions API."""
+    model = os.environ.get("LLM_MODEL") or DEFAULT_OPENAI_MODEL
+    base_url = os.environ.get("OPENAI_BASE_URL", "").strip() or None
+    return _call_openai_compatible(system_prompt, messages, api_key, model=model, base_url=base_url)
 
 
 def generate_llm_reply(
@@ -160,6 +183,9 @@ def generate_llm_reply(
     """Run the configured multi-cloud LLM cascade; return ``(answer, mood)`` or ``None``."""
     azure_key = os.environ.get("AZURE_OPENAI_API_KEY", "").strip()
     azure_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT", "").strip()
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    cerebras_key = os.environ.get("CEREBRAS_API_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     bedrock_model = (os.environ.get("AWS_BEDROCK_MODEL") or os.environ.get("BEDROCK_MODEL_ID") or "").strip()
     use_bedrock = os.environ.get("USE_AWS_BEDROCK", "").strip() == "1"
     anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
@@ -169,6 +195,39 @@ def generate_llm_reply(
     messages.append({"role": "user", "content": question.strip()})
 
     providers: List[Callable[[], str]] = []
+    if groq_key:
+        groq_model = os.environ.get("GROQ_MODEL") or os.environ.get("LLM_MODEL") or DEFAULT_GROQ_MODEL
+        providers.append(
+            lambda: _call_openai_compatible(
+                system_prompt,
+                messages,
+                groq_key,
+                model=groq_model,
+                base_url="https://api.groq.com/openai/v1",
+            )
+        )
+    if cerebras_key:
+        cerebras_model = os.environ.get("CEREBRAS_MODEL") or os.environ.get("LLM_MODEL") or DEFAULT_CEREBRAS_MODEL
+        providers.append(
+            lambda: _call_openai_compatible(
+                system_prompt,
+                messages,
+                cerebras_key,
+                model=cerebras_model,
+                base_url="https://api.cerebras.ai/v1",
+            )
+        )
+    if gemini_key:
+        gemini_model = os.environ.get("GEMINI_MODEL") or os.environ.get("LLM_MODEL") or DEFAULT_GEMINI_MODEL
+        providers.append(
+            lambda: _call_openai_compatible(
+                system_prompt,
+                messages,
+                gemini_key,
+                model=gemini_model,
+                base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+            )
+        )
     if azure_key and azure_endpoint:
         providers.append(lambda: _call_azure_openai(system_prompt, messages, azure_key, azure_endpoint))
     if bedrock_model or use_bedrock:
