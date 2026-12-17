@@ -93,11 +93,14 @@ function useNews({ active, open, toast }) {
   }, [active, campaigns, client, open, toast]);
 }
 
+// These apps stay in the Start menu but are not on the desktop.
+const NOT_ON_DESKTOP = new Set(['html', 'interview', 'locker', 'board', 'campaigns']);
+
 function IconGrid({ open }) {
   const [picked, setPicked] = useState(null);
   return (
     <ul className="os-icons" aria-label="Apps">
-      {APPS.map((app) => (
+      {APPS.filter((app) => !NOT_ON_DESKTOP.has(app.id)).map((app) => (
         <li key={app.id}>
           <button
             type="button"
