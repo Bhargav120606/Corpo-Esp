@@ -26,7 +26,7 @@ export default function Start() {
             return (
               <li key={i}>
                 <Block className={`start-block ${href ? '' : 'locked'}`} href={href}>
-                  <span>Problem statement {i + 1}</span>
+                  <span>Checkpoint {i + 1}</span>
                   <strong>{name}</strong>
                   <span>{topic}</span>
                 </Block>

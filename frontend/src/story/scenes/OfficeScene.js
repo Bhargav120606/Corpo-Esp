@@ -92,7 +92,7 @@ export default class OfficeScene extends Scene {
     add('snacks', art.snacks(), 4, 176, 218);
     add('table', art.breakTable(), 45, 194, 226);
     add('pot', art.pot(), 243, 196, 206);
-    label(this, 262, 0, 'EXIT', { fill: '#17693a', colour: '#d8ffe4' }).setDepth(4);
+    label(this, 262, 0, 'BOARD ROOM', { fill: '#17693a', colour: '#d8ffe4' }).setDepth(4);
     label(this, 243, FRONT + 4, 'THREAT LEVEL MIDNIGHT', { fill: '#1a0d10', colour: '#ff5a4a' }).setDepth(5);
 
     this.glow = this.add.rectangle(0, 0, 10, 10).setOrigin(0).setStrokeStyle(2, hex(P.yellow)).setDepth(400).setVisible(false);
