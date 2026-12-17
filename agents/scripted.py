@@ -7,6 +7,8 @@ from typing import Dict, List, Optional, Tuple
 
 from agents.logs import EmployeeEvent
 
+MAX_REPLY_WORDS = 60
+
 _GENERIC_TOPICS = (
     "usb",
     "email",
@@ -24,6 +26,56 @@ _GENERIC_TOPICS = (
     "why",
 )
 
+_QUIRK_ASIDES: tuple[tuple[str, str], ...] = (
+    ("buddy", "Look, buddy, we're all family here."),
+    ("schrute farms", "Security discipline is no joke around here."),
+    ("counter-intelligence", "Security discipline is no joke around here."),
+    ("imaginary camera", "Just another normal day at the office."),
+    ("footnote", "Let's keep the figures exact."),
+    ("cats", "I have zero patience for sloppy records."),
+    ("chili", "Sorry—got distracted thinking about lunch."),
+    ("exit-interview", "I just try to follow the exit forms properly."),
+    ("spreadsheets over", "Check the manifests; numbers don't lie."),
+    ("manifests", "Check the manifests; numbers don't lie."),
+    ("glances at his phone", "Look, I'm juggling calls here."),
+    ("coffee", "Can I grab you a coffee?"),
+    ("security jargon", "Check the actual system logs, not rumors."),
+    ("backup sizes", "The backup schedule says it all."),
+)
+
+
+def _clamp_words(text: str, max_words: int = MAX_REPLY_WORDS) -> str:
+    """Ensure ``text`` never exceeds ``max_words`` words."""
+    words = text.split()
+    if len(words) <= max_words:
+        return text
+    trimmed = " ".join(words[:max_words]).rstrip(",;:")
+    if not trimmed.endswith((".", "!", "?")):
+        trimmed += "."
+    return trimmed
+
+
+def _quirk_aside(office_quirk: str) -> str:
+    """Derive a concise in-character flavor line from ``office_quirk``."""
+    q = office_quirk.strip().lower()
+    if not q:
+        return ""
+    for cue, aside in _QUIRK_ASIDES:
+        if cue in q:
+            return aside
+    return ""
+
+
+def _with_quirk(base: str, office_quirk: str) -> str:
+    """Append subtle quirk flavor while keeping the response within ``MAX_REPLY_WORDS``."""
+    aside = _quirk_aside(office_quirk)
+    if not aside:
+        return _clamp_words(base)
+    combined = f"{base} {aside}"
+    if len(combined.split()) <= MAX_REPLY_WORDS:
+        return combined
+    return _clamp_words(base)
+
 
 def _question_matches_events(question: str, events: List[EmployeeEvent]) -> List[EmployeeEvent]:
     """Return employee events whose details or source keywords match ``question``."""
@@ -38,7 +90,6 @@ def _question_matches_events(question: str, events: List[EmployeeEvent]) -> List
         if any(kw and (kw in q or kw in tokens) for kw in ev.keywords):
             matches.append(ev)
             continue
-        # Time matching like "2 am" -> "02:"
         if ("2 am" in q or "2am" in q) and ev.time.startswith("02:"):
             matches.append(ev)
             continue
@@ -68,8 +119,13 @@ def generate_scripted_reply(
     question: str,
     history: Optional[List[Dict[str, str]]],
     events: List[EmployeeEvent],
+    office_quirk: str = "",
+    mission: str = "",
+    pressure: int = 0,
+    heard_rumors: Optional[List[str]] = None,
 ) -> Tuple[str, str]:
-    """Return ``(answer, mood)`` using stance templates and real log matching."""
+    """Return ``(answer, mood)`` using stance templates, log matching, and office quirks."""
+    _ = (mission, pressure, heard_rumors)
     q = question.lower()
     matched = _question_matches_events(question, events)
     prior_hits = _count_prior_detail_hits(history, events)
@@ -80,48 +136,73 @@ def generate_scripted_reply(
         if prior_hits >= 2 and matched:
             ev = matched[0]
             return (
-                f"Fine, you have the logs—yes, on {ev.date} at {ev.time} I did {ev.description}. "
-                "I panicked about my future here and made a terrible call.",
+                _clamp_words(
+                    f"Fine, you have the logs—yes, on {ev.date} at {ev.time} I did {ev.description}. "
+                    "I panicked about my future here and made a terrible call."
+                ),
                 "nervous",
             )
         if matched:
             ev = matched[0]
             return (
-                f"Whoa, slow down—look, if the log says {ev.date} at {ev.time}, "
-                f"maybe I touched {ev.source.replace('_', ' ')} for a quick check, okay? That doesn't prove anything.",
+                _with_quirk(
+                    f"Whoa, slow down—look, if the log says {ev.date} at {ev.time}, "
+                    f"maybe I touched {ev.source.replace('_', ' ')} for a quick check, okay? That doesn't prove anything.",
+                    office_quirk,
+                ),
                 "nervous",
             )
         if asking_why:
             return (
-                "Why? Look, I'm just trying to hit my numbers and move on. "
-                "Ask me something specific if you think I did something.",
+                _with_quirk(
+                    "Why? Look, I'm just trying to hit my numbers and move on. "
+                    "Ask me something specific if you think I did something.",
+                    office_quirk,
+                ),
                 "nervous",
             )
         if has_topic:
             return (
-                f"Look, I'm {name}, I juggle a lot of client work, but I don't recall doing anything shady like that. "
-                "You'd have to show me an exact file or timestamp.",
+                _with_quirk(
+                    f"Look, I'm {name}, I juggle a lot of client work, but I don't recall doing anything shady like that. "
+                    "You'd have to show me an exact file or timestamp.",
+                    office_quirk,
+                ),
                 "calm",
             )
-        return "I don't recall anything like that—honestly, you're barking up the wrong tree.", "calm"
+        return (
+            _with_quirk(
+                "I don't recall anything like that—honestly, you're barking up the wrong tree.",
+                office_quirk,
+            ),
+            "calm",
+        )
 
     if stance == "guilty_excuse":
         if prior_hits >= 2 and matched:
             ev = matched[0]
             return (
-                f"Okay, my excuse doesn't line up with {ev.date} at {ev.time} ({ev.description}). "
-                "I shouldn't have done it, and I'm sorry.",
+                _clamp_words(
+                    f"Okay, my excuse doesn't line up with {ev.date} at {ev.time} ({ev.description}). "
+                    "I shouldn't have done it, and I'm sorry."
+                ),
                 "nervous",
             )
         if matched:
             ev = matched[0]
             return (
-                f"That {ev.source.replace('_', ' ')} on {ev.date} at {ev.time} was just me prepping a backup "
-                "because the network felt slow—nothing malicious.",
+                _with_quirk(
+                    f"That {ev.source.replace('_', ' ')} on {ev.date} at {ev.time} was just me prepping a backup "
+                    "because the network felt slow—nothing malicious.",
+                    office_quirk,
+                ),
                 "calm",
             )
         return (
-            "Everything I did was routine sales prep—sometimes I work odd hours to stay ahead of deadlines.",
+            _with_quirk(
+                "Everything I did was routine work prep—sometimes I work odd hours to stay ahead of deadlines.",
+                office_quirk,
+            ),
             "calm",
         )
 
@@ -129,30 +210,54 @@ def generate_scripted_reply(
         if matched:
             ev = matched[0]
             return (
-                f"Yes, { _short_event(ev) } was my account, and it's embarrassing to admit I wasn't careful, "
-                "but I never leaked anything to PaperPlex!",
+                _with_quirk(
+                    f"Yes, {_short_event(ev)} was my account, and it's embarrassing to admit I wasn't careful, "
+                    "but I never leaked anything to PaperPlex!",
+                    office_quirk,
+                ),
                 "angry",
             )
         if asking_why or "paperplex" in q:
             return (
-                "Why are you questioning me?! I've worked hard for Dunder Mifflin and I'd never help PaperPlex.",
+                _with_quirk(
+                    "Why are you questioning me?! I've worked hard for Dunder Mifflin and I'd never help PaperPlex.",
+                    office_quirk,
+                ),
                 "angry",
             )
-        return "I don't recall that, and I don't appreciate being treated like a suspect without a real log.", "angry"
+        return (
+            _with_quirk(
+                "I don't recall that, and I don't appreciate being treated like a suspect without a real log.",
+                office_quirk,
+            ),
+            "angry",
+        )
 
     # Default: innocent_cooperative
     if matched:
         ev = matched[0]
         return (
-            f"Sure, I remember that: on {ev.date} at {ev.time} I did {ev.description}. "
-            "Happy to walk you through my normal work anytime.",
+            _with_quirk(
+                f"Sure, I remember that: on {ev.date} at {ev.time} I did {ev.description}. "
+                "Happy to walk you through my normal work anytime.",
+                office_quirk,
+            ),
             "cooperative",
         )
     if events:
         ev = events[0]
         return (
-            f"I want to help however I can. My normal work includes things like {ev.date} ({ev.description}), "
-            "though I don't recall the exact detail you mentioned.",
+            _with_quirk(
+                f"I want to help however I can. My normal work includes things like {ev.date} ({ev.description}), "
+                "though I don't recall the exact detail you mentioned.",
+                office_quirk,
+            ),
             "cooperative",
         )
-    return "I'm happy to cooperate, though I don't recall any activity matching that.", "cooperative"
+    return (
+        _with_quirk(
+            "I'm happy to cooperate, though I don't recall any activity matching that.",
+            office_quirk,
+        ),
+        "cooperative",
+    )
