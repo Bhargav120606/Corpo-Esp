@@ -27,7 +27,6 @@ export default function StoryShell({ caseId, title, children }) {
         <div className="hud-right">
           {mode === 'live' && <span>Live <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Use demo</button></span>}
           {mode === 'demo' && <span>Demo data{forceDemo && <> <button type="button" className="link-button" onClick={() => setForceDemo(false)}>Use live</button></>}</span>}
-          <a className="button" href={active ? `#/cases/${encodeURIComponent(active)}` : '#/overview'}>Classic view</a>
         </div>
       </header>
       <main className="story-main">{children}</main>
