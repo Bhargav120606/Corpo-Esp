@@ -22,6 +22,8 @@ const VIEWS = { overview: Overview, cases: CaseRoute, alerts: AlertsRoute };
 // Phaser is large, so screens that use it load only when opened.
 const STORY_VIEWS = {
   intro: Intro,
+  board: lazy(() => import('./views/story/Board.jsx')),
+  interview: lazy(() => import('./views/story/Interview.jsx')),
   office: lazy(() => import('./views/story/Office.jsx')),
   replay: lazy(() => import('./views/story/Replay.jsx')),
 };
