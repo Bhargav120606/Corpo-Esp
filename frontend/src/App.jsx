@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import Header from './components/Header.jsx';
-import { Empty } from './components/States.jsx';
+import { Empty, Loading } from './components/States.jsx';
 import Window from './components/Window.jsx';
 import { StoryProvider } from './story/StoryContext.jsx';
 import { useRoute } from './useRoute.js';
@@ -19,7 +19,12 @@ const AlertsRoute = ({ route }) => <Alerts key={route.query} query={route.query}
 const VIEWS = { overview: Overview, cases: CaseRoute, alerts: AlertsRoute };
 
 // Full-screen story screens. They bring their own frame, so the classic header is not shown.
-const STORY_VIEWS = { intro: Intro };
+// Phaser is large, so screens that use it load only when opened.
+const STORY_VIEWS = {
+  intro: Intro,
+  replay: lazy(() => import('./views/story/Replay.jsx')),
+};
+const opening = <div className="story"><main className="story-main"><Loading what="the office" /></main></div>;
 
 export default function App() {
   const route = useRoute();
@@ -33,7 +38,9 @@ export default function App() {
 
   return (
     <StoryProvider>
-      {StoryView ? <StoryView route={route} /> : <Classic view={route.view}>{View && <View route={route} />}</Classic>}
+      {StoryView
+        ? <Suspense fallback={opening}><StoryView key={route.id} route={route} /></Suspense>
+        : <Classic view={route.view}>{View && <View route={route} />}</Classic>}
     </StoryProvider>
   );
 }

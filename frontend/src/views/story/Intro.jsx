@@ -18,7 +18,7 @@ export default function Intro() {
   );
 }
 
-const price = (n) => `₹${Number(n).toFixed(2)}`;
+const price = (n) => `Rs ${Number(n).toFixed(2)}`;
 
 function Briefing({ story }) {
   const [text, done, skip] = useTypewriter(story.hook);
