@@ -84,7 +84,7 @@ export default function Office() {
   return (
     <StoryShell title="The night shift">
       <div className="office">
-        <PhaserStage fill scene={OfficeScene} onReady={onReady} label="The office from above. Everyone works at their desk. Walk with WASD or arrow keys and press E at the Board, Computer, or Door, or click on them." />
+        <PhaserStage stretch scene={OfficeScene} onReady={onReady} label="The office from above. Everyone works at their desk. Walk with WASD or arrow keys and press E at the Board, Computer, or Door, or click on them." />
         {doorPrompt && (
           <div className="office-prompt" role="status">
             <p>Pick a case on the Board first before stepping through the Door.</p>

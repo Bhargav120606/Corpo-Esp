@@ -7,7 +7,7 @@ import { HEIGHT, loadFont, WIDTH } from './scenes/kit.js';
  * Runs one Phaser scene inside React. The picture is 320 by 180, or the SIZE of the scene. It grows in whole steps and only shrinks when the screen is too small.
  * `onReady` gets the scene once it is drawn. Remount (change `key`) to start over.
  */
-export default function PhaserStage({ scene: SceneClass, data, onReady, label, fill = false }) {
+export default function PhaserStage({ scene: SceneClass, data, onReady, label, fill = false, stretch = false }) {
   const holder = useRef(null);
   const latest = useRef(null);
   latest.current = { data, onReady };
@@ -19,6 +19,7 @@ export default function PhaserStage({ scene: SceneClass, data, onReady, label, f
     const { w, h } = SceneClass.SIZE ?? { w: WIDTH, h: HEIGHT };
     const zoom = () => {
       const fit = Math.min(element.clientWidth / w, element.clientHeight / h);
+      if (stretch) return 1; // CSS stretches the canvas to the whole area
       if (fill) return Math.max(0.25, fit); // use all the room, even between whole steps
       return fit >= 1 ? Math.floor(fit) : Math.max(0.25, fit);
     };
@@ -44,7 +45,7 @@ export default function PhaserStage({ scene: SceneClass, data, onReady, label, f
       });
     });
 
-    const observer = new ResizeObserver(() => game?.scale?.setZoom(zoom()));
+    const observer = new ResizeObserver(() => (stretch ? game?.scale?.refresh() : game?.scale?.setZoom(zoom())));
     observer.observe(element);
     return () => {
       gone = true;
@@ -53,5 +54,5 @@ export default function PhaserStage({ scene: SceneClass, data, onReady, label, f
     };
   }, [SceneClass]);
 
-  return <div ref={holder} className="stage" role="img" aria-label={label} />;
+  return <div ref={holder} className={`stage ${stretch ? 'stage-stretch' : ''}`} role="img" aria-label={label} />;
 }
