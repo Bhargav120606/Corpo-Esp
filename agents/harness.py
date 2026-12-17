@@ -277,7 +277,7 @@ def run_harness(data_dir: Path) -> Dict[str, Any]:
 
 
 def _print_human_report(report: Dict[str, Any]) -> None:
-    print(f"Branch Shield Forensics — Agent Harness ({report['data_dir']})")
+    print(f"Branch Shield Forensics - Agent Harness ({report['data_dir']})")
     print("-" * 78)
     for chk in report["checks"]:
         status = "PASS" if chk["passed"] else "FAIL"

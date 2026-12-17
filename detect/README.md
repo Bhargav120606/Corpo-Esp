@@ -1,7 +1,7 @@
-# Branch Shield Forensics — `detect` (Identify)
+# Branch Shield Forensics - `detect` (Identify)
 
-Leak detection module for Branch Shield Forensics (Surya / `feat/detect`).
-Ingests synthetic activity logs, extracts daily per-employee behavioral features, runs transparent rule-based detectors plus Isolation Forest and a PyTorch CPU Autoencoder, and outputs ranked alerts and evaluation metrics.
+Leak and email phishing detection module for Branch Shield Forensics (Surya / `feat/cp2-detect`).
+Ingests synthetic activity logs, extracts daily per-employee behavioral features, runs transparent rule-based leak detectors, Isolation Forest, a PyTorch CPU Autoencoder, and CP2 email phishing/impersonation detection (`email_shield`), and outputs ranked alerts, per-email scores, and evaluation metrics.
 
 ## Setup
 
@@ -11,16 +11,16 @@ pip install -r detect/requirements.txt
 
 ## Run commands
 
-Run all detectors on generated data and produce `output/alerts.json`, `output/eval.json`, and `output/model_report.json`:
+Run all detectors on generated data and produce `output/alerts.json`, `output/mail_scores.json`, `output/eval.json`, and `output/model_report.json`:
 
 ```bash
-python -m detect.run --data data/generated --out output/alerts.json --eval-out output/eval.json
+python -m detect.run --data data/generated --out output/alerts.json --eval-out output/eval.json --mail-out output/mail_scores.json
 ```
 
 Run unit tests on sample data:
 
 ```bash
-pytest detect/tests
+pytest detect/tests -v
 ```
 
 ## Detectors and Thresholds
@@ -35,3 +35,10 @@ pytest detect/tests
 | `rule_suspicious_login` | `rule` | `>= 3` failed logins + success from new IP/location | Flags credential-stuffing / anomalous access patterns |
 | `ml_isolation_forest` | `isolation_forest` | Top `1.5%` anomaly score (`n_estimators=200`, `seed=42`) | Flags anomalous employee-days with top z-score feature explanations |
 | `ml_autoencoder` | `autoencoder` | PyTorch CPU (`11-16-6-16-11`), top `1.5%` MSE (`seed=42`) | Trained on lowest 90% normal days; flags high reconstruction error |
+| `email_shield` | `email_shield` | 9 transparent email rules (0.7) + TF-IDF Logistic Regression (0.3) | Scores every email in `mail_scores.json` and emits `phishing` / `impersonation` alerts |
+
+## CP2 Email Signals (`mail_rules.py`, `mail_ml.py`, `mail_corpus.py`)
+
+- `lookalike_domain`: detects edit distance 1 to 3, added suffixes/words, and homoglyphs against `dundermifflin.example` and trusted vendors.
+- `display_name_mismatch`: detects employee display-name spoofing while allowing legitimate nicknames paired with the employee's real address.
+- `reply_to_mismatch`, `link_mismatch`, `auth_fail` (SPF/DKIM), `urgency_language`, `first_time_sender`, `young_domain` (`<= 30` days), `sensitive_ask`, and `text_model` (synthetic TF-IDF word + char n-gram logistic classifier).

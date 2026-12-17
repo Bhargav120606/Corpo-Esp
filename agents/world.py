@@ -49,6 +49,114 @@ def _load_public_story_context(data_dir: Path) -> Dict[str, Any]:
     }
 
 
+def _is_truthy(val: str) -> bool:
+    return str(val or "").strip().lower() in {"1", "true", "yes"}
+
+
+def _load_phishing_context(data_dir: Path) -> Tuple[Dict[str, Dict[str, Any]], List[str]]:
+    """Derive public phishing/impersonation context from emails.csv + email_meta.csv only.
+
+    Never reads ground_truth.json or private story.json fields.
+    """
+    emails_path = data_dir / "emails.csv"
+    meta_path = data_dir / "email_meta.csv"
+    if not emails_path.exists() or not meta_path.exists():
+        return {}, []
+
+    emails_df = pd.read_csv(emails_path, dtype=str).fillna("")
+    meta_df = pd.read_csv(meta_path, dtype=str).fillna("")
+    if emails_df.empty or meta_df.empty:
+        return {}, []
+
+    meta_by_id = {
+        str(row.get("event_id", "")).strip(): row
+        for _, row in meta_df.iterrows()
+        if str(row.get("event_id", "")).strip()
+    }
+
+    per_emp: Dict[str, Dict[str, Any]] = {}
+    public_rumors: List[str] = []
+    saw_helpdesk = False
+    saw_ceo_fraud = False
+
+    for _, erow in emails_df.iterrows():
+        eid = str(erow.get("event_id", "")).strip()
+        mrow = meta_by_id.get(eid)
+        if mrow is None:
+            continue
+
+        emp_id = str(erow.get("employee_id", "")).strip()
+        from_addr = str(mrow.get("from_address", "")).strip().lower()
+        display_name = str(mrow.get("display_name", "")).strip()
+        spf = str(mrow.get("spf", "")).strip().lower()
+        dkim = str(mrow.get("dkim", "")).strip().lower()
+        clicked = _is_truthy(mrow.get("clicked", ""))
+        reported = _is_truthy(mrow.get("reported", ""))
+        from_dom = from_addr.rsplit("@", 1)[1] if "@" in from_addr else ""
+
+        is_external_spoof = bool(from_dom and from_dom != "dundermifflin.example" and ("dundermifflin" in from_dom or spf == "fail" or dkim == "fail"))
+        if not is_external_spoof:
+            continue
+
+        if "helpdesk" in from_dom or "password" in str(erow.get("subject", "")).lower():
+            saw_helpdesk = True
+            if clicked and emp_id:
+                role = "meera_clicker" if emp_id == "E016" else "second_clicker"
+                per_emp[emp_id] = {
+                    "role": role,
+                    "from_address": from_addr,
+                    "subject": str(erow.get("subject", "")).strip(),
+                    "summary": (
+                        f"You received and clicked the fake IT email from {from_addr} "
+                        f"because it looked like IT Support."
+                    ),
+                }
+            elif reported and emp_id and emp_id not in per_emp:
+                per_emp[emp_id] = {
+                    "role": "reporter",
+                    "from_address": from_addr,
+                    "subject": str(erow.get("subject", "")).strip(),
+                    "summary": (
+                        f"You spotted the suspicious domain on the email from {from_addr} "
+                        "and reported it to IT right away."
+                    ),
+                }
+
+        if "michael" in display_name.lower() and from_dom != "dundermifflin.example":
+            saw_ceo_fraud = True
+            if "E001" not in per_emp:
+                per_emp["E001"] = {
+                    "role": "ceo_impersonated",
+                    "from_address": from_addr,
+                    "subject": str(erow.get("subject", "")).strip(),
+                    "summary": (
+                        f"Someone impersonated your name ('{display_name}') from {from_addr} "
+                        "to ask Finance for the Scranton bid file. You never sent that email."
+                    ),
+                }
+            if reported and emp_id and emp_id not in per_emp:
+                per_emp[emp_id] = {
+                    "role": "reporter",
+                    "from_address": from_addr,
+                    "subject": str(erow.get("subject", "")).strip(),
+                    "summary": (
+                        f"You spotted the spoofed CEO email from {from_addr} asking for the bid file "
+                        "and reported it without sending any files."
+                    ),
+                }
+
+    if saw_helpdesk:
+        public_rumors.append(
+            "Staff noticed a fake IT Support password-reset email from a lookalike helpdesk domain on 4 Dec."
+        )
+    if saw_ceo_fraud:
+        public_rumors.append(
+            "Finance flagged an impersonation email using Michael Scott's display name from an outside domain on 8 Dec."
+        )
+
+    return per_emp, public_rumors
+
+
 class AgentWorld:
     """Manages lazy-created ``CharacterAgent`` instances for a ``(data_dir, session_id)``."""
 
@@ -57,6 +165,7 @@ class AgentWorld:
         self.session_id = session_id
         self._agents: Dict[str, CharacterAgent] = {}
         self._pending_rumors: Dict[str, List[str]] = {}
+        self._phishing_by_emp, self._phishing_rumors = _load_phishing_context(self.data_dir)
         self._chatter_seeded = False
 
     def get_agent(self, employee_id: str) -> CharacterAgent:
@@ -64,6 +173,8 @@ class AgentWorld:
         emp_id = employee_id.strip()
         if emp_id not in self._agents:
             agent = CharacterAgent.from_data_dir(emp_id, self.data_dir)
+            if emp_id in self._phishing_by_emp:
+                agent.phishing_context = dict(self._phishing_by_emp[emp_id])
             for rumor in self._pending_rumors.get(emp_id, []):
                 agent.observe_rumor(rumor)
             self._agents[emp_id] = agent
@@ -131,6 +242,9 @@ class AgentWorld:
 
         for emp_id, dept in target_ids.items():
             rumors = list(by_department.get(dept, default_rumors))
+            for prumor in self._phishing_rumors:
+                if prumor not in rumors:
+                    rumors.append(prumor)
             self._pending_rumors[emp_id] = rumors
             distributed[emp_id] = rumors
             if emp_id in self._agents:
