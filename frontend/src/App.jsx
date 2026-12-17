@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import { Empty } from './components/States.jsx';
 import Window from './components/Window.jsx';
 import { useRoute } from './useRoute.js';
+import Alerts from './views/Alerts.jsx';
 import CaseDetail from './views/CaseDetail.jsx';
 import Cases from './views/Cases.jsx';
 import Overview from './views/Overview.jsx';
@@ -11,7 +12,9 @@ import Overview from './views/Overview.jsx';
 // The Cases tab shows the list, or one case when the address has an ID.
 const CaseRoute = ({ route }) => (route.id ? <CaseDetail key={route.id} id={route.id} /> : <Cases />);
 
-const VIEWS = { overview: Overview, cases: CaseRoute };
+const AlertsRoute = ({ route }) => <Alerts key={route.query} query={route.query} />;
+
+const VIEWS = { overview: Overview, cases: CaseRoute, alerts: AlertsRoute };
 
 export default function App() {
   const route = useRoute();

@@ -120,3 +120,12 @@ code { font: inherit; }
 .alert-list li { display: grid; gap: 7px; }
 .alert-list li + li { padding-top: 20px; border-top: 2px solid var(--line); }
 .alert-top { display: flex; justify-content: space-between; align-items: center; }
+
+/* Alerts tab */
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 20px; margin-bottom: 22px; }
+.filters label { display: grid; gap: 4px; font-weight: 600; }
+.filters select { min-width: 190px; padding: 8px 10px; font-weight: 400; background: #fff; border: var(--border); border-radius: 0; }
+.filters p { margin-left: auto; padding-bottom: 9px; }
+.sort { display: inline-flex; gap: 8px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.sort span { width: 1ch; color: var(--blue); }
+.alert-cell { min-width: 340px; }
