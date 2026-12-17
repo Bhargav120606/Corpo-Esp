@@ -11,7 +11,7 @@ import pytest
 
 from agents.character_agent import VALID_ANSWER_CHECKS, evaluate_answer_consistency
 from agents.harness import run_harness
-from agents.llm import DEFAULT_AZURE_API_VERSION, DEFAULT_AZURE_MODEL, DEFAULT_BEDROCK_MODEL, VALID_MOODS, _trim_history
+from agents.llm import DEFAULT_AZURE_API_VERSION, DEFAULT_AZURE_MODEL, DEFAULT_BEDROCK_MODEL, DEFAULT_OLLAMA_BASE_URL, DEFAULT_OLLAMA_MODEL, VALID_MOODS, _trim_history
 from agents.logs import MAX_SUMMARY_LINES, load_employee_events, load_employee_info
 from agents.scripted import MAX_REPLY_WORDS
 from agents.suspect import (
@@ -34,6 +34,9 @@ _PROVIDER_ENV_VARS = (
     "GEMINI_API_KEY",
     "GEMINI_MODEL",
     "OPENAI_BASE_URL",
+    "OLLAMA_MODEL",
+    "OLLAMA_BASE_URL",
+    "USE_LOCAL_OLLAMA",
     "AZURE_OPENAI_API_KEY",
     "AZURE_OPENAI_ENDPOINT",
     "AZURE_OPENAI_DEPLOYMENT",
@@ -366,6 +369,35 @@ def test_llm_groq_and_cerebras_paths(monkeypatch: pytest.MonkeyPatch) -> None:
     res2 = answer("E007", "Why at 2 AM?", [], data_dir=SAMPLE_DIR, session_id="cerebras-path")
     assert res2["source"] == "llm"
     assert captured["init_kwargs"]["base_url"] == "https://api.cerebras.ai/v1"
+
+
+def test_llm_bedrock_error_falls_back_to_local_ollama_phi(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: Dict[str, Any] = {}
+
+    def _broken_boto3(service_name: str, **kwargs: Any) -> Any:
+        raise RuntimeError("Bedrock offline")
+
+    class _FakeCompletions:
+        def create(self, **kwargs: Any) -> Any:
+            captured["create_kwargs"] = kwargs
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content="MOOD: calm\nI was just reading spreadsheets at home."))]
+            )
+
+    class _FakeOpenAI:
+        def __init__(self, **kwargs: Any) -> None:
+            captured["init_kwargs"] = kwargs
+            self.chat = SimpleNamespace(completions=_FakeCompletions())
+
+    _install_fake_boto3(monkeypatch, _broken_boto3)
+    _install_fake_openai(monkeypatch, _FakeOpenAI, _FakeOpenAI)
+    monkeypatch.setenv("USE_AWS_BEDROCK", "1")
+    monkeypatch.setenv("USE_LOCAL_OLLAMA", "1")
+
+    res = answer("E007", "Where were you at 2 AM?", [], data_dir=SAMPLE_DIR, session_id="ollama-fallback")
+    assert res == {"answer": "I was just reading spreadsheets at home.", "mood": "calm", "source": "llm"}
+    assert captured["init_kwargs"]["base_url"] == DEFAULT_OLLAMA_BASE_URL
+    assert captured["create_kwargs"]["model"] == DEFAULT_OLLAMA_MODEL == "phi4-mini"
 
 
 def test_llm_aws_bedrock_converse_path(monkeypatch: pytest.MonkeyPatch) -> None:
