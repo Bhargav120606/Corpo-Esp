@@ -3,6 +3,7 @@
 // so live and demo data are never mixed on one screen.
 import { scoreCall } from './demo/scoring.js';
 import { scriptedAnswer } from './demo/suspects.js';
+import { normaliseInspect } from './os/mailModel.js';
 import { buildReport } from './report.js';
 
 const BASE = (import.meta.env?.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
@@ -70,6 +71,13 @@ export async function probeApi() {
   }
 }
 
+/** CP2 endpoints may not be there yet. Then the screen shows an empty list, not an error. */
+const isMissing = (error) => error.kind === 'http' && [404, 405, 501].includes(error.status);
+const listOrEmpty = (url) => request(url).then((data) => (Array.isArray(data) ? data : []), (error) => {
+  if (isMissing(error)) return [];
+  throw error;
+});
+
 const liveClient = {
   alerts: () => request(`${BASE}/api/alerts`),
   cases: async () => {
@@ -99,6 +107,11 @@ const liveClient = {
   interrogate: (id, body) =>
     request(`${BASE}/api/cases/${encodeURIComponent(id)}/interrogate`, { method: 'POST', body, timeout: ANSWER_TIMEOUT }),
   accuse: (id, body) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/accuse`, { method: 'POST', body }),
+  mail: () => listOrEmpty(`${BASE}/api/mail`),
+  inspect: async (id) => normaliseInspect(await request(`${BASE}/api/mail/${encodeURIComponent(id)}/inspect`)),
+  campaigns: () => listOrEmpty(`${BASE}/api/campaigns`),
+  quarantine: (id) => request(`${BASE}/api/campaigns/${encodeURIComponent(id)}/quarantine`, { method: 'POST' }),
+  warn: (id, employee_ids) => request(`${BASE}/api/campaigns/${encodeURIComponent(id)}/warn`, { method: 'POST', body: { employee_ids } }),
 };
 
 const mock = (name) => request(`${import.meta.env?.BASE_URL ?? '/'}mock/${name}.json`);
@@ -149,6 +162,15 @@ const demoUserFromToken = (token) => {
   if (!token?.startsWith('demo:')) return null;
   const username = token.slice(5);
   return demoSubmitters.find((s) => s.username === username) ?? null;
+};
+
+// Quarantine lasts until the page is reloaded.
+const demoQuarantined = new Set();
+const demoCampaigns = async () => (await mock('campaigns')).map((c) => ({ ...c, quarantined: demoQuarantined.has(c.campaign_id) }));
+const demoCampaign = async (id) => {
+  const found = (await demoCampaigns()).find((c) => c.campaign_id === id);
+  if (!found) throw new ApiError(`There is no campaign called ${id}.`, 'http', 404);
+  return found;
 };
 
 const demoClient = {
@@ -213,7 +235,26 @@ const demoClient = {
     await new Promise((resolve) => { setTimeout(resolve, 500); }); // a short pause feels like a person
     return scriptedAnswer(employee_id, question);
   },
-  accuse: async (id, call) => scoreCall(await mockCase(id), call),
+  accuse: async (id, call) => {
+    const c = await mockCase(id);
+    return scoreCall(c, call, (c.campaign_ids ?? []).every((x) => demoQuarantined.has(x)));
+  },
+  mail: () => mock('mail'),
+  inspect: async (id) => {
+    const found = (await mock('mail-inspect'))[id];
+    if (!found) throw new ApiError(`There is no email called ${id}.`, 'http', 404);
+    return normaliseInspect(found);
+  },
+  campaigns: demoCampaigns,
+  quarantine: async (id) => {
+    await demoCampaign(id);
+    demoQuarantined.add(id);
+    return demoCampaign(id);
+  },
+  warn: async (id, employee_ids) => {
+    await demoCampaign(id);
+    return { campaign_id: id, warned: employee_ids.length };
+  },
 };
 
 export const createClient = (mode) => (mode === 'live' ? liveClient : demoClient);

@@ -7,12 +7,12 @@
     "score": 0.95,
     "employee_id": "E007",
     "event_ids": [
-      "f-01329",
-      "f-01338",
-      "f-01363",
-      "f-01389",
-      "f-01415",
-      "f-01440"
+      "f-01236",
+      "f-01245",
+      "f-01270",
+      "f-01296",
+      "f-01322",
+      "f-01347"
     ],
     "first_seen": "2026-12-03T02:10:00+05:30",
     "last_seen": "2026-12-03T02:41:00+05:30",
@@ -27,8 +27,8 @@
     "score": 0.93,
     "employee_id": "E007",
     "event_ids": [
-      "e-00703",
-      "e-00719"
+      "e-00695",
+      "e-00711"
     ],
     "first_seen": "2026-12-03T02:52:24+05:30",
     "last_seen": "2026-12-03T09:20:00+05:30",
@@ -43,9 +43,9 @@
     "score": 0.84,
     "employee_id": "E007",
     "event_ids": [
-      "l-01050",
-      "f-01329",
-      "e-00703"
+      "l-00934",
+      "f-01236",
+      "e-00695"
     ],
     "first_seen": "2026-12-03T02:04:12+05:30",
     "last_seen": "2026-12-03T02:52:24+05:30",
@@ -60,9 +60,9 @@
     "score": 0.79,
     "employee_id": "E007",
     "event_ids": [
-      "e-00703",
-      "f-01447",
-      "f-01474"
+      "e-00695",
+      "f-01354",
+      "f-01381"
     ],
     "first_seen": "2026-12-03T02:52:24+05:30",
     "last_seen": "2026-12-03T09:45:06+05:30",
@@ -77,8 +77,8 @@
     "score": 0.52,
     "employee_id": "E007",
     "event_ids": [
-      "l-01037",
-      "l-01050"
+      "l-00921",
+      "l-00934"
     ],
     "first_seen": "2026-12-03T02:01:37+05:30",
     "last_seen": "2026-12-03T02:04:12+05:30",
@@ -154,85 +154,109 @@
   },
   {
     "alert_id": "A-0010",
+    "detector": "shield_phishing",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.93,
+    "employee_id": "E016",
+    "event_ids": [
+      "e-00749"
+    ],
+    "first_seen": "2026-12-04T09:00:00+05:30",
+    "last_seen": "2026-12-04T09:00:00+05:30",
+    "title": "Phishing email to E016",
+    "explanation": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain. The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      "lookalike_domain",
+      "link_mismatch",
+      "spf_fail",
+      "urgent_language",
+      "new_domain",
+      "dkim_fail"
+    ]
+  },
+  {
+    "alert_id": "A-0011",
     "detector": "rule_failed_then_remote_login",
     "detector_type": "rule",
     "severity": "high",
     "score": 0.74,
     "employee_id": "E016",
     "event_ids": [
-      "l-00936",
-      "l-00955",
-      "l-00974",
-      "l-00993",
-      "l-01009"
+      "l-00977",
+      "l-00996",
+      "l-01015",
+      "l-01034",
+      "l-01050"
     ],
-    "first_seen": "2026-11-24T23:17:04+05:30",
-    "last_seen": "2026-11-24T23:21:10+05:30",
+    "first_seen": "2026-12-04T23:17:04+05:30",
+    "last_seen": "2026-12-04T23:21:10+05:30",
     "title": "4 failed logins, then a success from outside",
     "explanation": "The address 203.0.113.112 had never been used by any employee before this night."
   },
   {
-    "alert_id": "A-0011",
+    "alert_id": "A-0012",
     "detector": "rule_repeated_unknown_domain",
     "detector_type": "rule",
     "severity": "medium",
     "score": 0.64,
     "employee_id": "E016",
     "event_ids": [
-      "n-03332",
-      "n-03354",
-      "n-03376",
-      "n-03398",
-      "n-03420"
+      "n-03349",
+      "n-03371",
+      "n-03393",
+      "n-03415",
+      "n-03437"
     ],
-    "first_seen": "2026-11-24T23:40:05+05:30",
-    "last_seen": "2026-11-28T23:40:44+05:30",
+    "first_seen": "2026-12-04T23:40:05+05:30",
+    "last_seen": "2026-12-08T23:40:44+05:30",
     "title": "5 nightly uploads to dropcrate.example",
     "explanation": "Device D016 sent data to a domain that no other device uses, at nearly the same time each night."
   },
   {
-    "alert_id": "A-0012",
+    "alert_id": "A-0013",
     "detector": "autoencoder_sequence",
     "detector_type": "autoencoder",
     "severity": "medium",
     "score": 0.69,
     "employee_id": "E016",
     "event_ids": [
-      "f-01229",
-      "n-03376",
-      "f-01248",
-      "n-03398"
+      "f-01430",
+      "n-03393",
+      "f-01449",
+      "n-03415"
     ],
-    "first_seen": "2026-11-26T23:31:02+05:30",
-    "last_seen": "2026-11-27T23:42:11+05:30",
+    "first_seen": "2026-12-06T23:31:02+05:30",
+    "last_seen": "2026-12-07T23:42:11+05:30",
     "title": "Repeating pattern: copy, then upload",
     "explanation": "The copy and upload pair repeats with a steady gap that the model did not see in normal days."
   },
   {
-    "alert_id": "A-0013",
+    "alert_id": "A-0014",
     "detector": "iforest_network_volume",
     "detector_type": "isolation_forest",
     "severity": "medium",
     "score": 0.55,
     "employee_id": "E016",
     "event_ids": [
-      "n-03354",
-      "n-03398"
+      "n-03371",
+      "n-03415"
     ],
-    "first_seen": "2026-11-25T23:41:30+05:30",
-    "last_seen": "2026-11-27T23:42:11+05:30",
+    "first_seen": "2026-12-05T23:41:30+05:30",
+    "last_seen": "2026-12-07T23:42:11+05:30",
     "title": "Late-night outbound volume on D016",
     "explanation": "Outbound traffic after 23:00 was higher than on any other night for this device."
   },
   {
-    "alert_id": "A-0014",
+    "alert_id": "A-0015",
     "detector": "iforest_daily_profile",
     "detector_type": "isolation_forest",
     "severity": "low",
     "score": 0.31,
     "employee_id": "E020",
     "event_ids": [
-      "p-00257"
+      "p-00230"
     ],
     "first_seen": "2026-12-04T16:20:13+05:30",
     "last_seen": "2026-12-04T16:20:13+05:30",
@@ -240,7 +264,7 @@
     "explanation": "120 pages is high for this employee, but the document is public."
   },
   {
-    "alert_id": "A-0015",
+    "alert_id": "A-0016",
     "detector": "rule_new_location_login",
     "detector_type": "rule",
     "severity": "low",
@@ -253,5 +277,196 @@
     "last_seen": "2026-12-11T21:47:50+05:30",
     "title": "First login from Chennai",
     "explanation": "Employee E018 has not logged in from this city before. No file activity followed."
+  },
+  {
+    "alert_id": "A-0017",
+    "detector": "shield_phishing",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.93,
+    "employee_id": "E012",
+    "event_ids": [
+      "e-00761"
+    ],
+    "first_seen": "2026-12-04T09:00:02+05:30",
+    "last_seen": "2026-12-04T09:00:02+05:30",
+    "title": "Phishing email to E012",
+    "explanation": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain. The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      "lookalike_domain",
+      "link_mismatch",
+      "spf_fail",
+      "urgent_language",
+      "new_domain",
+      "dkim_fail"
+    ]
+  },
+  {
+    "alert_id": "A-0018",
+    "detector": "shield_phishing",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.93,
+    "employee_id": "E003",
+    "event_ids": [
+      "e-00773"
+    ],
+    "first_seen": "2026-12-04T09:00:04+05:30",
+    "last_seen": "2026-12-04T09:00:04+05:30",
+    "title": "Phishing email to E003",
+    "explanation": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain. The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      "lookalike_domain",
+      "link_mismatch",
+      "spf_fail",
+      "urgent_language",
+      "new_domain",
+      "dkim_fail"
+    ]
+  },
+  {
+    "alert_id": "A-0019",
+    "detector": "shield_phishing",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.93,
+    "employee_id": "E004",
+    "event_ids": [
+      "e-00785"
+    ],
+    "first_seen": "2026-12-04T09:00:06+05:30",
+    "last_seen": "2026-12-04T09:00:06+05:30",
+    "title": "Phishing email to E004",
+    "explanation": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain. The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      "lookalike_domain",
+      "link_mismatch",
+      "spf_fail",
+      "urgent_language",
+      "new_domain",
+      "dkim_fail"
+    ]
+  },
+  {
+    "alert_id": "A-0020",
+    "detector": "shield_phishing",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.93,
+    "employee_id": "E011",
+    "event_ids": [
+      "e-00797"
+    ],
+    "first_seen": "2026-12-04T09:00:08+05:30",
+    "last_seen": "2026-12-04T09:00:08+05:30",
+    "title": "Phishing email to E011",
+    "explanation": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain. The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      "lookalike_domain",
+      "link_mismatch",
+      "spf_fail",
+      "urgent_language",
+      "new_domain",
+      "dkim_fail"
+    ]
+  },
+  {
+    "alert_id": "A-0021",
+    "detector": "shield_phishing",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.93,
+    "employee_id": "E013",
+    "event_ids": [
+      "e-00809"
+    ],
+    "first_seen": "2026-12-04T09:00:10+05:30",
+    "last_seen": "2026-12-04T09:00:10+05:30",
+    "title": "Phishing email to E013",
+    "explanation": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain. The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      "lookalike_domain",
+      "link_mismatch",
+      "spf_fail",
+      "urgent_language",
+      "new_domain",
+      "dkim_fail"
+    ]
+  },
+  {
+    "alert_id": "A-0022",
+    "detector": "shield_phishing",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.93,
+    "employee_id": "E018",
+    "event_ids": [
+      "e-00821"
+    ],
+    "first_seen": "2026-12-04T09:00:12+05:30",
+    "last_seen": "2026-12-04T09:00:12+05:30",
+    "title": "Phishing email to E018",
+    "explanation": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain. The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      "lookalike_domain",
+      "link_mismatch",
+      "spf_fail",
+      "urgent_language",
+      "new_domain",
+      "dkim_fail"
+    ]
+  },
+  {
+    "alert_id": "A-0023",
+    "detector": "shield_phishing",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.93,
+    "employee_id": "E020",
+    "event_ids": [
+      "e-00833"
+    ],
+    "first_seen": "2026-12-04T09:00:14+05:30",
+    "last_seen": "2026-12-04T09:00:14+05:30",
+    "title": "Phishing email to E020",
+    "explanation": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain. The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example",
+    "category": "phishing",
+    "signals": [
+      "lookalike_domain",
+      "link_mismatch",
+      "spf_fail",
+      "urgent_language",
+      "new_domain",
+      "dkim_fail"
+    ]
+  },
+  {
+    "alert_id": "A-0024",
+    "detector": "shield_impersonation",
+    "detector_type": "email_shield",
+    "severity": "high",
+    "score": 0.88,
+    "employee_id": "E010",
+    "event_ids": [
+      "e-00971"
+    ],
+    "first_seen": "2026-12-08T16:42:00+05:30",
+    "last_seen": "2026-12-08T16:42:00+05:30",
+    "title": "Possible impersonation of Michael Scott",
+    "explanation": "The name says Michael Scott, but the address is not the one this manager uses. dundermifflin-corp.example looks like dundermifflin.example but is a different domain",
+    "category": "impersonation",
+    "signals": [
+      "display_name_spoof",
+      "lookalike_domain",
+      "sensitive_request",
+      "urgent_language",
+      "spf_fail"
+    ]
   }
 ]

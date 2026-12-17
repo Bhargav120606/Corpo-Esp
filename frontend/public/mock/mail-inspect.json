@@ -1,0 +1,712 @@
+{
+  "e-00749": {
+    "event_id": "e-00749",
+    "risk": 0.93,
+    "verdict": "phishing",
+    "headers": {
+      "from_address": "it-support@dundermifflin-helpdesk.example",
+      "display_name": "IT Support",
+      "reply_to": "reset-desk@dundermifflin-helpdesk.example",
+      "spf": "fail",
+      "dkim": "fail"
+    },
+    "link_text": "https://dundermifflin.example/password",
+    "link_url": "https://dundermifflin-helpdesk.example/verify?staff=1",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.35,
+        "detail": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.2,
+        "detail": "The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.12,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.1,
+        "detail": "Words that push for speed: \"expires today\", \"verify now\""
+      },
+      {
+        "name": "new_domain",
+        "weight": 0.09,
+        "detail": "The sender domain was registered 3 days before this email"
+      },
+      {
+        "name": "dkim_fail",
+        "weight": 0.07,
+        "detail": "The signature on the email is not valid"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-001",
+    "case_ids": [
+      "CASE-003"
+    ]
+  },
+  "e-00761": {
+    "event_id": "e-00761",
+    "risk": 0.93,
+    "verdict": "phishing",
+    "headers": {
+      "from_address": "it-support@dundermifflin-helpdesk.example",
+      "display_name": "IT Support",
+      "reply_to": "reset-desk@dundermifflin-helpdesk.example",
+      "spf": "fail",
+      "dkim": "fail"
+    },
+    "link_text": "https://dundermifflin.example/password",
+    "link_url": "https://dundermifflin-helpdesk.example/verify?staff=1",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.35,
+        "detail": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.2,
+        "detail": "The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.12,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.1,
+        "detail": "Words that push for speed: \"expires today\", \"verify now\""
+      },
+      {
+        "name": "new_domain",
+        "weight": 0.09,
+        "detail": "The sender domain was registered 3 days before this email"
+      },
+      {
+        "name": "dkim_fail",
+        "weight": 0.07,
+        "detail": "The signature on the email is not valid"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-001",
+    "case_ids": [
+      "CASE-003"
+    ]
+  },
+  "e-00773": {
+    "event_id": "e-00773",
+    "risk": 0.93,
+    "verdict": "phishing",
+    "headers": {
+      "from_address": "it-support@dundermifflin-helpdesk.example",
+      "display_name": "IT Support",
+      "reply_to": "reset-desk@dundermifflin-helpdesk.example",
+      "spf": "fail",
+      "dkim": "fail"
+    },
+    "link_text": "https://dundermifflin.example/password",
+    "link_url": "https://dundermifflin-helpdesk.example/verify?staff=1",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.35,
+        "detail": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.2,
+        "detail": "The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.12,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.1,
+        "detail": "Words that push for speed: \"expires today\", \"verify now\""
+      },
+      {
+        "name": "new_domain",
+        "weight": 0.09,
+        "detail": "The sender domain was registered 3 days before this email"
+      },
+      {
+        "name": "dkim_fail",
+        "weight": 0.07,
+        "detail": "The signature on the email is not valid"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-001",
+    "case_ids": [
+      "CASE-003"
+    ]
+  },
+  "e-00785": {
+    "event_id": "e-00785",
+    "risk": 0.93,
+    "verdict": "phishing",
+    "headers": {
+      "from_address": "it-support@dundermifflin-helpdesk.example",
+      "display_name": "IT Support",
+      "reply_to": "reset-desk@dundermifflin-helpdesk.example",
+      "spf": "fail",
+      "dkim": "fail"
+    },
+    "link_text": "https://dundermifflin.example/password",
+    "link_url": "https://dundermifflin-helpdesk.example/verify?staff=1",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.35,
+        "detail": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.2,
+        "detail": "The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.12,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.1,
+        "detail": "Words that push for speed: \"expires today\", \"verify now\""
+      },
+      {
+        "name": "new_domain",
+        "weight": 0.09,
+        "detail": "The sender domain was registered 3 days before this email"
+      },
+      {
+        "name": "dkim_fail",
+        "weight": 0.07,
+        "detail": "The signature on the email is not valid"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-001",
+    "case_ids": [
+      "CASE-003"
+    ]
+  },
+  "e-00797": {
+    "event_id": "e-00797",
+    "risk": 0.93,
+    "verdict": "phishing",
+    "headers": {
+      "from_address": "it-support@dundermifflin-helpdesk.example",
+      "display_name": "IT Support",
+      "reply_to": "reset-desk@dundermifflin-helpdesk.example",
+      "spf": "fail",
+      "dkim": "fail"
+    },
+    "link_text": "https://dundermifflin.example/password",
+    "link_url": "https://dundermifflin-helpdesk.example/verify?staff=1",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.35,
+        "detail": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.2,
+        "detail": "The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.12,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.1,
+        "detail": "Words that push for speed: \"expires today\", \"verify now\""
+      },
+      {
+        "name": "new_domain",
+        "weight": 0.09,
+        "detail": "The sender domain was registered 3 days before this email"
+      },
+      {
+        "name": "dkim_fail",
+        "weight": 0.07,
+        "detail": "The signature on the email is not valid"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-001",
+    "case_ids": [
+      "CASE-003"
+    ]
+  },
+  "e-00809": {
+    "event_id": "e-00809",
+    "risk": 0.93,
+    "verdict": "phishing",
+    "headers": {
+      "from_address": "it-support@dundermifflin-helpdesk.example",
+      "display_name": "IT Support",
+      "reply_to": "reset-desk@dundermifflin-helpdesk.example",
+      "spf": "fail",
+      "dkim": "fail"
+    },
+    "link_text": "https://dundermifflin.example/password",
+    "link_url": "https://dundermifflin-helpdesk.example/verify?staff=1",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.35,
+        "detail": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.2,
+        "detail": "The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.12,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.1,
+        "detail": "Words that push for speed: \"expires today\", \"verify now\""
+      },
+      {
+        "name": "new_domain",
+        "weight": 0.09,
+        "detail": "The sender domain was registered 3 days before this email"
+      },
+      {
+        "name": "dkim_fail",
+        "weight": 0.07,
+        "detail": "The signature on the email is not valid"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-001",
+    "case_ids": [
+      "CASE-003"
+    ]
+  },
+  "e-00821": {
+    "event_id": "e-00821",
+    "risk": 0.93,
+    "verdict": "phishing",
+    "headers": {
+      "from_address": "it-support@dundermifflin-helpdesk.example",
+      "display_name": "IT Support",
+      "reply_to": "reset-desk@dundermifflin-helpdesk.example",
+      "spf": "fail",
+      "dkim": "fail"
+    },
+    "link_text": "https://dundermifflin.example/password",
+    "link_url": "https://dundermifflin-helpdesk.example/verify?staff=1",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.35,
+        "detail": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.2,
+        "detail": "The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.12,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.1,
+        "detail": "Words that push for speed: \"expires today\", \"verify now\""
+      },
+      {
+        "name": "new_domain",
+        "weight": 0.09,
+        "detail": "The sender domain was registered 3 days before this email"
+      },
+      {
+        "name": "dkim_fail",
+        "weight": 0.07,
+        "detail": "The signature on the email is not valid"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-001",
+    "case_ids": [
+      "CASE-003"
+    ]
+  },
+  "e-00833": {
+    "event_id": "e-00833",
+    "risk": 0.93,
+    "verdict": "phishing",
+    "headers": {
+      "from_address": "it-support@dundermifflin-helpdesk.example",
+      "display_name": "IT Support",
+      "reply_to": "reset-desk@dundermifflin-helpdesk.example",
+      "spf": "fail",
+      "dkim": "fail"
+    },
+    "link_text": "https://dundermifflin.example/password",
+    "link_url": "https://dundermifflin-helpdesk.example/verify?staff=1",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.35,
+        "detail": "dundermifflin-helpdesk.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.2,
+        "detail": "The link text shows dundermifflin.example but it goes to dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.12,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.1,
+        "detail": "Words that push for speed: \"expires today\", \"verify now\""
+      },
+      {
+        "name": "new_domain",
+        "weight": 0.09,
+        "detail": "The sender domain was registered 3 days before this email"
+      },
+      {
+        "name": "dkim_fail",
+        "weight": 0.07,
+        "detail": "The signature on the email is not valid"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-001",
+    "case_ids": [
+      "CASE-003"
+    ]
+  },
+  "e-00971": {
+    "event_id": "e-00971",
+    "risk": 0.88,
+    "verdict": "impersonation",
+    "headers": {
+      "from_address": "michael.scott@dundermifflin-corp.example",
+      "display_name": "Michael Scott",
+      "reply_to": "m.scott.office@dundermifflin-corp.example",
+      "spf": "fail",
+      "dkim": "none"
+    },
+    "link_text": "",
+    "link_url": "",
+    "signals": [
+      {
+        "name": "display_name_spoof",
+        "weight": 0.34,
+        "detail": "The name says Michael Scott, but the address is not the one this manager uses"
+      },
+      {
+        "name": "lookalike_domain",
+        "weight": 0.28,
+        "detail": "dundermifflin-corp.example looks like dundermifflin.example but is a different domain"
+      },
+      {
+        "name": "sensitive_request",
+        "weight": 0.12,
+        "detail": "Asks for a confidential bid file"
+      },
+      {
+        "name": "urgent_language",
+        "weight": 0.08,
+        "detail": "Words that push for speed and secrecy: \"right now\", \"do not tell anyone\""
+      },
+      {
+        "name": "spf_fail",
+        "weight": 0.06,
+        "detail": "The server that sent this email is not allowed to send for the domain"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Registered on the same day as dundermifflin-helpdesk.example, and shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "campaign_id": "CAMP-002",
+    "case_ids": []
+  },
+  "e-00905": {
+    "event_id": "e-00905",
+    "risk": 0.44,
+    "verdict": "suspicious",
+    "headers": {
+      "from_address": "no-reply@dropcrate.example",
+      "display_name": "DropCrate",
+      "reply_to": "no-reply@dropcrate.example",
+      "spf": "pass",
+      "dkim": "pass"
+    },
+    "link_text": "Upgrade my storage",
+    "link_url": "https://dropcrate.example/upgrade",
+    "signals": [
+      {
+        "name": "unknown_sender",
+        "weight": 0.24,
+        "detail": "Nobody in the company has had an email from dropcrate.example before"
+      },
+      {
+        "name": "unapproved_service",
+        "weight": 0.2,
+        "detail": "DropCrate is not an approved vendor"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2024-02-19",
+      "note_public": "Public file sharing site. Not an approved vendor."
+    },
+    "campaign_id": null,
+    "case_ids": []
+  },
+  "e-00737": {
+    "event_id": "e-00737",
+    "risk": 0.04,
+    "verdict": "safe",
+    "headers": {
+      "from_address": "it-support@dundermifflin.example",
+      "display_name": "IT Support",
+      "reply_to": "it-support@dundermifflin.example",
+      "spf": "pass",
+      "dkim": "pass"
+    },
+    "link_text": "https://dundermifflin.example/status",
+    "link_url": "https://dundermifflin.example/status",
+    "signals": [
+      {
+        "name": "known_sender",
+        "weight": 0.02,
+        "detail": "The real IT address. SPF and DKIM pass"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2001-03-24",
+      "note_public": "The real company domain."
+    },
+    "campaign_id": null,
+    "case_ids": []
+  },
+  "e-00864": {
+    "event_id": "e-00864",
+    "risk": 0.16,
+    "verdict": "safe",
+    "headers": {
+      "from_address": "news@staplerco.example",
+      "display_name": "StaplerCo News",
+      "reply_to": "news@staplerco.example",
+      "spf": "pass",
+      "dkim": "pass"
+    },
+    "link_text": "See the offer",
+    "link_url": "https://staplerco.example/offers/red",
+    "signals": [
+      {
+        "name": "urgent_language",
+        "weight": 0.08,
+        "detail": "\"Limited time offer\" is common in sales emails"
+      },
+      {
+        "name": "known_sender",
+        "weight": 0.02,
+        "detail": "A known vendor. SPF and DKIM pass"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2011-06-02",
+      "note_public": "A known vendor."
+    },
+    "campaign_id": null,
+    "case_ids": []
+  },
+  "e-00876": {
+    "event_id": "e-00876",
+    "risk": 0.09,
+    "verdict": "safe",
+    "headers": {
+      "from_address": "michael.scott@dundermifflin.example",
+      "display_name": "Mikey Scott, World's Best Boss",
+      "reply_to": "michael.scott@dundermifflin.example",
+      "spf": "pass",
+      "dkim": "pass"
+    },
+    "link_text": "",
+    "link_url": "",
+    "signals": [
+      {
+        "name": "display_name_changed",
+        "weight": 0.05,
+        "detail": "The display name is a nickname, but the address is the correct one"
+      },
+      {
+        "name": "known_sender",
+        "weight": 0.02,
+        "detail": "The real address of Michael Scott"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2001-03-24",
+      "note_public": "The real company domain."
+    },
+    "campaign_id": null,
+    "case_ids": []
+  },
+  "e-00939": {
+    "event_id": "e-00939",
+    "risk": 0.02,
+    "verdict": "safe",
+    "headers": {
+      "from_address": "kevin.malone@dundermifflin.example",
+      "display_name": "Kevin Malone",
+      "reply_to": "kevin.malone@dundermifflin.example",
+      "spf": "pass",
+      "dkim": "pass"
+    },
+    "link_text": "",
+    "link_url": "",
+    "signals": [
+      {
+        "name": "known_sender",
+        "weight": 0.02,
+        "detail": "A colleague you often write with"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2001-03-24",
+      "note_public": "The real company domain."
+    },
+    "campaign_id": null,
+    "case_ids": []
+  },
+  "e-00927": {
+    "event_id": "e-00927",
+    "risk": 0.03,
+    "verdict": "safe",
+    "headers": {
+      "from_address": "dwight.schrute@dundermifflin.example",
+      "display_name": "Dwight Schrute",
+      "reply_to": "dwight.schrute@dundermifflin.example",
+      "spf": "pass",
+      "dkim": "pass"
+    },
+    "link_text": "",
+    "link_url": "",
+    "signals": [
+      {
+        "name": "known_sender",
+        "weight": 0.02,
+        "detail": "A colleague you often write with"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2001-03-24",
+      "note_public": "The real company domain."
+    },
+    "campaign_id": null,
+    "case_ids": []
+  },
+  "e-00852": {
+    "event_id": "e-00852",
+    "risk": 0.02,
+    "verdict": "safe",
+    "headers": {
+      "from_address": "sanjay.pillai@dundermifflin.example",
+      "display_name": "Sanjay Pillai",
+      "reply_to": "sanjay.pillai@dundermifflin.example",
+      "spf": "pass",
+      "dkim": "pass"
+    },
+    "link_text": "",
+    "link_url": "",
+    "signals": [
+      {
+        "name": "known_sender",
+        "weight": 0.02,
+        "detail": "A colleague you often write with"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2001-03-24",
+      "note_public": "The real company domain."
+    },
+    "campaign_id": null,
+    "case_ids": []
+  },
+  "e-00683": {
+    "event_id": "e-00683",
+    "risk": 0.02,
+    "verdict": "safe",
+    "headers": {
+      "from_address": "toby.flenderson@dundermifflin.example",
+      "display_name": "Toby Flenderson",
+      "reply_to": "toby.flenderson@dundermifflin.example",
+      "spf": "pass",
+      "dkim": "pass"
+    },
+    "link_text": "",
+    "link_url": "",
+    "signals": [
+      {
+        "name": "known_sender",
+        "weight": 0.02,
+        "detail": "A colleague you often write with"
+      }
+    ],
+    "domain_info": {
+      "registered_date": "2001-03-24",
+      "note_public": "The real company domain."
+    },
+    "campaign_id": null,
+    "case_ids": []
+  }
+}

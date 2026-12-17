@@ -45,133 +45,133 @@
       {
         "timestamp": "2026-12-02T11:02:18+05:30",
         "source": "file_access",
-        "event_id": "f-01294",
+        "event_id": "f-01201",
         "employee_id": "E008",
         "description": "Opened /sales/bids/q1_price_plan.xlsx (confidential, 1.8 MB)"
       },
       {
         "timestamp": "2026-12-02T11:26:40+05:30",
         "source": "email",
-        "event_id": "e-00691",
+        "event_id": "e-00662",
         "employee_id": "E008",
         "description": "Sent \"Client folder access for the bid\" to karthik.subramanian@dundermifflin.example"
       },
       {
         "timestamp": "2026-12-02T16:48:05+05:30",
         "source": "file_access",
-        "event_id": "f-01321",
+        "event_id": "f-01228",
         "employee_id": "E007",
         "description": "Opened /sales/clients/client_list_2026.xlsx (confidential, 2.1 MB)"
       },
       {
         "timestamp": "2026-12-03T02:01:37+05:30",
         "source": "login",
-        "event_id": "l-01037",
+        "event_id": "l-00921",
         "employee_id": "E007",
         "description": "Failed login on D007 from Remote, Mysuru (203.0.113.47)"
       },
       {
         "timestamp": "2026-12-03T02:04:12+05:30",
         "source": "login",
-        "event_id": "l-01050",
+        "event_id": "l-00934",
         "employee_id": "E007",
         "description": "Logged in on D007 from Remote, Mysuru (203.0.113.47)"
       },
       {
         "timestamp": "2026-12-03T02:10:00+05:30",
         "source": "file_access",
-        "event_id": "f-01329",
+        "event_id": "f-01236",
         "employee_id": "E007",
         "description": "Downloaded /sales/clients/client_list_2026.xlsx (confidential, 2.1 MB)"
       },
       {
         "timestamp": "2026-12-03T02:14:09+05:30",
         "source": "file_access",
-        "event_id": "f-01338",
+        "event_id": "f-01245",
         "employee_id": "E007",
         "description": "Downloaded /sales/clients/contract_renewals.xlsx (confidential, 3.2 MB)"
       },
       {
         "timestamp": "2026-12-03T02:19:51+05:30",
         "source": "file_access",
-        "event_id": "f-01363",
+        "event_id": "f-01270",
         "employee_id": "E007",
         "description": "Downloaded /sales/bids/q1_price_plan.xlsx (confidential, 1.8 MB)"
       },
       {
         "timestamp": "2026-12-03T02:27:30+05:30",
         "source": "file_access",
-        "event_id": "f-01389",
+        "event_id": "f-01296",
         "employee_id": "E007",
         "description": "Downloaded /sales/bids/discount_rules.docx (confidential, 964 KB)"
       },
       {
         "timestamp": "2026-12-03T02:35:16+05:30",
         "source": "file_access",
-        "event_id": "f-01415",
+        "event_id": "f-01322",
         "employee_id": "E007",
         "description": "Downloaded /sales/clients/key_contacts.csv (confidential, 512 KB)"
       },
       {
         "timestamp": "2026-12-03T02:41:00+05:30",
         "source": "file_access",
-        "event_id": "f-01440",
+        "event_id": "f-01347",
         "employee_id": "E007",
         "description": "Downloaded /sales/bids/bid_strategy.pptx (confidential, 11.0 MB)"
       },
       {
         "timestamp": "2026-12-03T02:52:24+05:30",
         "source": "email",
-        "event_id": "e-00703",
+        "event_id": "e-00695",
         "employee_id": "E007",
         "description": "Sent \"photos\" to karthik.s.personal@mail.example with photos.zip (18.4 MB)"
       },
       {
         "timestamp": "2026-12-03T02:53:02+05:30",
         "source": "network",
-        "event_id": "n-03437",
+        "event_id": "n-03327",
         "employee_id": "E007",
         "description": "D007 sent 18.6 MB to mail.example"
       },
       {
         "timestamp": "2026-12-03T08:57:43+05:30",
         "source": "login",
-        "event_id": "l-01062",
+        "event_id": "l-00946",
         "employee_id": "E007",
         "description": "Logged in on D007 from Bengaluru office (10.0.4.17)"
       },
       {
         "timestamp": "2026-12-03T09:08:29+05:30",
         "source": "print",
-        "event_id": "p-00247",
+        "event_id": "p-00220",
         "employee_id": "E007",
         "description": "Printed key_contacts.csv (14 pages, confidential)"
       },
       {
         "timestamp": "2026-12-03T09:20:00+05:30",
         "source": "email",
-        "event_id": "e-00719",
+        "event_id": "e-00711",
         "employee_id": "E007",
         "description": "Sent \"As discussed\" to j.hale@paperplex.example with key_contacts.csv (512 KB)"
       },
       {
         "timestamp": "2026-12-03T09:31:11+05:30",
         "source": "usb",
-        "event_id": "u-00124",
+        "event_id": "u-00098",
         "employee_id": "E007",
         "description": "Plugged in company USB USB-DM-0044 on D007"
       },
       {
         "timestamp": "2026-12-03T09:44:50+05:30",
         "source": "file_access",
-        "event_id": "f-01447",
+        "event_id": "f-01354",
         "employee_id": "E007",
         "description": "Deleted /local/downloads/client_list_2026.xlsx (confidential, 2.1 MB)"
       },
       {
         "timestamp": "2026-12-03T09:45:06+05:30",
         "source": "file_access",
-        "event_id": "f-01474",
+        "event_id": "f-01381",
         "employee_id": "E007",
         "description": "Deleted /local/downloads/q1_price_plan.xlsx (confidential, 1.8 MB)"
       }
@@ -179,77 +179,78 @@
     "evidence": [
       {
         "evidence_id": "EV-001",
-        "event_id": "l-01050",
+        "event_id": "l-00934",
         "source": "login",
-        "sha256": "92272839163c3ee37501932cbb3f7d7d1a18ce75870b63a547653cd3270976c1",
+        "sha256": "d084b081e75da04dda4192acd96d6e9a6b4b000fd080e2155078c90831f4655d",
         "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
         "summary": "Remote login at 02:04 after one failed attempt",
         "key": false
       },
       {
         "evidence_id": "EV-002",
-        "event_id": "f-01329",
+        "event_id": "f-01236",
         "source": "file_access",
-        "sha256": "9da22b38689a9e80eaf89061f9d29d1429fd1007fab472f7bde1e241a6c5af4d",
-        "prev_hash": "92272839163c3ee37501932cbb3f7d7d1a18ce75870b63a547653cd3270976c1",
+        "sha256": "cf4d7d10b300d7c9bffb86385e0cb8c73dce1c186691376a1b589d401455fb12",
+        "prev_hash": "d084b081e75da04dda4192acd96d6e9a6b4b000fd080e2155078c90831f4655d",
         "summary": "Download of the full client list",
         "key": true
       },
       {
         "evidence_id": "EV-003",
-        "event_id": "f-01363",
+        "event_id": "f-01270",
         "source": "file_access",
-        "sha256": "d54b315e3ad6c5964b7aa10aa3caaf56db9f248d06e92fac0e29e791759ffdb6",
-        "prev_hash": "9da22b38689a9e80eaf89061f9d29d1429fd1007fab472f7bde1e241a6c5af4d",
+        "sha256": "6269cc7765d87a23b041c371f22ab1f1806ea239a1886c7d7f71f0038a89cdd1",
+        "prev_hash": "cf4d7d10b300d7c9bffb86385e0cb8c73dce1c186691376a1b589d401455fb12",
         "summary": "Download of the Q1 price plan",
         "key": true
       },
       {
         "evidence_id": "EV-004",
-        "event_id": "f-01440",
+        "event_id": "f-01347",
         "source": "file_access",
-        "sha256": "e157b46710859ebd265266d031ba5a3c54c670ac3dae2ae18ccc20cf4ca977f8",
-        "prev_hash": "d54b315e3ad6c5964b7aa10aa3caaf56db9f248d06e92fac0e29e791759ffdb6",
+        "sha256": "ff43dfdad166187bc24731776740f588fdcae4ff3461bb30afe711833b961fb6",
+        "prev_hash": "6269cc7765d87a23b041c371f22ab1f1806ea239a1886c7d7f71f0038a89cdd1",
         "summary": "Download of the bid strategy deck",
         "key": false
       },
       {
         "evidence_id": "EV-005",
-        "event_id": "e-00703",
+        "event_id": "e-00695",
         "source": "email",
-        "sha256": "6badfad722ffa8d068de765507a6e7f5b1ca6e2b4a3ea00f7f5ca0213f537c56",
-        "prev_hash": "e157b46710859ebd265266d031ba5a3c54c670ac3dae2ae18ccc20cf4ca977f8",
+        "sha256": "dd16e845cdb2bdf6e1244fa765440f7b051c8140d1f527fc8d7671d5c8906002",
+        "prev_hash": "ff43dfdad166187bc24731776740f588fdcae4ff3461bb30afe711833b961fb6",
         "summary": "Archive sent to a personal address",
         "key": true
       },
       {
         "evidence_id": "EV-006",
-        "event_id": "n-03437",
+        "event_id": "n-03327",
         "source": "network",
-        "sha256": "e1cdfa887686a841290e39bdb45c26665e9f567e17e79ef88d5da33f948af31e",
-        "prev_hash": "6badfad722ffa8d068de765507a6e7f5b1ca6e2b4a3ea00f7f5ca0213f537c56",
+        "sha256": "ede99fdc9b92e7d8b2483db5126b770c293c52d5dd90f214cc225beed7c12ac9",
+        "prev_hash": "dd16e845cdb2bdf6e1244fa765440f7b051c8140d1f527fc8d7671d5c8906002",
         "summary": "Outbound traffic matching the archive size",
         "key": false
       },
       {
         "evidence_id": "EV-007",
-        "event_id": "e-00719",
+        "event_id": "e-00711",
         "source": "email",
-        "sha256": "fb5b285029b70e7197f14745c1a03cb45ab4b34348a0149a5f6f3465290a4cd0",
-        "prev_hash": "e1cdfa887686a841290e39bdb45c26665e9f567e17e79ef88d5da33f948af31e",
+        "sha256": "dd6e5fefe388cc64d478e456f8562ad1255e4e23f66d471ea41146848d94b44a",
+        "prev_hash": "ede99fdc9b92e7d8b2483db5126b770c293c52d5dd90f214cc225beed7c12ac9",
         "summary": "Contact list sent to a PaperPlex address",
         "key": true
       },
       {
         "evidence_id": "EV-008",
-        "event_id": "f-01474",
+        "event_id": "f-01381",
         "source": "file_access",
-        "sha256": "7e7c52642bc0b6ee8239d59b8dd7b39ff0172e41eb4de02cd5cb35b6f9c9e933",
-        "prev_hash": "fb5b285029b70e7197f14745c1a03cb45ab4b34348a0149a5f6f3465290a4cd0",
+        "sha256": "4e544f173f6ceab4c113450db62b73fea7f03205afbc927649c3d612583235dc",
+        "prev_hash": "dd6e5fefe388cc64d478e456f8562ad1255e4e23f66d471ea41146848d94b44a",
         "summary": "Local copy of the price plan deleted",
         "key": true
       }
-    ]
+    ],
+    "campaign_ids": []
   },
   {
     "case_id": "CASE-002",
@@ -296,7 +297,7 @@
       {
         "timestamp": "2026-12-08T10:12:33+05:30",
         "source": "email",
-        "event_id": "e-00743",
+        "event_id": "e-00963",
         "employee_id": "E011",
         "description": "Sent \"Question about notice period\" to hr@dundermifflin.example"
       },
@@ -408,7 +409,7 @@
       {
         "timestamp": "2026-12-10T19:40:31+05:30",
         "source": "email",
-        "event_id": "e-00763",
+        "event_id": "e-00991",
         "employee_id": "E011",
         "description": "Sent \"Resignation\" to hr@dundermifflin.example with resignation_letter.pdf (86 KB)"
       }
@@ -468,25 +469,27 @@
         "summary": "Supplier cost sheet printed after hours",
         "key": true
       }
-    ]
+    ],
+    "campaign_ids": []
   },
   {
     "case_id": "CASE-003",
-    "title": "Nightly uploads from an outside login on a staff account",
+    "title": "Fake helpdesk email, then nightly uploads from an outside login",
     "chapter_title": "Case 003: The Borrowed Name",
     "case_type": "possible_account_takeover",
-    "narrative": "Meera Joshi went home at six, like always. At 23:17 someone started guessing at the lock: four wrong passwords, then the right one, all from an address that no one at Dunder Mifflin had ever used. For five nights the same stranger wore the same name, copied one bid archive, and sent it to a site called dropcrate.example at about 23:40. Each morning Meera signed in from the usual desk and noticed only an odd email about storage space. The logs say Meera did it. The logs only know the name on the account.",
+    "narrative": "At nine in the morning a helpdesk that does not exist asked Meera Joshi for a password. Meera clicked, felt uneasy, and reported it. Then Meera went home at six, like always. At 23:17 someone started guessing at the lock: four wrong passwords, then the right one, all from an address that no one at Dunder Mifflin had ever used. For five nights the same stranger wore the same name, copied one bid archive, and sent it to a site called dropcrate.example at about 23:40. Each morning Meera signed in from the usual desk and noticed only an odd email about storage space. The logs say Meera did it. The logs only know the name on the account.",
     "severity": "medium",
     "status": "open",
-    "summary": "From 24 November, the account of E016 was used for five nights from an outside address, after four failed logins in a row. Each night one bid archive was copied and between 38 and 46 MB went to dropcrate.example at close to 23:40. The account owner kept logging in from the office each morning, so someone else may have had the password.",
-    "first_seen": "2026-11-24T09:02:30+05:30",
-    "last_seen": "2026-11-28T23:40:44+05:30",
+    "summary": "On 4 December, E016 clicked a link in a fake helpdesk email. From that night, the account was used for five nights from an outside address, after four failed logins in a row. Each night one bid archive was copied and between 38 and 46 MB went to dropcrate.example at close to 23:40. The account owner kept logging in from the office each morning, so someone else may have had the password.",
+    "first_seen": "2026-12-04T08:52:30+05:30",
+    "last_seen": "2026-12-08T23:40:44+05:30",
     "persons_of_interest": [
       {
         "employee_id": "E016",
         "name": "Meera Joshi",
         "confidence": 0.67,
         "reasons": [
+          "Clicked a link in a fake helpdesk email on 4 December, and later reported it",
           "This account sent 211 MB to dropcrate.example over five nights",
           "Each upload came within 10 minutes of copying a bid archive file",
           "Four failed logins came first, all from an address never seen before",
@@ -499,146 +502,171 @@
       "A-0010",
       "A-0011",
       "A-0012",
-      "A-0013"
+      "A-0013",
+      "A-0014"
     ],
     "timeline": [
       {
-        "timestamp": "2026-11-24T09:02:30+05:30",
+        "timestamp": "2026-12-04T08:52:30+05:30",
         "source": "login",
-        "event_id": "l-00917",
+        "event_id": "l-00958",
         "employee_id": "E016",
         "description": "Logged in on D016 from Bengaluru office (10.0.9.23)"
       },
       {
-        "timestamp": "2026-11-24T23:17:04+05:30",
+        "timestamp": "2026-12-04T09:00:00+05:30",
+        "source": "email",
+        "event_id": "e-00749",
+        "employee_id": "E016",
+        "description": "Received \"Your password expires today, verify now\" from it-support@dundermifflin-helpdesk.example",
+        "kind": "phishing_email"
+      },
+      {
+        "timestamp": "2026-12-04T09:12:26+05:30",
+        "source": "email",
+        "event_id": "e-00749-click",
+        "employee_id": "E016",
+        "description": "Clicked the link in \"Your password expires today, verify now\". It opened dundermifflin-helpdesk.example",
+        "kind": "phishing_click"
+      },
+      {
+        "timestamp": "2026-12-04T09:41:08+05:30",
+        "source": "email",
+        "event_id": "e-00749-report",
+        "employee_id": "E016",
+        "description": "Reported \"Your password expires today, verify now\" to the security team",
+        "kind": "report"
+      },
+      {
+        "timestamp": "2026-12-04T23:17:04+05:30",
         "source": "login",
-        "event_id": "l-00936",
+        "event_id": "l-00977",
         "employee_id": "E016",
         "description": "Failed login on D016 from Outside VPN exit (203.0.113.112)"
       },
       {
-        "timestamp": "2026-11-24T23:17:41+05:30",
+        "timestamp": "2026-12-04T23:17:41+05:30",
         "source": "login",
-        "event_id": "l-00955",
+        "event_id": "l-00996",
         "employee_id": "E016",
         "description": "Failed login on D016 from Outside VPN exit (203.0.113.112)"
       },
       {
-        "timestamp": "2026-11-24T23:18:26+05:30",
+        "timestamp": "2026-12-04T23:18:26+05:30",
         "source": "login",
-        "event_id": "l-00974",
+        "event_id": "l-01015",
         "employee_id": "E016",
         "description": "Failed login on D016 from Outside VPN exit (203.0.113.112)"
       },
       {
-        "timestamp": "2026-11-24T23:19:55+05:30",
+        "timestamp": "2026-12-04T23:19:55+05:30",
         "source": "login",
-        "event_id": "l-00993",
+        "event_id": "l-01034",
         "employee_id": "E016",
         "description": "Failed login on D016 from Outside VPN exit (203.0.113.112)"
       },
       {
-        "timestamp": "2026-11-24T23:21:10+05:30",
+        "timestamp": "2026-12-04T23:21:10+05:30",
         "source": "login",
-        "event_id": "l-01009",
+        "event_id": "l-01050",
         "employee_id": "E016",
         "description": "Logged in on D016 from Outside VPN exit (203.0.113.112)"
       },
       {
-        "timestamp": "2026-11-24T23:32:41+05:30",
+        "timestamp": "2026-12-04T23:32:41+05:30",
         "source": "file_access",
-        "event_id": "f-01195",
+        "event_id": "f-01396",
         "employee_id": "E016",
         "description": "Copied /archive/bids/bids_2022.zip (internal, 41.4 MB)"
       },
       {
-        "timestamp": "2026-11-24T23:40:05+05:30",
+        "timestamp": "2026-12-04T23:40:05+05:30",
         "source": "network",
-        "event_id": "n-03332",
+        "event_id": "n-03349",
         "employee_id": "E016",
         "description": "D016 sent 41.4 MB to dropcrate.example"
       },
       {
-        "timestamp": "2026-11-25T23:33:18+05:30",
+        "timestamp": "2026-12-05T23:33:18+05:30",
         "source": "file_access",
-        "event_id": "f-01210",
+        "event_id": "f-01411",
         "employee_id": "E016",
         "description": "Copied /archive/bids/bids_2023.zip (internal, 45.0 MB)"
       },
       {
-        "timestamp": "2026-11-25T23:41:30+05:30",
+        "timestamp": "2026-12-05T23:41:30+05:30",
         "source": "network",
-        "event_id": "n-03354",
+        "event_id": "n-03371",
         "employee_id": "E016",
         "description": "D016 sent 45.6 MB to dropcrate.example"
       },
       {
-        "timestamp": "2026-11-26T09:01:12+05:30",
+        "timestamp": "2026-12-06T09:01:12+05:30",
         "source": "login",
-        "event_id": "l-01021",
+        "event_id": "l-01062",
         "employee_id": "E016",
         "description": "Logged in on D016 from Bengaluru office (10.0.9.23)"
       },
       {
-        "timestamp": "2026-11-26T10:15:09+05:30",
+        "timestamp": "2026-12-06T10:15:09+05:30",
         "source": "email",
-        "event_id": "e-00669",
+        "event_id": "e-00905",
         "employee_id": "E016",
         "description": "Received \"Your DropCrate storage is 40% full\""
       },
       {
-        "timestamp": "2026-11-26T15:50:22+05:30",
+        "timestamp": "2026-12-06T15:50:22+05:30",
         "source": "usb",
-        "event_id": "u-00098",
+        "event_id": "u-00124",
         "employee_id": "E016",
         "description": "Plugged in company USB USB-DM-0102 on D016"
       },
       {
-        "timestamp": "2026-11-26T23:31:02+05:30",
+        "timestamp": "2026-12-06T23:31:02+05:30",
         "source": "file_access",
-        "event_id": "f-01229",
+        "event_id": "f-01430",
         "employee_id": "E016",
         "description": "Copied /archive/bids/bids_2024.zip (confidential, 38.3 MB)"
       },
       {
-        "timestamp": "2026-11-26T23:39:48+05:30",
+        "timestamp": "2026-12-06T23:39:48+05:30",
         "source": "network",
-        "event_id": "n-03376",
+        "event_id": "n-03393",
         "employee_id": "E016",
         "description": "D016 sent 38.5 MB to dropcrate.example"
       },
       {
-        "timestamp": "2026-11-27T11:06:17+05:30",
+        "timestamp": "2026-12-07T11:06:17+05:30",
         "source": "print",
-        "event_id": "p-00237",
+        "event_id": "p-00257",
         "employee_id": "E016",
         "description": "Printed network_map.pdf (2 pages, internal)"
       },
       {
-        "timestamp": "2026-11-27T23:34:29+05:30",
+        "timestamp": "2026-12-07T23:34:29+05:30",
         "source": "file_access",
-        "event_id": "f-01248",
+        "event_id": "f-01449",
         "employee_id": "E016",
         "description": "Copied /archive/bids/bids_2025.zip (confidential, 43.2 MB)"
       },
       {
-        "timestamp": "2026-11-27T23:42:11+05:30",
+        "timestamp": "2026-12-07T23:42:11+05:30",
         "source": "network",
-        "event_id": "n-03398",
+        "event_id": "n-03415",
         "employee_id": "E016",
         "description": "D016 sent 43.3 MB to dropcrate.example"
       },
       {
-        "timestamp": "2026-11-28T23:32:56+05:30",
+        "timestamp": "2026-12-08T23:32:56+05:30",
         "source": "file_access",
-        "event_id": "f-01273",
+        "event_id": "f-01474",
         "employee_id": "E016",
         "description": "Copied /archive/bids/bids_2026_draft.zip (confidential, 42.0 MB)"
       },
       {
-        "timestamp": "2026-11-28T23:40:44+05:30",
+        "timestamp": "2026-12-08T23:40:44+05:30",
         "source": "network",
-        "event_id": "n-03420",
+        "event_id": "n-03437",
         "employee_id": "E016",
         "description": "D016 sent 42.2 MB to dropcrate.example"
       }
@@ -646,58 +674,70 @@
     "evidence": [
       {
         "evidence_id": "EV-015",
-        "event_id": "l-00993",
-        "source": "login",
-        "sha256": "3458c2e0bbda31f500d80a0ee47f9b2f01c909859f783e0235557922a021b6f1",
+        "event_id": "e-00749",
+        "source": "email",
+        "sha256": "081d1cbf05560e10f429747e849af13634079ac4343ee0aa6208fb92f3dc27f3",
         "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "summary": "Fake helpdesk email from a look-alike domain",
+        "key": true
+      },
+      {
+        "evidence_id": "EV-016",
+        "event_id": "l-01034",
+        "source": "login",
+        "sha256": "a71cbb6dc8530323e043adf8747e9bda61836150cf18ff936f0792f2871f13e5",
+        "prev_hash": "081d1cbf05560e10f429747e849af13634079ac4343ee0aa6208fb92f3dc27f3",
         "summary": "Fourth failed login in a row from an outside address",
         "key": false
       },
       {
-        "evidence_id": "EV-016",
-        "event_id": "l-01009",
+        "evidence_id": "EV-017",
+        "event_id": "l-01050",
         "source": "login",
-        "sha256": "005af72f4021566147fa0847a7d0abfb961532a75fcaed897080c8140ce579c0",
-        "prev_hash": "3458c2e0bbda31f500d80a0ee47f9b2f01c909859f783e0235557922a021b6f1",
+        "sha256": "58741ec4ea3627562e775dc1c6d104fe9ad3a418c1119433f8cfeb04828a2510",
+        "prev_hash": "a71cbb6dc8530323e043adf8747e9bda61836150cf18ff936f0792f2871f13e5",
         "summary": "Login succeeded from the same outside address",
         "key": true
       },
       {
-        "evidence_id": "EV-017",
-        "event_id": "n-03354",
+        "evidence_id": "EV-018",
+        "event_id": "n-03371",
         "source": "network",
-        "sha256": "d16709f05729a0740da719fe6d5f0e552fd4826c4e60479144378e518f6db9d2",
-        "prev_hash": "005af72f4021566147fa0847a7d0abfb961532a75fcaed897080c8140ce579c0",
+        "sha256": "57179cb9570bdd07a1f63a65e84cefd66e79a71391c909ef0d868cb6db4aa54e",
+        "prev_hash": "58741ec4ea3627562e775dc1c6d104fe9ad3a418c1119433f8cfeb04828a2510",
         "summary": "Upload to dropcrate.example",
         "key": true
       },
       {
-        "evidence_id": "EV-018",
-        "event_id": "l-01021",
+        "evidence_id": "EV-019",
+        "event_id": "l-01062",
         "source": "login",
-        "sha256": "b57973214450912e97b7c37a5295da899d9d420bd9094a203d1808e6ce41ea2e",
-        "prev_hash": "d16709f05729a0740da719fe6d5f0e552fd4826c4e60479144378e518f6db9d2",
+        "sha256": "685b43593c701c8f8fdc5b7e8a901cb7f9cd1162e412fdf6558373a765730a69",
+        "prev_hash": "57179cb9570bdd07a1f63a65e84cefd66e79a71391c909ef0d868cb6db4aa54e",
         "summary": "Account owner logged in from the office as usual",
         "key": true
       },
       {
-        "evidence_id": "EV-019",
-        "event_id": "p-00237",
+        "evidence_id": "EV-020",
+        "event_id": "p-00257",
         "source": "print",
-        "sha256": "4e9d36a2a93081bb95623539e86d27294a1aaac87831b7eed5a77be7bfa85de0",
-        "prev_hash": "b57973214450912e97b7c37a5295da899d9d420bd9094a203d1808e6ce41ea2e",
+        "sha256": "dd9cfbf9ca8c822ac2662dc48a2e0cb41698100c710f34be814c69f2911c5b35",
+        "prev_hash": "685b43593c701c8f8fdc5b7e8a901cb7f9cd1162e412fdf6558373a765730a69",
         "summary": "Two-page print job during the day",
         "key": false
       },
       {
-        "evidence_id": "EV-020",
-        "event_id": "f-01248",
+        "evidence_id": "EV-021",
+        "event_id": "f-01449",
         "source": "file_access",
-        "sha256": "88caff5781d8e48755780135dbcd1369c793b88a4d9ee56ba3421ff419244392",
-        "prev_hash": "4e9d36a2a93081bb95623539e86d27294a1aaac87831b7eed5a77be7bfa85de0",
+        "sha256": "d5c66b53e59cf2905c6dea041ca9059706a67f582444b321c99daee87fcf7779",
+        "prev_hash": "dd9cfbf9ca8c822ac2662dc48a2e0cb41698100c710f34be814c69f2911c5b35",
         "summary": "Confidential bid archive copied",
         "key": true
       }
+    ],
+    "campaign_ids": [
+      "CAMP-001"
     ]
   }
 ]

@@ -1,0 +1,102 @@
+[
+  {
+    "campaign_id": "CAMP-001",
+    "kind": "phishing_campaign",
+    "sender": "it-support@dundermifflin-helpdesk.example",
+    "sender_domain": "dundermifflin-helpdesk.example",
+    "subject": "Your password expires today, verify now",
+    "first_seen": "2026-12-04T09:00:00+05:30",
+    "risk": 0.96,
+    "recipients": [
+      {
+        "employee_id": "E016",
+        "clicked": true,
+        "reported": true,
+        "event_id": "e-00749"
+      },
+      {
+        "employee_id": "E012",
+        "clicked": true,
+        "reported": false,
+        "event_id": "e-00761"
+      },
+      {
+        "employee_id": "E003",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-00773"
+      },
+      {
+        "employee_id": "E004",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-00785"
+      },
+      {
+        "employee_id": "E011",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-00797"
+      },
+      {
+        "employee_id": "E013",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-00809"
+      },
+      {
+        "employee_id": "E018",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-00821"
+      },
+      {
+        "employee_id": "E020",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-00833"
+      }
+    ],
+    "stats": {
+      "sent": 8,
+      "clicked": 2,
+      "reported": 1
+    },
+    "linked_case_ids": [
+      "CASE-003"
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "quarantined": false
+  },
+  {
+    "campaign_id": "CAMP-002",
+    "kind": "impersonation",
+    "sender": "michael.scott@dundermifflin-corp.example",
+    "sender_domain": "dundermifflin-corp.example",
+    "subject": "Need the Scranton bid file right now",
+    "first_seen": "2026-12-08T16:42:00+05:30",
+    "risk": 0.91,
+    "recipients": [
+      {
+        "employee_id": "E010",
+        "clicked": false,
+        "reported": true,
+        "event_id": "e-00971"
+      }
+    ],
+    "stats": {
+      "sent": 1,
+      "clicked": 0,
+      "reported": 1
+    },
+    "linked_case_ids": [],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Registered on the same day as dundermifflin-helpdesk.example, and shares a name server with paperplex.example. This is a clue, not proof."
+    },
+    "quarantined": false
+  }
+]

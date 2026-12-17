@@ -4,6 +4,7 @@ import { createClient, probeApi } from './api.js';
 const DataContext = createContext(null);
 export const useData = () => useContext(DataContext);
 
+const NO_CAMPAIGNS = { status: 'loading', data: [] };
 const RECHECK_MS = 20_000;
 const AUTH_STORAGE_KEY = 'branch_shield_auth';
 
@@ -55,6 +56,29 @@ export function DataProvider({ children }) {
   }, [found, recheck]);
 
   const client = useMemo(() => (mode === 'checking' ? null : createClient(mode)), [mode]);
+
+  // Campaigns are shared: the threat badge, Mail, Campaigns and the final call all use them.
+  const [campaigns, setCampaigns] = useState(NO_CAMPAIGNS);
+  const loadCampaigns = useCallback(async () => {
+    if (!client) return;
+    try {
+      const data = await client.campaigns();
+      if (client === clientNow.current) setCampaigns({ status: 'ready', data });
+    } catch (error) {
+      if (client === clientNow.current) setCampaigns({ status: 'error', error, data: [] });
+    }
+  }, [client]);
+  const clientNow = useRef(client);
+  clientNow.current = client;
+  useEffect(() => {
+    setCampaigns(NO_CAMPAIGNS);
+    loadCampaigns();
+  }, [loadCampaigns, version]);
+
+  const quarantine = useCallback(async (id) => {
+    await client.quarantine(id);
+    setCampaigns((old) => ({ ...old, data: old.data.map((c) => (c.campaign_id === id ? { ...c, quarantined: true } : c)) }));
+  }, [client]);
 
   const refreshSubmitters = useCallback(async () => {
     if (!client) return;
@@ -122,8 +146,8 @@ export function DataProvider({ children }) {
   }, [client, recheck]);
 
   const value = useMemo(
-    () => ({ mode, forceDemo, setForceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout }),
-    [mode, forceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout],
+    () => ({ mode, forceDemo, setForceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout, campaigns, loadCampaigns, quarantine }),
+    [mode, forceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout, campaigns, loadCampaigns, quarantine],
   );
   return <DataContext value={value}>{children}</DataContext>;
 }
