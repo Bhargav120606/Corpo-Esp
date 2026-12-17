@@ -54,8 +54,8 @@ export function figure({ skin, hair, style, shirt, glasses, hat }, facing = 'dow
 export const DETECTIVE = { skin: P.tan, hair: P.umber, style: 0, shirt: P.wood, glasses: false, hat: true };
 
 /** A 24 by 24 portrait with a face that follows the mood. */
-export function portrait(id, mood = 'calm') {
-  const { skin, hair, style, shirt, glasses } = looksOf(id);
+export function portrait(id, mood = 'calm', looks = looksOf(id)) {
+  const { skin, hair, style, shirt, glasses } = looks;
   const g = createGrid(24, 24).rect(0, 0, 24, 24, P.sky);
   if (style === 2) g.rect(5, 6, 14, 13, hair);
   if (style === 3) g.rect(9, 1, 6, 3, hair);
