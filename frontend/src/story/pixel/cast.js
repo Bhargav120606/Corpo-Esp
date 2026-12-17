@@ -7,6 +7,19 @@ export const FRAME = { w: 16, h: 24 };
 export const FACINGS = ['down', 'left', 'right', 'up'];
 const STEPS = 3; // standing, then two walking frames
 
+/** Add a crisp 1px ink outline like brawl.js within the 16x24 frame so every sprite pops cleanly. */
+export function outlined(g) {
+  const edge = createGrid(g.w, g.h);
+  const filled = (x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h && g.cells[y * g.w + x];
+  for (let y = 0; y < g.h; y += 1) {
+    for (let x = 0; x < g.w; x += 1) {
+      const colour = filled(x, y) || ((filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1)) && P.ink);
+      if (colour) edge.rect(x, y, 1, 1, colour);
+    }
+  }
+  return edge;
+}
+
 /** Clothes by kind of job. `item` is the thing that makes the role easy to spot. */
 const OUTFITS = {
   sales_manager: { shirt: P.navy, outfit: 'blazer', accent: P.red, item: 'mug' },
@@ -88,7 +101,7 @@ export function castFrame(spec, facing, step) {
   }
   if (item === 'mug' && facing !== 'up') g.rect(side ? 9 : 12, 14, 4, 4, P.cream).rect(side ? 9 : 12, 14, 4, 1, P.umber);
   if (item === 'clipboard' && facing !== 'up') g.rect(side ? 9 : 11, 13, 4, 5, P.cream).rect(side ? 9 : 11, 13, 4, 1, P.umber);
-  return g;
+  return outlined(g);
 }
 
 /** Where a frame sits in the sheet. Frames are named like "left-1". */

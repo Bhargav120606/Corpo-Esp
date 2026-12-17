@@ -6,8 +6,8 @@ import '../../styles/start.css';
 
 // To open a new problem statement, give it a name, a topic and an address.
 const PROBLEMS = [
-  { name: 'Operation Paper Cut', topic: 'Who leaked the price plan?', href: '#/intro' },
-  { name: 'The Fake Helpdesk', topic: 'Who sent the phishing email?', href: '#/os' },
+  { name: 'Operation Paper Cut', topic: 'Who leaked the price plan?', href: '#/office' },
+  { name: 'The Fake Helpdesk', topic: 'Who sent the phishing email?', href: '#/office' },
   { name: 'Classified', topic: 'Opens soon' },
   { name: 'Classified', topic: 'Opens soon' },
 ];

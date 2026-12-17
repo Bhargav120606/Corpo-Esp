@@ -77,18 +77,18 @@ export function portrait(id, mood = 'calm', looks = looksOf(id)) {
   const tie = ov.tie ?? (looks.accent && looks.outfit === 'tie' ? looks.accent : '');
   const glasses = ov.glasses ?? looks.glasses;
 
-  const g = createGrid(32, 32).rect(0, 0, 32, 32, '#f7edd4');
+  const g = createGrid(32, 32).rect(0, 0, 32, 32, '#fdeeb0');
 
   // Office confessional wall + framed Venetian window blinds + faint background coworker silhouette
-  g.rect(1, 2, 10, 22, '#cfc9b4').rect(2, 3, 8, 20, '#faf4e1');
-  g.rect(21, 2, 10, 22, '#cfc9b4').rect(22, 3, 8, 20, '#faf4e1');
+  g.rect(1, 2, 10, 22, '#c9a046').rect(2, 3, 8, 20, '#f3dd8e');
+  g.rect(21, 2, 10, 22, '#c9a046').rect(22, 3, 8, 20, '#f3dd8e');
   for (let y = 4; y < 22; y += 2) {
-    g.rect(2, y, 8, 1, '#e8d89c').rect(22, y, 8, 1, '#e8d89c');
+    g.rect(2, y, 8, 1, '#fff9e0').rect(22, y, 8, 1, '#fff9e0');
   }
   // Faint background coworker silhouette in the right window pane
   g.rect(24, 13, 3, 3, '#d7cbb2').rect(23, 16, 5, 6, '#d7cbb2');
   // Wainscoting chair rail
-  g.rect(0, 24, 32, 1, '#cfc9b4').rect(0, 25, 32, 7, '#ede3c8');
+  g.rect(0, 24, 32, 1, '#c9a046').rect(0, 25, 32, 7, '#f2cf6f');
 
   // Long hair behind shoulders
   if (style === 2) g.rect(7, 8, 18, 17, hair).rect(8, 10, 1, 12, hairHi);

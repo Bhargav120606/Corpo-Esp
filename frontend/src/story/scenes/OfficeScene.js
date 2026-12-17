@@ -8,86 +8,87 @@ import { addEmote, addTexture, bubble, HEIGHT, hex, label, WIDTH } from './kit.j
 const WALL = 68;
 const SPEED = 78; // pixels per second
 const REACH = 36;
-const LANE = { y: 112, from: 132, to: 238 }; // where the sales manager walks
-const LINES = ['CHECK THE BOARD.', 'NEW DOSSIER ON PC.', 'ANYONE AT THE DOOR?', 'PAPER NEVER DIES.'];
+const LANE = { y: 112, from: 138, to: 224 };
+const LINES = ['CHECK THE BOARD.', 'NEW DOSSIER ON PC.', 'ANYONE AT THE DOOR?', 'WHO LEAKED IT?'];
 
-/** Minimalist off-white panelled wall + deep teal-green office carpet. */
+// Exact palette from brawl.js / Start.jsx: pale yellow panelled wall, Venetian blinds, warm wood plank floor.
+const ROOM = { wall: '#fdeeb0', line: '#f3dd8e', trim: '#c9a046', floor: '#f2cf6f', plank: '#e6bd57', blind: '#fff9e0' };
+
 const officeRoom = () => {
-  const g = createGrid(WIDTH, HEIGHT);
-  g.rect(0, 0, WIDTH, WALL, '#f4f1e6');
-  // Subtle crisp wall panels
-  for (let x = 16; x < WIDTH; x += 36) g.rect(x, 0, 1, WALL - 5, '#e2dcc8');
-  g.rect(0, WALL - 5, WIDTH, 3, '#cfc9b4').rect(0, WALL - 2, WIDTH, 2, P.ink);
-  // Deep teal-green office carpet (#1c6b4a / #185b3f)
-  g.rect(0, WALL, WIDTH, HEIGHT - WALL, '#1c6b4a');
-  for (let y = WALL + 2; y < HEIGHT; y += 6) {
-    for (let x = (y % 12 === 0 ? 4 : 1); x < WIDTH; x += 10) {
-      g.rect(x, y, 3, 1, '#185b3f');
-    }
+  const g = createGrid(WIDTH, HEIGHT)
+    .rect(0, 0, WIDTH, WALL, ROOM.wall)
+    .rect(0, WALL, WIDTH, HEIGHT - WALL, ROOM.floor)
+    .rect(0, WALL - 3, WIDTH, 3, ROOM.trim)
+    .rect(0, WALL, WIDTH, 1, P.ink);
+
+  // Vertical wall panels + horizontal wooden floor planks
+  for (let x = 24; x < WIDTH; x += 48) g.rect(x, 0, 1, WALL - 3, ROOM.line);
+  for (let y = WALL + 12; y < HEIGHT; y += 12) g.rect(0, y, WIDTH, 1, ROOM.plank);
+
+  // Signature Start-page Venetian blinds centered on the back wall between Board and Door
+  for (const wx of [118, 178]) {
+    g.rect(wx, 10, 44, 42, ROOM.trim).rect(wx + 2, 12, 40, 38, ROOM.line);
+    for (let y = 13; y < 48; y += 3) g.rect(wx + 2, y, 40, 2, ROOM.blind);
   }
   return g;
 };
 
 /** Left-wall corkboard with colored dotpins and red string. */
 const corkBoard = () => {
-  const g = createGrid(76, 46).box(0, 0, 76, 46, '#b5794a', P.ink).box(2, 2, 72, 42, '#c88c5b', '#6b4426');
-  // Red strings connecting pinned cards
-  for (let i = 0; i < 42; i += 1) {
+  const g = createGrid(72, 44).box(0, 0, 72, 44, '#c9a046', P.ink).box(2, 2, 68, 40, '#c88c5b', '#6b4426');
+  for (let i = 0; i < 38; i += 1) {
     g.rect(14 + i, 12 + Math.round(i / 4), 1, 1, P.red);
-    g.rect(58 - i, 17 + Math.round(i / 3.2), 1, 1, P.red);
+    g.rect(54 - i, 17 + Math.round(i / 3.2), 1, 1, P.red);
   }
-  // Pinned cards + tactile dotpins (red, blue, gold)
   return g
-    .box(6, 7, 16, 16, P.cream, P.ink)
+    .box(6, 7, 16, 15, '#fffdf6', P.ink)
     .rect(12, 6, 4, 3, P.red).rect(13, 6, 1, 1, '#ffffff')
-    .box(50, 7, 19, 16, P.sky, P.ink)
-    .rect(58, 6, 4, 3, P.blue).rect(59, 6, 1, 1, '#ffffff')
-    .rect(56, 11, 7, 7, P.tan).rect(56, 10, 7, 2, P.umber)
-    .box(25, 25, 22, 13, P.yellow, P.ink)
-    .rect(34, 24, 4, 3, P.yellow).rect(35, 24, 1, 1, '#ffffff');
+    .box(46, 7, 19, 15, P.sky, P.ink)
+    .rect(54, 6, 4, 3, P.blue).rect(55, 6, 1, 1, '#ffffff')
+    .rect(52, 11, 7, 6, P.tan).rect(52, 10, 7, 2, P.umber)
+    .box(24, 24, 22, 13, P.yellow, P.ink)
+    .rect(33, 23, 4, 3, P.yellow).rect(34, 23, 1, 1, '#ffffff');
 };
 
-/** Right-wall framed office door with crisp dark outline. */
+/** Right-wall office door in crisp pixel outline. */
 const officeDoor = () => createGrid(36, 52)
-  .box(0, 0, 36, 52, '#d8cfb8', P.ink)
-  .box(3, 3, 30, 49, '#8c5a34', P.ink)
+  .box(0, 0, 36, 52, '#fff9e0', P.ink)
+  .box(3, 3, 30, 49, '#a66d3b', P.ink)
   .box(7, 7, 22, 16, '#c8dff4', P.ink)
   .rect(9, 9, 4, 10, '#eef7ff')
-  .box(7, 27, 22, 20, '#724626', P.ink)
+  .box(7, 27, 22, 20, '#8c5a34', P.ink)
   .rect(28, 28, 3, 4, P.yellow);
 
-/** Chunky retro grey CRT computer on a sharp-outlined desk. */
+/** Desk + CRT computer in clean Start-page palette. */
 const officeDesk = () => createGrid(82, 32)
-  .box(0, 0, 82, 11, '#b5794a', P.ink)
-  .rect(2, 2, 78, 2, '#cfa073')
-  .box(3, 10, 20, 22, '#6b4426', P.ink)
-  .box(59, 10, 20, 22, '#6b4426', P.ink)
+  .box(0, 0, 82, 11, '#c9a046', P.ink)
+  .rect(2, 2, 78, 2, '#f7df94')
+  .box(3, 10, 20, 22, '#8c5a34', P.ink)
+  .box(59, 10, 20, 22, '#8c5a34', P.ink)
   .rect(9, 16, 8, 2, P.yellow).rect(65, 16, 8, 2, P.yellow)
-  .rect(28, 3, 24, 4, '#b7bcc7').rect(29, 4, 22, 2, '#5a6275'); // keyboard
+  .rect(28, 3, 24, 4, '#fffdf6').rect(29, 4, 22, 2, P.slate);
 
 const crtMonitor = () => createGrid(36, 32)
-  // Retro grey CRT monitor shell
-  .box(2, 0, 32, 23, '#b7bcc7', P.ink)
-  .rect(3, 1, 30, 2, '#dce0e8')
-  .box(5, 3, 26, 16, '#233b75', P.ink)
+  .box(2, 0, 32, 23, '#fffdf6', P.ink)
+  .rect(3, 1, 30, 2, '#f3dd8e')
+  .box(5, 3, 26, 16, P.blue, P.ink)
   .rect(7, 5, 14, 2, P.yellow)
-  .rect(7, 9, 18, 1, '#8fb4ea')
-  .rect(7, 12, 12, 1, '#8fb4ea')
-  .rect(7, 15, 15, 1, '#f4f1e6')
-  .rect(27, 20, 3, 1, '#3f8f5a') // green power LED
-  // Stand + desktop tower base
-  .box(12, 22, 12, 4, '#8b93a6', P.ink)
-  .box(4, 25, 28, 7, '#b7bcc7', P.ink)
+  .rect(7, 9, 18, 1, '#fff9e0')
+  .rect(7, 12, 12, 1, '#fff9e0')
+  .rect(7, 15, 15, 1, '#fff9e0')
+  .rect(27, 20, 3, 1, '#17693a')
+  .box(12, 22, 12, 4, '#cfc9b4', P.ink)
+  .box(4, 25, 28, 7, '#fffdf6', P.ink)
   .rect(20, 28, 8, 1, P.ink);
 
 // Only 3 interactive elements: board, door, computer.
 export const PLACES = [
-  { id: 'board', name: 'BOARD', x: 20, y: 10, art: corkBoard, spot: { x: 58, y: 82 }, tag: 58 },
+  { id: 'board', name: 'BOARD', x: 18, y: 11, art: corkBoard, spot: { x: 54, y: 82 }, tag: 57 },
   { id: 'door', name: 'DOOR', x: 256, y: 16, art: officeDoor, spot: { x: 274, y: 82 }, tag: 3 },
   { id: 'computer', name: 'COMPUTER', x: 24, y: 120, art: officeDesk, spot: { x: 64, y: 173 }, tag: 79, solid: { x: 16, y: 90, w: 96, h: 80 } },
 ];
 
-/** Clean 3-element walkable office: Board (left wall), Door (right wall), Computer (desk + CRT). */
+/** Clean 3-element walkable office matching Start.jsx art style. */
 export default class OfficeScene extends Scene {
   create() {
     this.held = new Set();
@@ -96,7 +97,7 @@ export default class OfficeScene extends Scene {
     const add = (key, grid, x, y, depth) => this.add.image(x, y, addTexture(this, key, grid)).setOrigin(0).setDepth(depth);
     add('office-room', officeRoom(), 0, 0, 0);
 
-    this.glow = this.add.rectangle(0, 0, 10, 10).setOrigin(0).setStrokeStyle(2, hex(P.yellow)).setDepth(300).setVisible(false);
+    this.glow = this.add.rectangle(0, 0, 10, 10).setOrigin(0).setStrokeStyle(2, hex(P.ink)).setDepth(300).setVisible(false);
     for (const place of PLACES) {
       const art = add(`place-${place.id}`, place.art(), place.x, place.y, place.solid ? 120 : 2);
       place.size = { w: art.width, h: art.height };
@@ -115,19 +116,29 @@ export default class OfficeScene extends Scene {
     this.whenReady?.();
   }
 
-  /** One strolling manager brings the room to life without blocking the 3 stations. */
+  /** Outlined Office coworkers bring the room to life without blocking the 3 stations. */
   cast() {
     this.boss = makeSprite(this, castSpec('E001')).setPosition(LANE.to, LANE.y).setDepth(LANE.y);
     this.boss.way = -1;
     this.boss.rest = 1500;
     this.bossPlate = label(this, 0, 0, firstName('E001').toUpperCase()).setDepth(LANE.y - 1);
+
+    // Background coworkers standing cleanly in the bullpen area
+    this.dwight = makeSprite(this, castSpec('E002')).setPosition(264, 146).setDepth(146);
+    stand(this.dwight, 'left');
+    label(this, 264, 148, 'DWIGHT').setDepth(145);
+
+    this.jim = makeSprite(this, castSpec('E003')).setPosition(222, 162).setDepth(162);
+    stand(this.jim, 'right');
+    label(this, 222, 164, 'JIM').setDepth(161);
+
     let turn = 0;
     this.time.addEvent({
       delay: 7000,
       loop: true,
       callback: () => {
         if (this.locked) return;
-        const words = bubble(this, Math.min(240, Math.max(120, this.boss.x)), LANE.y - 34, LINES[turn % LINES.length]);
+        const words = bubble(this, Math.min(230, Math.max(120, this.boss.x)), LANE.y - 36, LINES[turn % LINES.length]);
         turn += 1;
         this.time.delayedCall(3400, () => words.destroy());
       },
@@ -175,6 +186,7 @@ export default class OfficeScene extends Scene {
   blocked(x, y) {
     if (x < 10 || x > WIDTH - 10 || y < WALL + 6 || y > HEIGHT - 4) return true;
     if (Math.abs(y - this.boss.y) < 8 && Math.abs(x - this.boss.x) < 16 && Math.abs(x - this.boss.x) < Math.abs(this.hero.x - this.boss.x)) return true;
+    if (Math.hypot(x - 264, y - 146) < 14 || Math.hypot(x - 222, y - 162) < 14) return true;
     return PLACES.some(({ solid: s }) => s && x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
   }
 

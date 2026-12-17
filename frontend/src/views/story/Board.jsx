@@ -50,52 +50,40 @@ export default function Board({ route }) {
 function BoardTopBar({ cases, activeId, current, onPick }) {
   const list = cases.status === 'ready' ? sortCases(cases.data) : [];
   return (
-    <section className="board-top" aria-label="Case switcher and cast">
-      <div className="board-cases">
-        <div className="board-cases-head">
-          <h2>Take Up Case</h2>
-          <a className="button" href="#/office">Back to Office</a>
-        </div>
-        {cases.status === 'loading' && <p className="soft-light">Loading cases...</p>}
-        {cases.status === 'ready' && (
-          <div className="case-pills" role="group" aria-label="Available cases">
-            {list.map((c) => {
-              const selected = c.case_id === activeId;
-              return (
-                <button
-                  key={c.case_id}
-                  type="button"
-                  className={`case-pill ${selected ? 'is-active' : ''}`}
-                  aria-pressed={selected}
-                  onClick={() => onPick(c.case_id)}
-                >
-                  <span className="case-pill-top">
-                    <strong>{c.case_id}</strong>
-                    <SeverityBadge severity={c.severity} />
-                  </span>
-                  <span className="case-pill-title">{headline(c)}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+    <section className="board-bar" aria-label="Case selector and cast">
+      <div className="board-pick">
+        <label className="board-select-wrap">
+          <span>Take up case</span>
+          <select
+            value={activeId}
+            onChange={(e) => onPick(e.target.value)}
+            disabled={cases.status !== 'ready' || !list.length}
+          >
+            {!list.length && <option value="">Loading cases...</option>}
+            {list.map((c) => (
+              <option key={c.case_id} value={c.case_id}>
+                {c.case_id} ({c.severity}) - {headline(c)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <a className="button" href="#/office">Back to Room</a>
       </div>
 
       {current && (
         <div className="board-cast" aria-label="Case cast and investigator mascot">
           <div className="cast-card cast-mascot">
-            <Mascot size={52} />
+            <Mascot size={50} />
             <div className="cast-info">
-              <span className="cast-role">Investigator</span>
+              <span className="cast-role">Your Mascot</span>
               <strong>You (Investigator)</strong>
-              <span className="cast-sub">Active lead on {current.case_id}</span>
             </div>
           </div>
           {current.persons_of_interest.map((p) => (
             <div key={p.employee_id} className="cast-card">
-              <Avatar id={p.employee_id} size={48} />
+              <Avatar id={p.employee_id} size={46} />
               <div className="cast-info">
-                <span className="cast-role">{p.employee_id}, {percent(p.confidence)} match</span>
+                <span className="cast-role">{p.employee_id} ({percent(p.confidence)})</span>
                 <strong>{p.name}</strong>
                 <a className="cast-link" href={`#/interview/${encodeURIComponent(current.case_id)}/${encodeURIComponent(p.employee_id)}`}>
                   Talk at Door
