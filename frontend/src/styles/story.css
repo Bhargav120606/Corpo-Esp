@@ -34,7 +34,7 @@
 @media (max-width: 860px) {
   .intro { align-items: start; padding: 20px 16px 400px; }
   .intro-inner { width: auto; margin-right: 8px; padding: 18px; }
-  .pixel-note { left: auto !important; right: 6px; max-width: 136px; transform: translateY(calc(-100% - 8px)); font-size: 14px; }
+  .pixel-note { left: auto !important; right: 4px; max-width: 112px; padding: 4px 6px; transform: translateY(calc(-100% - 8px)); font-size: 13px; }
 }
 .intro :focus-visible { outline-color: var(--blue); }
 .story :focus-visible { outline-color: var(--yellow); }
