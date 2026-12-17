@@ -27,7 +27,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run unit and API tests
-        run: pytest detect/tests investigate/tests -v
+        run: python -m pytest detect/tests investigate/tests -v
 
       - name: Run end-to-end data pipeline
         run: |

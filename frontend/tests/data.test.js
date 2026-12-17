@@ -39,7 +39,7 @@ test('mock cases match contract 5.4', () => {
 });
 
 test('checkLinks accepts a good chain and rejects an edited one', () => {
-  assert.deepEqual(checkLinks(cases[0]), { case_id: 'CASE-001', chain_valid: true, checked: 8 });
+  assert.deepEqual(checkLinks(cases[0]), { case_id: cases[0].case_id, chain_valid: true, checked: cases[0].evidence.length });
   const edited = structuredClone(cases[0]);
   edited.evidence[2].sha256 = 'f'.repeat(64);
   assert.equal(checkLinks(edited).chain_valid, false);
@@ -47,8 +47,8 @@ test('checkLinks accepts a good chain and rejects an edited one', () => {
 
 test('summary, report and formatting', () => {
   const s = summariseCase(cases[0]);
-  assert.equal(s.top_person.employee_id, 'E007');
-  assert.equal(s.alert_count, 5);
+  assert.equal(s.top_person.employee_id, cases[0].persons_of_interest[0].employee_id);
+  assert.equal(s.alert_count, cases[0].alert_ids.length);
   const report = buildReport(cases[0], alerts);
   assert.ok(report.includes(cases[0].evidence[0].sha256) && report.includes('not verdicts'));
   assert.equal(percent(0.914), '91%');

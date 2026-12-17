@@ -1,11 +1,11 @@
 {
-  "backend": "pytorch_cpu",
+  "backend": "sklearn_mlp_fallback",
   "architecture": "11-16-6-16-11",
-  "epochs": 60,
+  "epochs": 200,
   "seed": 42,
-  "total_rows": 892,
+  "total_rows": 891,
   "train_rows": 802,
-  "final_loss": 0.612665,
-  "threshold": 101.409233,
+  "final_loss": 0.018305,
+  "threshold": 5.429667,
   "flagged_rows": 9
 }
