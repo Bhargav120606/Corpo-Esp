@@ -276,3 +276,144 @@ def check_display_name_mismatch(
             detail=f"Display name '{dn}' does not match company mailbox '{local_part}@{COMPANY_DOMAIN}'",
         )
     return None
+
+
+URGENCY_PATTERNS = (
+    "expires today",
+    "verify now",
+    "urgent",
+    "immediately",
+    "wire",
+    "gift card",
+    "confidential bid file",
+    "action required",
+    "password expires",
+    "account suspended",
+    "before end of day",
+)
+
+SENSITIVE_ASK_PATTERNS = (
+    "verify your password",
+    "password",
+    "credentials",
+    "login",
+    "bid file",
+    "scranton bid",
+    "price plan",
+    "pricing",
+    "client list",
+    "confidential",
+    "wire transfer",
+)
+
+
+def check_reply_to_mismatch(reply_to: str, sender_domain: str) -> MailSignal | None:
+    """Flag when reply-to domain differs from sender domain."""
+    rt_domain = extract_domain(reply_to)
+    if not rt_domain or not sender_domain or rt_domain == sender_domain:
+        return None
+    return MailSignal(
+        name="reply_to_mismatch",
+        weight=0.16,
+        detail=f"Reply-To domain {rt_domain} differs from sender domain {sender_domain}",
+    )
+
+
+def check_link_mismatch(link_text: str, link_url: str) -> MailSignal | None:
+    """Flag when visible link text shows one domain but actual URL points elsewhere."""
+    text_dom = extract_domain(link_text)
+    url_dom = extract_domain(link_url)
+    if not text_dom or not url_dom:
+        return None
+    if "." not in text_dom or text_dom == url_dom:
+        return None
+    if url_dom.endswith(f".{text_dom}"):
+        return None
+    return MailSignal(
+        name="link_mismatch",
+        weight=0.24,
+        detail=f"Link text shows {text_dom} but URL points to {url_dom}",
+    )
+
+
+def check_auth_fail(spf: str, dkim: str) -> MailSignal | None:
+    """Flag failed SPF or DKIM email authentication checks."""
+    spf_val = str(spf or "").strip().lower()
+    dkim_val = str(dkim or "").strip().lower()
+    failed = [label for label, val in (("SPF", spf_val), ("DKIM", dkim_val)) if val == "fail"]
+    if not failed:
+        return None
+    weight = 0.25 if len(failed) == 2 else 0.16
+    return MailSignal(
+        name="auth_fail",
+        weight=weight,
+        detail=f"Email authentication failed ({' and '.join(failed)} fail)",
+    )
+
+
+def check_urgency_language(subject: str, body_snippet: str) -> MailSignal | None:
+    """Flag urgency wording with low standalone weight."""
+    combined = f"{subject or ''} {body_snippet or ''}".lower()
+    hits = [pat for pat in URGENCY_PATTERNS if pat in combined]
+    if not hits:
+        return None
+    return MailSignal(
+        name="urgency_language",
+        weight=0.10,
+        detail=f"Urgency wording detected ({', '.join(hits[:3])})",
+    )
+
+
+def check_first_time_sender(
+    sender_domain: str,
+    trusted_domains: set[str],
+    first_seen_day: str,
+    email_day: str,
+) -> MailSignal | None:
+    """Flag emails from an untrusted domain on the first day that domain appears."""
+    if not sender_domain or sender_domain in trusted_domains:
+        return None
+    if first_seen_day and email_day and email_day == first_seen_day:
+        return MailSignal(
+            name="first_time_sender",
+            weight=0.08,
+            detail=f"First day seeing sender domain {sender_domain}",
+        )
+    return None
+
+
+def check_young_domain(
+    sender_domain: str,
+    email_day: str,
+    domain_dates: dict[str, str],
+) -> MailSignal | None:
+    """Flag sender domains registered within 30 days prior to the email."""
+    reg_raw = str(domain_dates.get(sender_domain, "")).strip()[:10]
+    if not reg_raw or not email_day:
+        return None
+    try:
+        reg_dt = date.fromisoformat(reg_raw)
+        mail_dt = date.fromisoformat(email_day[:10])
+    except ValueError:
+        return None
+    age_days = (mail_dt - reg_dt).days
+    if 0 <= age_days <= 30:
+        return MailSignal(
+            name="young_domain",
+            weight=0.18,
+            detail=f"Domain {sender_domain} was registered {age_days} day(s) before this email",
+        )
+    return None
+
+
+def check_sensitive_ask(subject: str, body_snippet: str, attachment_name: str = "") -> MailSignal | None:
+    """Flag requests for credentials, bids, pricing, or confidential files."""
+    combined = f"{subject or ''} {body_snippet or ''} {attachment_name or ''}".lower()
+    hits = [pat for pat in SENSITIVE_ASK_PATTERNS if pat in combined]
+    if not hits:
+        return None
+    return MailSignal(
+        name="sensitive_ask",
+        weight=0.16,
+        detail=f"Requests sensitive action or file ({', '.join(hits[:3])})",
+    )
