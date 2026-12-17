@@ -10,10 +10,13 @@ from pathlib import Path
 
 from . import config as C
 from .cases import plant_all
+from .domains import COLUMNS as DOMAIN_COLUMNS, domain_rows
 from .events import COLUMNS, FILES, PREFIX, EventLog
+from .mail import META_COLUMNS, build_mail
 from .noise import simulate_normal
 from .people import Person, build_people
 from .story import build_story
+from .story2 import CH2_INVOLVED, chapter2
 
 GROUND_TRUTH = [
     ("GT-1", False, "insider", C.E_RESIGNER, "resigning employee bulk download, email to personal address, print",
@@ -63,6 +66,7 @@ def generate(out: Path, seed: int) -> dict:
     plant_all(log, rng, people)
     log.finalize()
     validate(people, log)
+    mail = build_mail(log, people, seed)      # CP2: after all CP1 generation, own RNG
 
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "employees.csv",
@@ -72,14 +76,26 @@ def generate(out: Path, seed: int) -> dict:
     counts = {}
     for source, fname in FILES.items():
         rows = log.rows(source)
+        if source == "email":
+            rows = rows + mail.email_rows     # CP2: appended after all CP1 rows, old rows unchanged
         counts[fname] = len(rows)
         write_csv(out / fname, COLUMNS[source], rows)
 
     truth = [{"case_id": cid, "is_decoy": decoy, "story_role": role, "culprit_employee_id": culprit, "method": method,
               "event_ids": log.ids_for(cid), "description": desc} for cid, decoy, role, culprit, method, desc in GROUND_TRUTH]
+    truth += mail.truth
     (out / "ground_truth.json").write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
     counts["ground_truth.json"] = len(truth)
-    (out / "story.json").write_text(json.dumps(build_story(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_csv(out / "email_meta.csv", META_COLUMNS, mail.meta_rows)
+    counts["email_meta.csv"] = len(mail.meta_rows)
+    write_csv(out / "domains.csv", DOMAIN_COLUMNS, domain_rows())
+    counts["domains.csv"] = len(domain_rows())
+    story = build_story()
+    for c in story["characters"]:
+        if c["employee_id"] in CH2_INVOLVED:
+            c["stance"], c["secret"] = CH2_INVOLVED[c["employee_id"]]
+    story.update(chapter2())
+    (out / "story.json").write_text(json.dumps(story, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     counts["story.json"] = len(C.EMPLOYEES)
     return counts
 
