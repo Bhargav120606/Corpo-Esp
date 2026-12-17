@@ -162,6 +162,12 @@
 .result-stamp { font-size: 28px; padding: 18px 22px 16px; }
 .stamp-partly { color: #7a4b00; background: var(--yellow-soft); }
 .result-score strong { font: 400 44px/1.2 var(--pixel); }
+.breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border: var(--border); background: #fff; }
+.breakdown div { padding: 8px 14px; border-right: 2px solid var(--line); }
+.breakdown div:last-child { border-right: 0; }
+.breakdown dt { font-size: 16px; color: var(--ink-soft); }
+.breakdown dd { font-weight: 600; }
+.pinned-campaign { background: #fdebe8; }
 .result-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
 
 /* Interview room */

@@ -5,6 +5,7 @@ import SourceIcon from './SourceIcon.jsx';
 import { Empty } from './States.jsx';
 
 const FLAGGED = 'flagged';
+const KINDS = { phishing_email: 'Fake helpdesk email', phishing_click: 'Link clicked', report: 'Reported by staff' };
 
 /** @param flagged Map of event_id to the alert IDs that include it */
 export default function Timeline({ events, flagged }) {
@@ -41,13 +42,14 @@ export default function Timeline({ events, flagged }) {
             {list.map((e) => {
               const alertIds = flagged.get(e.event_id);
               return (
-                <li key={e.event_id} className={alertIds ? 'event event-flagged' : 'event'}>
+                <li key={`${e.event_id} ${e.kind ?? ''}`} className={alertIds ? 'event event-flagged' : 'event'}>
                   <time dateTime={e.timestamp}>{formatTime(e.timestamp)}</time>
                   <span className="event-icon" title={sourceLabel(e.source)}><SourceIcon source={e.source} /></span>
                   <div className="event-text">
                     <p>{e.description}</p>
                     <p className="event-meta">
                       {sourceLabel(e.source)}, {e.event_id}, {e.employee_id}
+                      {KINDS[e.kind] && <strong>{KINDS[e.kind]}</strong>}
                       {alertIds && <strong>In {alertIds.join(', ')}</strong>}
                     </p>
                   </div>

@@ -50,3 +50,9 @@ test('marks key evidence and names long gaps', () => {
   assert.equal(gapLabel(3 * 3_600_000), '3 h later');
   assert.equal(gapLabel(60_000), '');
 });
+
+test('a phishing case shows the fake email, the click and the report', () => {
+  const steps = buildSteps(cases[2].timeline);
+  assert.deepEqual(steps.filter((s) => s.source === 'email').map((s) => s.verb).slice(0, 3), ['phish', 'click', 'report']);
+  assert.equal(steps.find((s) => s.verb === 'phish').index < steps.find((s) => s.verb === 'fail').index, true);
+});

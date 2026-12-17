@@ -13,6 +13,9 @@ const sizeInMb = (text) => {
 const numberBefore = (text, word) => Number(new RegExp(`(\\d+) ${word}`).exec(text)?.[1] ?? 0);
 const isPrivateIp = (ip) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(ip);
 
+/** Steps of a phishing attack. The timeline marks them with `kind`. They always belong in the replay. */
+const PHISHING_KINDS = { phishing_email: 'phish', phishing_click: 'click', report: 'report' };
+
 /** What the scene needs to know about one event. */
 export function parseEvent(event) {
   const text = event.description ?? '';
@@ -24,6 +27,10 @@ export function parseEvent(event) {
       info.mb = sizeInMb(text);
       break;
     case 'email':
+      if (PHISHING_KINDS[event.kind]) {
+        info.verb = PHISHING_KINDS[event.kind];
+        break;
+      }
       info.verb = /\(inbound\)|^received/i.test(text) ? 'in' : 'out';
       info.target = /to [^\s@]+@([^\s"]+)/i.exec(text)?.[1] ?? '';
       info.mb = sizeInMb(text);
@@ -59,7 +66,7 @@ export function parseEvent(event) {
  *   By default only logins and events that matter are shown: key evidence and events in an alert.
  */
 export function buildSteps(timeline, { flagged = new Set(), keyIds = new Set(), everything = false } = {}) {
-  const matters = (e) => keyIds.has(e.event_id) || flagged.has(e.event_id);
+  const matters = (e) => keyIds.has(e.event_id) || flagged.has(e.event_id) || e.kind in PHISHING_KINDS;
   const steps = [];
   const open = new Map(); // burst key -> its step
   const lastFail = new Map(); // employee -> time
@@ -101,7 +108,11 @@ function caption(step) {
   switch (step.source) {
     case 'file_access':
       return `${{ take: 'Took copies of', delete: 'Deleted', open: 'Opened' }[step.verb]} ${n} files${size}`;
-    case 'email': return `${step.verb === 'in' ? 'Received' : 'Sent'} ${n} emails ${step.target ? `${step.verb === 'in' ? 'at' : 'to'} ${step.target}` : ''}${size}`;
+    case 'email':
+      if (step.verb === 'phish') return `Received ${n} fake helpdesk emails`;
+      if (step.verb === 'click') return `Clicked the fake link ${n} times`;
+      if (step.verb === 'report') return `Reported ${n} emails`;
+      return `${step.verb === 'in' ? 'Received' : 'Sent'} ${n} emails ${step.target ? `${step.verb === 'in' ? 'at' : 'to'} ${step.target}` : ''}${size}`;
     case 'usb': return step.verb === 'copy' ? `Copied ${step.count} files to ${step.risky ? 'an unregistered' : 'a company'} USB drive${size}` : `Plugged in a USB drive ${n} times`;
     case 'print': return `Printed ${step.pages} pages in ${n} jobs`;
     case 'login': return step.verb === 'fail' ? `${n} failed logins in a row from ${step.target}` : `Logged in ${n} times from ${step.target}`;

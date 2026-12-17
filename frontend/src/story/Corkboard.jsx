@@ -104,7 +104,7 @@ export default function Corkboard({ items, pins, strings, onChange, reveal }) {
         <p className="tray-help">Drag a card to the board, or click it.</p>
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Filter the tray">
           <option value="">Everything</option>
-          {kinds.map((k) => <option key={k} value={k}>{{ person: 'People', quote: 'Quotes' }[k] ?? sourceLabel(k)}</option>)}
+          {kinds.map((k) => <option key={k} value={k}>{{ person: 'People', quote: 'Quotes', campaign: 'Campaigns' }[k] ?? sourceLabel(k)}</option>)}
         </select>
         <ul>
           {tray.map((item) => (

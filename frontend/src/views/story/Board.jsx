@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useData } from '../../DataContext.jsx';
 import { Resource } from '../../components/States.jsx';
 import { formatMoment, headline } from '../../format.js';
 import CallPanel from '../../story/CallPanel.jsx';
@@ -20,6 +21,7 @@ export default function Board({ route }) {
 
 function Desk({ c, flagged }) {
   const { progress, update } = useStory();
+  const { campaigns } = useData();
   const mine = progress(c.case_id);
   const [locker, setLocker] = useState(false);
   const [showResult, setShowResult] = useState(null);
@@ -33,10 +35,18 @@ function Desk({ c, flagged }) {
     })).sort((a, b) => a.rank - b.rank);
     return [
       ...c.persons_of_interest.map((p) => ({ key: `person:${p.employee_id}`, type: 'person', person: p.employee_id, title: p.name, text: p.employee_id })),
+      ...(c.campaign_ids ?? []).map((id) => {
+        const found = campaigns.data.find((x) => x.campaign_id === id);
+        return {
+          key: `campaign:${id}`, type: 'campaign', source: 'email',
+          title: found?.kind === 'impersonation' ? 'Fake colleague' : 'Fake Helpdesk',
+          text: found ? `${id}. Sent to ${found.stats.sent} staff, ${found.stats.clicked} clicked. From ${found.sender_domain}` : id,
+        };
+      }),
       ...mine.quotes.map((q) => ({ key: `quote:${q.id}`, type: 'quote', title: q.name, text: `"${q.text}"` })),
       ...evidence,
     ];
-  }, [c, flagged, mine.quotes]);
+  }, [c, flagged, mine.quotes, campaigns.data]);
 
   const pinned = new Set(mine.pins.map((p) => p.key));
   const evidenceIds = items.filter((i) => i.type === 'evidence' && pinned.has(i.key)).map((i) => i.id);

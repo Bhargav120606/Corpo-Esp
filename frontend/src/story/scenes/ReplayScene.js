@@ -54,6 +54,7 @@ export default class ReplayScene extends Scene {
 
     addTexture(this, 'paper', items.paper());
     addTexture(this, 'envelope', items.envelope());
+    addTexture(this, 'envelope-bad', items.badEnvelope());
     addTexture(this, 'packet', items.packet());
     addTexture(this, 'usb-ok', items.usbStick(false));
     addTexture(this, 'usb-bad', items.usbStick(true));
@@ -186,6 +187,9 @@ export default class ReplayScene extends Scene {
       'file_access:delete': () => this.files(step, SCREEN, BIN),
       'email:out': () => this.email(step, SCREEN, SKY),
       'email:in': () => this.email(step, SKY, SCREEN),
+      'email:phish': () => this.phish(),
+      'email:click': () => this.clickLink(),
+      'email:report': () => this.report(),
       'usb:insert': () => this.usb(step),
       'usb:copy': () => this.usb(step),
       'print:print': () => this.print(step),
@@ -231,6 +235,23 @@ export default class ReplayScene extends Scene {
     for (let i = 0; i < Math.min(4, step.events.length); i += 1) this.fly('envelope', from, to, { delay: i * 220, duration: 1300, arc: 8 });
     this.note(252, 63, short(step.target || 'mail'));
     if (step.mb) this.note(222, 118, formatMb(step.mb), TOTAL);
+  }
+
+  phish() {
+    this.fly('envelope-bad', SKY, SCREEN, { duration: 1400, arc: 8 });
+    this.note(252, 63, 'FAKE HELPDESK', DANGER);
+    this.note(62, 144, 'PHISHING EMAIL', DANGER);
+  }
+
+  clickLink() {
+    this.note(62, 144, 'LINK CLICKED', DANGER);
+    this.note(252, 63, 'FAKE HELPDESK', DANGER);
+    for (let i = 0; i < 5; i += 1) this.fly('packet', SCREEN, SKY, { delay: 200 + i * 160, duration: 800, arc: 8 });
+  }
+
+  report() {
+    this.fly('envelope-bad', SCREEN, BIN, { duration: 1100 });
+    this.note(62, 144, 'REPORTED', { fill: P.green });
   }
 
   usb(step) {

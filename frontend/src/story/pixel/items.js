@@ -8,6 +8,9 @@ export const paper = () => createGrid(10, 12).box(0, 0, 10, 12, P.cream, P.ink)
 export const envelope = () => createGrid(14, 10).box(0, 0, 14, 10, P.cream, P.ink)
   .rect(2, 2, 2, 1, P.red).rect(4, 3, 2, 1, P.red).rect(6, 4, 2, 1, P.red).rect(8, 3, 2, 1, P.red).rect(10, 2, 2, 1, P.red);
 
+export const badEnvelope = () => createGrid(14, 10).box(0, 0, 14, 10, P.red, P.ink)
+  .rect(6, 2, 2, 4, P.cream).rect(6, 7, 2, 1, P.cream);
+
 export const usbStick = (risky) => createGrid(16, 8).box(0, 0, 11, 8, risky ? P.red : P.green, P.ink)
   .box(10, 1, 6, 6, P.slate, P.ink).rect(2, 3, 4, 1, P.cream);
 

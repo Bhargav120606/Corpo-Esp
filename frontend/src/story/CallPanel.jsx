@@ -8,7 +8,9 @@ export const VERDICTS = {
 };
 
 export default function CallPanel({ caseId, people, evidenceIds, verified, interviewed, onVerify, onResult }) {
-  const { client, mode, setForceDemo } = useData();
+  const { client, mode, setForceDemo, campaigns } = useData();
+  const linked = campaigns.data.filter((x) => x.linked_case_ids.includes(caseId));
+  const active = linked.find((x) => !x.quarantined);
   const [who, setWho] = useState(people[0]?.employee_id ?? '');
   const [verdict, setVerdict] = useState('');
   const [state, setState] = useState({ status: 'idle' });
@@ -49,6 +51,7 @@ export default function CallPanel({ caseId, people, evidenceIds, verified, inter
         <li>{evidenceIds.length} evidence pinned</li>
         <li>{verified ? 'Chain verified' : <>Chain not verified. <button type="button" className="link-button" onClick={onVerify}>Check it</button></>}</li>
         <li>{interviewed ? 'Interview done' : <>Nobody questioned. <a href={`#/interview/${id}/${encodeURIComponent(who)}`}>Ask them</a></>}</li>
+        {linked.length > 0 && <li>{active ? <>Fake sender still active. <a href={`#/os/campaigns/${encodeURIComponent(active.campaign_id)}`}>Contain it</a></> : 'Fake sender quarantined'}</li>}
       </ul>
       <button type="submit" className="button button-main" disabled={!verdict || !who || state.status === 'busy'}>
         {state.status === 'busy' ? 'Filing' : 'File your call'}
