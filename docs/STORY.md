@@ -37,3 +37,40 @@ Question for the investigator: **who leaked the data?** Answer: not one person. 
 
 All data is synthetic. Persons of interest are leads for a human investigator, never a verdict.
 `stance` and `secret` in `data/generated/story.json` are for the AI suspect agent only; the API strips them.
+
+---
+
+# Chapter 2: The Fake Helpdesk (CP2)
+
+CP1 found who leaked. Chapter 2 asks **how PaperPlex got in**. The answer is a fake IT helpdesk, and a boss who was never really writing.
+
+## Timeline
+
+| Date | Beat |
+|---|---|
+| 1 Dec | `dundermifflin-helpdesk.example` is registered, 3 days before first use. |
+| 4 Dec 09:00 to 09:25 | Fake IT mail "Your password expires today, verify now" goes to 8 employees. Display name "IT Support", SPF and DKIM fail. The link text says dundermifflin.example, the real link goes to the look-alike. E014 Aditya clicks at about 09:32. E018 Isha reports it. Meera (E016) receives her copy later and clicks at 15:14 (the CP1 mail, reused). |
+| 5 Dec | `dundermifflin-corp.example` and `dundermifflin-ceo.example` are registered. Meera's account is used at 03:00 (Chapter 1, GT-3). |
+| 8 Dec 10:20 | CEO fraud: "Michael Scott" at `michael.scott@dundermifflin-corp.example` urgently asks finance analyst E013 Sneha for the Scranton bid file. She does not send it and reports it. |
+| 10 Dec | Bid lost by one rupee. |
+
+## Who is who
+
+| Id | Person | Role | Truth |
+|---|---|---|---|
+| P-1 | E016 Meera, E014 Aditya | clickers, victims | Entered passwords on the look-alike page. Support them, do not blame them. |
+| P-1 | E018 Isha | reporter | Reported the mail. The reason the campaign was caught. |
+| P-2 | E013 Sneha | CEO fraud target | Refused and reported. |
+| P-D1 | E022 | decoy | Real internal maintenance notice with urgency words, SPF pass. |
+| P-D2 | E025 | decoy | Real StaplerCo newsletter, "Limited time offer", SPF pass. |
+| P-D3 | E010 | decoy | Real forward from Michael. Display name "Mike (Regional Manager)" differs, address is correct. |
+
+## Clues (leads, not proof)
+
+- The look-alike domains were registered 3 days before first use and share registrar and name servers with `paperplex.example`.
+- SPF and DKIM fail, link text does not match the real link, display name does not match the sending domain.
+- Eight people got the same mail: two clicked, one reported.
+- Decoys use the same surface tricks (urgency, offers, nickname) but pass every check.
+
+The system never says anyone is a spy or at fault. A person who clicked is a victim to support.
+
