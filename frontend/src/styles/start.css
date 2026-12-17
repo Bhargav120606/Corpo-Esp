@@ -18,4 +18,10 @@ a.start-block:active { transform: translate(6px, 6px); box-shadow: none; }
   .start { padding: 24px 20px 310px; }
   .start-inner { width: auto; }
 }
-@media (max-width: 480px) { .start-blocks { grid-template-columns: 1fr; } .start-block { min-height: 0; } }
+@media (max-width: 480px) {
+  .start-blocks { grid-template-columns: 1fr; }
+  .start-block { min-height: 0; }
+  .start-title { max-width: 100%; }
+  .start h1 { font-size: clamp(12px, 4.6vw, 22px); }
+  .start-kicker { font-size: 12px; }
+}
