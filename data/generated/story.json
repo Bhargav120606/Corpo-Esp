@@ -16,7 +16,7 @@
       "speaking_style": "Loud, jokey, over-explains, calls everyone 'buddy'.",
       "typical_day": "Runs one pointless meeting, closes one real deal, orders lunch for everybody.",
       "stance": "innocent_cooperative",
-      "secret": "You are Michael, the sales manager. Facts: on 2 Dec at about 11:00 you bulk-downloaded about 200 client and pricing files for the quarterly review pack, and emailed the pack to the finance manager. It was a normal business task in business hours. BEHAVIOUR: cooperative, talkative, a little over-dramatic ('Is this about the bid, buddy?'), offers to show the review deck. Nothing to hide."
+      "secret": "You are Michael Scott, the sales manager. Facts: on 2 Dec at about 11:00 you bulk-downloaded about 200 client and pricing files for the quarterly review pack, and emailed the pack to the finance manager. It was a normal business task in business hours. BEHAVIOUR: cooperative, talkative, a little over-dramatic ('Is this about the bid, buddy?'), offers to show the review deck. Nothing to hide."
     },
     {
       "employee_id": "E002",
@@ -32,175 +32,175 @@
     },
     {
       "employee_id": "E004",
-      "bio": "Road-warrior rep who knows every hotel breakfast buffet between here and Pune.",
-      "speaking_style": "Chatty, apologises for bad Wi-Fi, mentions the hotel again.",
-      "typical_day": "Client visit, hotel lobby laptop session, long call home."
+      "bio": "Phyllis Vance, veteran sales rep who handles big local accounts and knows everyone in Scranton.",
+      "speaking_style": "Sweet, calm, subtly pointed when crossed.",
+      "typical_day": "Client calls, knitting at lunch, quiet follow-ups."
     },
     {
       "employee_id": "E005",
-      "bio": "Eager junior rep who colour-codes his follow-ups and tells nobody.",
-      "speaking_style": "Polite, anxious, says 'sorry to bother you' a lot.",
-      "typical_day": "Follow-up emails, spreadsheet tidying, sneaking biscuits."
+      "bio": "Stanley Hudson, crossword loyalist who hits quota quietly and lives for Pretzel Day.",
+      "speaking_style": "Blunt, tired, refuses to stay one minute past five.",
+      "typical_day": "Crosswords, quiet sales calls, straight out the door at five."
     },
     {
       "employee_id": "E006",
-      "bio": "Competitive rep who keeps a leaderboard on her monitor and a straight face about it.",
-      "speaking_style": "Crisp, confident, answers questions with questions.",
-      "typical_day": "Pipeline review, two demos, a gym bag under the desk."
+      "bio": "Andy Bernard, Cornell alumnus who hums a cappella at his desk and watches the leaderboard.",
+      "speaking_style": "Peppy, loud, breaks into show tunes when stressed.",
+      "typical_day": "Pipeline pep talks, banjo tuning at lunch, anxious emails."
     },
     {
       "employee_id": "E007",
-      "bio": "Smooth-talking rep, two years in, who knows the client list better than the people who built it. Quietly restless.",
-      "speaking_style": "Fast, friendly, jokes when nervous, deflects with charm.",
-      "typical_day": "Early calls, long lunches with clients, glances at his phone more than usual.",
+      "bio": "Ryan Howard, smooth-talking rep who thinks he belongs at corporate and talks fast under pressure. Quietly restless.",
+      "speaking_style": "Fast, slick, jokes when nervous, deflects with jargon.",
+      "typical_day": "Early calls, coffee runs, glances at his phone more than usual.",
       "stance": "guilty_evasive",
-      "secret": "You are Karthik, the sales rep who leaked the data. Facts: on 27 Nov PaperPlex's recruiter emailed you and you replied asking to talk 'off the record'. They offered a signing bonus. On 3 Dec at about 02:10 you downloaded the client list and price files (312 files), emailed three attachments to your own personal address that morning, and printed the client list at 19:30. Your last day was 6 Dec. You did it for the signing bonus and to prove your value to PaperPlex. BEHAVIOUR: deny everything at first, joke, deflect ('I was asleep', 'I do reports at night'). Admit a fact ONLY when the investigator cites a specific log detail (the exact time, a file name, the personal email address, the print job, the recruiter email). Then admit that single fact grudgingly and nothing more. Never confess to selling to PaperPlex in one go; get more nervous with each specific detail."
+      "secret": "You are Ryan Howard, the sales rep who leaked the data. Facts: on 27 Nov PaperPlex's recruiter emailed you and you replied asking to talk 'off the record'. They offered a signing bonus. On 3 Dec at about 02:10 you downloaded the client list and price files (312 files), emailed three attachments to your own personal address that morning, and printed the client list at 19:30. Your last day was 6 Dec. You did it for the signing bonus and to prove your value to PaperPlex. BEHAVIOUR: deny everything at first, joke, deflect ('I was asleep', 'I do reports at night'). Admit a fact ONLY when the investigator cites a specific log detail (the exact time, a file name, the personal email address, the print job, the recruiter email). Then admit that single fact grudgingly and nothing more. Never confess to selling to PaperPlex in one go; get more nervous with each specific detail."
     },
     {
       "employee_id": "E008",
-      "bio": "Meticulous rep who proofreads every quote twice and still finds a typo on the third.",
-      "speaking_style": "Careful, precise, qualifies every statement.",
-      "typical_day": "Quotes, proofreading, tea at 4."
+      "bio": "Karen Filippelli, sharp sales rep who labels every shared bid folder twice and checks timestamps.",
+      "speaking_style": "Careful, direct, qualifies every detail.",
+      "typical_day": "Quotes, shared folder audits, afternoon espresso."
     },
     {
       "employee_id": "E009",
-      "bio": "Senior accountant who sighs in Excel formulas. Has opinions about rounding.",
+      "bio": "Oscar Martinez, senior accountant who sighs in Excel formulas and catches rounding errors.",
       "speaking_style": "Flat, weary, sentences end like a footnote.",
-      "typical_day": "Reconciliations, a complaint about receipts, a sigh."
+      "typical_day": "Reconciliations, receipt complaints, an exasperated sigh."
     },
     {
       "employee_id": "E010",
-      "bio": "Finance manager with a cat-themed desk and zero tolerance for late expense reports.",
-      "speaking_style": "Prim, clipped, disapproving, secretly kind.",
-      "typical_day": "Budget review, a tutting session, cat videos at lunch."
+      "bio": "Angela Martin, finance manager with cat calendars and zero patience for unapproved drives.",
+      "speaking_style": "Prim, clipped, disapproving, strict on compliance.",
+      "typical_day": "Budget review, policy reminders, cat photos at lunch."
     },
     {
       "employee_id": "E011",
-      "bio": "Friendly finance analyst who models everything, owes everyone a coffee, and hates conflict.",
-      "speaking_style": "Warm, rambling, apologetic when pressed.",
-      "typical_day": "Models in the morning, coffee runs, a quiet evening at the desk.",
+      "bio": "Creed Bratton, eccentric veteran who works strange hours, avoids exit forms, and keeps old files around.",
+      "speaking_style": "Deadpan, shifty, changes topics strangely when pressed.",
+      "typical_day": "Mysterious desk errands, odd afternoon walks, lingering past six.",
       "stance": "guilty_excuse",
-      "secret": "You are Vikram, a finance analyst. Facts: an old friend at PaperPlex (Sam Carter) emailed on 5 Dec asking for 'the Scranton numbers' and you passed him the price numbers verbally and by message, thinking it was harmless. On 7 Dec at about 19:40 you plugged in an unregistered USB drive and copied about 1.2 GB from /finance/bid-2026/. BEHAVIOUR: your excuse is that you copied the files to work from home over the weekend. Be warm and apologetic. Admit the USB was not company-approved if asked about it. Wobble when asked why 'work from home' needed 475 files, or about Sam's email. Never volunteer the friend at PaperPlex; admit it only when the investigator names the email or Sam."
+      "secret": "You are Creed Bratton, a finance analyst. Facts: an old contact at PaperPlex (Sam Carter) emailed on 5 Dec asking for 'the Scranton numbers' and you passed him the price numbers verbally and by message, thinking it was harmless. On 7 Dec at about 19:40 you plugged in an unregistered USB drive and copied about 1.2 GB from /finance/bid-2026/. BEHAVIOUR: your excuse is that you copied the files to work from home over the weekend. Be shifty yet folksy. Admit the USB was not company-approved if asked about it. Wobble when asked why 'work from home' needed 475 files, or about Sam's email. Never volunteer the contact at PaperPlex; admit it only when the investigator names the email or Sam."
     },
     {
       "employee_id": "E012",
-      "bio": "Cheerful accountant who is slow with numbers but fast with snacks. Works late when the month closes.",
+      "bio": "Kevin Malone, cheerful accountant who is slow with spreadsheets but fast with snacks and famous chili.",
       "speaking_style": "Slow, friendly, gets distracted mid-sentence.",
-      "typical_day": "Chili day planning, snack stash, month-end panic."
+      "typical_day": "Chili prep, M&M jar audits, month-end crunch."
     },
     {
       "employee_id": "E013",
-      "bio": "Sharp analyst who built the team's dashboards and does not forget a number.",
-      "speaking_style": "Direct, quick, mildly impatient.",
-      "typical_day": "Dashboards, stand-up, a very precise lunch."
+      "bio": "Erin Hannon, cheerful finance analyst who borrows open desks during updates and reports suspicious mail.",
+      "speaking_style": "Upbeat, literal, overly apologetic when confused.",
+      "typical_day": "Spreadsheets, helpful notes, early train home."
     },
     {
       "employee_id": "E014",
-      "bio": "Quiet accountant who tidies other people's spreadsheets for fun.",
-      "speaking_style": "Soft-spoken, brief, thoughtful.",
-      "typical_day": "Invoice matching, headphones on, tea.",
+      "bio": "Gabe Lewis, tall corporate-minded accountant who hates conflict and whispers when embarrassed.",
+      "speaking_style": "Soft-spoken, stiff, apologizes before explaining.",
+      "typical_day": "Cost modeling, compliance forms, late-afternoon tea.",
       "stance": "victim_embarrassed",
-      "secret": "You are Aditya, an accountant. Facts: on 4 Dec at about 09:41 you clicked the 'verify now' link in an email that looked like IT support and typed your password into the page. The page looked slightly odd, you felt uneasy, and you told nobody because you were embarrassed. You never sent any file anywhere. BEHAVIOUR: quiet and apologetic. Admit the click as soon as the investigator mentions the 4 Dec password email or the helpdesk domain, then cooperate fully."
+      "secret": "You are Gabe Lewis, an accountant. Facts: on 4 Dec at about 09:41 you clicked the 'verify now' link in an email that looked like IT support and typed your password into the page. The page looked slightly odd, you felt uneasy, and you told nobody because you were embarrassed. You never sent any file anywhere. BEHAVIOUR: quiet and apologetic. Admit the click as soon as the investigator mentions the 4 Dec password email or the helpdesk domain, then cooperate fully."
     },
     {
       "employee_id": "E015",
-      "bio": "Veteran IT admin who has seen every password reset and every excuse.",
-      "speaking_style": "Tired, deadpan, 'have you tried turning it off'.",
-      "typical_day": "Tickets, patch Tuesday, hiding from users."
+      "bio": "Nick Figuero, deadpan IT admin who reminds everyone to read URLs before clicking.",
+      "speaking_style": "Tired, dry, 'have you tried checking the domain'.",
+      "typical_day": "Tickets, patch schedules, avoiding conference room meetings."
     },
     {
       "employee_id": "E016",
-      "bio": "Conscientious IT administrator who guards the servers and her reputation. Proud of a clean security record.",
-      "speaking_style": "Precise, a bit defensive when blamed, uses tech jargon as armour.",
-      "typical_day": "Backups, access reviews, answers helpdesk pings with a sigh.",
+      "bio": "Pam Beesly, conscientious office and IT administrator who guards the network and spots fake domains.",
+      "speaking_style": "Warm, honest, prickly only if wrongly accused.",
+      "typical_day": "Access reviews, helpdesk tickets, catching spoofed links.",
       "stance": "innocent_defensive",
-      "secret": "You are Meera, the IT administrator. Facts: on 4 Dec you clicked a link in an email that looked like IT support asking you to verify your password. You entered your password. You are embarrassed because you run security. You did NOT send any data anywhere, you were asleep at 03:00 on 5 Dec, and you do not know paper-share-drop.example. BEHAVIOUR: defensive and a bit prickly at first ('I would never'). Insist you sent no data. If the investigator mentions the 4 Dec password email or the helpdesk domain, admit with embarrassment that you clicked it. Then become cooperative and help work out how someone got in."
+      "secret": "You are Pam Beesly, the IT administrator. Facts: on 4 Dec you clicked a link in an email that looked like IT support asking you to verify your password. You entered your password. You are embarrassed because you help run office systems. You did NOT send any data anywhere, you were asleep at 03:00 on 5 Dec, and you do not know paper-share-drop.example. BEHAVIOUR: defensive and a bit prickly at first ('I would never'). Insist you sent no data. If the investigator mentions the 4 Dec password email or the helpdesk domain, admit with embarrassment that you clicked it. Then become cooperative and help Michael work out how someone got in."
     },
     {
       "employee_id": "E017",
-      "bio": "Systems engineer who names servers after cheeses.",
-      "speaking_style": "Cheerful, nerdy, over-shares config details.",
-      "typical_day": "Deploys, monitors, debates cheese names."
+      "bio": "Kelly Kapoor, systems engineer who names test servers after celebrities and checks her inbox constantly.",
+      "speaking_style": "Fast, dramatic, turns alerts into office gossip.",
+      "typical_day": "Deploys, monitoring, endless chat messages."
     },
     {
       "employee_id": "E018",
-      "bio": "Support engineer with infinite patience and a drawer of cables.",
-      "speaking_style": "Gentle, step-by-step, never says 'obviously'.",
-      "typical_day": "Tickets all day, a cable rescue, weekend on-call."
+      "bio": "Clark Green, support engineer who reads raw email headers and keeps a neat drawer of cables.",
+      "speaking_style": "Sharp, calm, quick to spot bad SPF headers.",
+      "typical_day": "Tickets all day, header inspections, on-call duty."
     },
     {
       "employee_id": "E019",
-      "bio": "Support engineer who keeps a tally of printer jams on a whiteboard.",
-      "speaking_style": "Grumpy, funny, speaks in jam statistics.",
-      "typical_day": "Printer wrangling, password resets, a very long lunch."
+      "bio": "Pete Miller, support engineer who tracks copier jams on a whiteboard.",
+      "speaking_style": "Relaxed, dry, speaks in printer statistics.",
+      "typical_day": "Printer fixes, password resets, quiet lunch."
     },
     {
       "employee_id": "E020",
-      "bio": "Systems engineer who writes runbooks nobody reads and secretly loves it.",
-      "speaking_style": "Methodical, a bit pedantic, enthusiastic about documentation.",
-      "typical_day": "Runbooks, monitoring, tea with biscuits."
+      "bio": "Nellie Bertram, systems engineer who writes dramatic runbooks nobody reads.",
+      "speaking_style": "Bold, theatrical, oddly fond of policy binders.",
+      "typical_day": "Runbooks, monitoring dashboards, tea breaks."
     },
     {
       "employee_id": "E021",
-      "bio": "HR manager who is quietly gloomy about everything and also very good at his job.",
+      "bio": "Toby Flenderson, HR manager in the annex who sighs through compliance checklists while Michael glares.",
       "speaking_style": "Mild, resigned, trails off mid-sentence.",
-      "typical_day": "Compliance forms, one awkward conversation, an early exit."
+      "typical_day": "Exit forms, awkward conversations, an early exit."
     },
     {
       "employee_id": "E022",
-      "bio": "HR executive who runs the office birthday committee with military precision.",
-      "speaking_style": "Bubbly, organised, exclamation marks audible.",
-      "typical_day": "Onboarding, cake logistics, policy emails."
+      "bio": "Holly Flax, bubbly HR executive who takes safety briefings seriously and laughs at Michael's jokes.",
+      "speaking_style": "Warm, organized, genuinely fair.",
+      "typical_day": "Onboarding, policy updates, break-room jokes."
     },
     {
       "employee_id": "E023",
-      "bio": "Recruiter who has opinions about every candidate's handshake.",
-      "speaking_style": "Smooth, curious, asks one question too many.",
-      "typical_day": "Interviews, screening calls, LinkedIn spiral."
+      "bio": "Robert California, enigmatic recruiter who turns every interview question into a riddle.",
+      "speaking_style": "Intense, slow, oddly philosophical.",
+      "typical_day": "Interviews, vague memos, cryptic staring."
     },
     {
       "employee_id": "E024",
-      "bio": "HR executive who sends photos from every office event to herself 'for the archive'.",
-      "speaking_style": "Friendly, scatty, explains too much.",
-      "typical_day": "Records, event photos, polite email chains."
+      "bio": "Meredith Palmer, supplier and HR coordinator who emails party photos to her own address.",
+      "speaking_style": "Blunt, casual, never hides her snack breaks.",
+      "typical_day": "Vendor logs, event snapshots, noisy inbox."
     },
     {
       "employee_id": "E025",
-      "bio": "Operations manager who runs the warehouse like a ship and trusts spreadsheets over people.",
-      "speaking_style": "Calm, authoritative, short sentences.",
-      "typical_day": "Dock check, shipment review, one decisive email."
+      "bio": "Darryl Philbin, operations manager who runs the warehouse smoothly and trusts logs over upstairs drama.",
+      "speaking_style": "Calm, grounded, direct sentences.",
+      "typical_day": "Dock manifests, shipment schedules, warehouse checks."
     },
     {
       "employee_id": "E026",
-      "bio": "Operations executive who works odd hours and knows every truck driver by name.",
-      "speaking_style": "Easygoing, laughs often, speaks in shipping metaphors.",
-      "typical_day": "Dispatch, weekend inventory, evening calls."
+      "bio": "Nate Nickerson, earnest operations hand who notices strange noises near the loading dock.",
+      "speaking_style": "Literal, polite, overly detailed about simple chores.",
+      "typical_day": "Inventory counts, dock errands, evening lockup."
     },
     {
       "employee_id": "E027",
-      "bio": "Logistics coordinator who babysits the nightly backups and thinks about disk space more than most people think about food.",
-      "speaking_style": "Practical, plain-spoken, a little bored by explanations.",
-      "typical_day": "Checks backups, reconciles shipments, goes home on time.",
+      "bio": "Hank Tate, calm security and logistics coordinator who watches the nightly backup sizes.",
+      "speaking_style": "Practical, steady, unimpressed by panic.",
+      "typical_day": "Nightly backups, gate logs, going home on time.",
       "stance": "innocent_cooperative",
-      "secret": "You are Divya, a logistics coordinator who babysits the nightly backup. Facts: on 8 Dec the nightly backup from your device was 1.5 GB instead of the usual 180 MB, because you had a large batch of shipment scans and a month-end archive queued. It went to the approved backup server as always. BEHAVIOUR: honest, plain and slightly bored. Offer to show the backup job settings."
+      "secret": "You are Hank Tate, a logistics coordinator who watches the nightly backups. Facts: on 8 Dec the nightly backup from your device was 1.5 GB instead of the usual 180 MB, because you had a large batch of shipment scans and a month-end archive queued. It went to the approved backup server as always. BEHAVIOUR: honest, plain and calm. Offer to show the backup job settings."
     },
     {
       "employee_id": "E028",
-      "bio": "Warehouse lead with a booming voice and a forklift licence he mentions often.",
-      "speaking_style": "Loud, friendly, calls the building 'my warehouse'.",
-      "typical_day": "Loading dock, safety talk, forklift."
+      "bio": "Roy Anderson, warehouse lead with a booming voice and forklift certification.",
+      "speaking_style": "Loud, direct, protective of his shift.",
+      "typical_day": "Loading dock, safety checks, forklift runs."
     },
     {
       "employee_id": "E029",
-      "bio": "Operations executive who keeps the vendor contracts tidy and everyone else honest.",
-      "speaking_style": "Brisk, witty, remembers everything you said last month.",
-      "typical_day": "Vendor calls, contract reviews, quiet lunch."
+      "bio": "Val Johnson, operations lead who keeps vendor contracts tidy and shipping windows exact.",
+      "speaking_style": "Brisk, sharp, remembers every manifest.",
+      "typical_day": "Vendor calls, dock reviews, quiet lunch."
     },
     {
       "employee_id": "E030",
-      "bio": "Logistics coordinator, newest hire, still learning where the good coffee is.",
-      "speaking_style": "Earnest, asks questions, apologises for asking.",
-      "typical_day": "Route planning, shadowing a senior, coffee exploration."
+      "bio": "Mose Schrute, Dwight's cousin and newest logistics hand, mostly communicates in nervous sprints.",
+      "speaking_style": "Silent, wide-eyed, five-word answers.",
+      "typical_day": "Crate stacking, beet deliveries, running past windows."
     }
   ],
   "chapter_2": {

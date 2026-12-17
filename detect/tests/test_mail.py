@@ -31,7 +31,7 @@ def _write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, str]]) ->
 def _build_cp2_dataset(base_dir: Path) -> None:
     shutil.copytree(SAMPLE_DIR, base_dir)
 
-    # Ensure E001 (Michael Scott), E016 (Meera Joshi), and E010 (Angela Martin) exist in employees.csv.
+    # Ensure E001 (Michael Scott), E016 (Pam Beesly), and E010 (Angela Martin) exist in employees.csv.
     emp_path = base_dir / "employees.csv"
     with emp_path.open("r", encoding="utf-8", newline="") as fh:
         emp_rows = list(csv.DictReader(fh))
@@ -61,11 +61,11 @@ def _build_cp2_dataset(base_dir: Path) -> None:
         },
         {
             "employee_id": "E016",
-            "name": "Meera Joshi",
+            "name": "Pam Beesly",
             "department": "IT",
             "role": "IT Administrator",
             "device_id": "D016",
-            "personal_email": "meera@gmail.example",
+            "personal_email": "pam@gmail.example",
             "status": "active",
             "resignation_date": "",
         },

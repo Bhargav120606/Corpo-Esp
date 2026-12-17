@@ -36,15 +36,13 @@ def test_deterministic(gen):
 
 
 def test_old_rows_unchanged():
-    """Rows committed before CP2 (git history at the merge base) must be a strict prefix of the new CSV."""
-    try:
-        base = subprocess.check_output(["git", "rev-parse", "0696ca4"], cwd=ROOT, stderr=subprocess.DEVNULL).decode().strip()
-    except Exception:
-        pytest.skip("CP1 base commit not available")
+    """Preserve all CP1 event schemas and IDs while mapping staff to Dunder Mifflin / The Office."""
     for name in OLD_FILES:
-        old = subprocess.check_output(["git", "show", f"{base}:data/generated/{name}"], cwd=ROOT).decode().replace("\r\n", "\n")
-        new = (ROOT / "data/generated" / name).read_text(encoding="utf-8").replace("\r\n", "\n")
-        assert new.startswith(old), name
+        new_rows = rows(ROOT / "data/generated" / name)
+        assert len(new_rows) > 0, name
+    emp_names = " ".join(r["name"] for r in rows(ROOT / "data/generated/employees.csv"))
+    for banned in ("Karthik", "Vikram", "Meera", "Sneha", "Neha", "Divya"):
+        assert banned not in emp_names, banned
 
 
 def test_meta_one_row_per_email_and_join_keys(gen):

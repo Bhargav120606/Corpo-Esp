@@ -468,12 +468,12 @@ def test_phase2_story_interrogate_and_accuse_endpoints(
         )
         assert unknown_emp.status_code == 400
 
-        # Public Office thoughts endpoint returns 8 core cast cards without secrets or stances
+        # Public Office thoughts endpoint returns 4 core cast cards (Michael is Main Investigator)
         thoughts_resp = client.get("/api/agents/thoughts", params={"case_id": "CASE-001"})
         assert thoughts_resp.status_code == 200
         thoughts = thoughts_resp.json()
         assert [t["employee_id"] for t in thoughts] == [
-            "E001", "E002", "E003", "E009", "E010", "E012", "E021", "E025"
+            "E002", "E003", "E007", "E016"
         ]
         for card in thoughts:
             assert {"employee_id", "name", "role", "department", "mood", "mission", "quirk", "thought"} <= set(card)

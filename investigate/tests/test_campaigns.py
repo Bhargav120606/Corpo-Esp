@@ -16,7 +16,7 @@ def _write_cp2_fixture(data_dir: Path, out_dir: Path) -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Employees (E016 Meera Joshi + 7 others + E012 Finance for CEO fraud)
+    # Employees (E016 Pam Beesly + 7 others + E012 Angela Martin for CEO fraud)
     employees = [
         "employee_id,name,department,role,device_id,personal_email,status,resignation_date",
         "E001,Jim Halpert,Sales,Account Executive,D001,jim@gmail.com,active,",
@@ -26,7 +26,7 @@ def _write_cp2_fixture(data_dir: Path, out_dir: Path) -> None:
         "E005,Phyllis Vance,Sales,Sales Rep,D005,phyllis@gmail.com,active,",
         "E006,Kevin Malone,Finance,Accountant,D006,kevin@gmail.com,active,",
         "E012,Angela Martin,Finance,Senior Accountant,D012,angela@gmail.com,active,",
-        "E016,Meera Joshi,Sales,Sales Coordinator,D016,meera.joshi@gmail.com,active,",
+        "E016,Pam Beesly,IT,IT Administrator,D016,pam.beesly@gmail.com,active,",
     ]
     (data_dir / "employees.csv").write_text("\n".join(employees) + "\n", encoding="utf-8")
 

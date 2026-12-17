@@ -26,11 +26,11 @@ CAMPAIGN_SENDER = f"it-support@{C.PHISH_DOMAIN}"
 CAMPAIGN_SUBJECT = "Your password expires today, verify now"
 CAMPAIGN_LINK_TEXT = f"https://portal.{C.COMPANY_DOMAIN}/verify"
 CAMPAIGN_LINK_URL = f"https://portal.{C.PHISH_DOMAIN}/verify"
-# Existing CP1 phishing mail to Meera (E016) is reused as the first email of the campaign.
+# Existing CP1 phishing mail to Pam Beesly (E016) is reused as the first email of the campaign.
 CAMPAIGN_RECIPIENTS = ["E016", "E014", "E018", "E003", "E009", "E020", "E024", "E029"]
-SECOND_CLICKER = "E014"      # Aditya Verma, Accountant
-REPORTER = "E018"            # Isha Kapoor, Support Engineer
-CEO_RECIPIENT = "E013"       # Sneha Reddy, Finance Analyst
+SECOND_CLICKER = "E014"      # Gabe Lewis, Accountant
+REPORTER = "E018"            # Clark Green, Support Engineer
+CEO_RECIPIENT = "E013"       # Erin Hannon, Finance Analyst
 CEO_DOMAIN = "dundermifflin-corp.example"
 CEO_REPLY_TO = "michael.scott@dundermifflin-ceo.example"
 

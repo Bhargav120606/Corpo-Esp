@@ -6,7 +6,7 @@ from __future__ import annotations
 
 CH2_INVOLVED = {
     "E014": ("victim_embarrassed",
-             "You are Aditya, an accountant. Facts: on 4 Dec at about 09:41 you clicked the 'verify now' link in an email that looked like IT support and typed your password into the page. "
+             "You are Gabe Lewis, an accountant. Facts: on 4 Dec at about 09:41 you clicked the 'verify now' link in an email that looked like IT support and typed your password into the page. "
              "The page looked slightly odd, you felt uneasy, and you told nobody because you were embarrassed. You never sent any file anywhere. "
              "BEHAVIOUR: quiet and apologetic. Admit the click as soon as the investigator mentions the 4 Dec password email or the helpdesk domain, then cooperate fully."),
 }

@@ -17,38 +17,38 @@ LEAK_DOMAIN = "paper-share-drop.example"
 
 DEPARTMENTS = ["Sales", "Finance", "IT", "HR", "Operations"]
 
-# (name, department, role)
+# (name, department, role) - 100% Dunder Mifflin / The Office cast
 EMPLOYEES: list[tuple[str, str, str]] = [
     ("Michael Scott", "Sales", "Sales Manager"),            # E001  (D-1 decoy)
     ("Dwight Schrute", "Sales", "Sales Representative"),    # E002
     ("Jim Halpert", "Sales", "Sales Representative"),       # E003
-    ("Priya Nair", "Sales", "Sales Representative"),        # E004  (hotel login)
-    ("Rohan Iyer", "Sales", "Sales Representative"),        # E005
-    ("Ananya Rao", "Sales", "Sales Representative"),        # E006
-    ("Karthik Subramanian", "Sales", "Sales Representative"),  # E007 (GT-1)
-    ("Neha Kulkarni", "Sales", "Sales Representative"),     # E008
+    ("Phyllis Vance", "Sales", "Sales Representative"),     # E004  (hotel login)
+    ("Stanley Hudson", "Sales", "Sales Representative"),    # E005
+    ("Andy Bernard", "Sales", "Sales Representative"),      # E006
+    ("Ryan Howard", "Sales", "Sales Representative"),       # E007  (GT-1)
+    ("Karen Filippelli", "Sales", "Sales Representative"),  # E008
     ("Oscar Martinez", "Finance", "Senior Accountant"),     # E009
     ("Angela Martin", "Finance", "Finance Manager"),        # E010
-    ("Vikram Deshpande", "Finance", "Finance Analyst"),     # E011 (GT-2)
+    ("Creed Bratton", "Finance", "Finance Analyst"),        # E011  (GT-2)
     ("Kevin Malone", "Finance", "Accountant"),              # E012  (works late once)
-    ("Sneha Reddy", "Finance", "Finance Analyst"),          # E013
-    ("Aditya Verma", "Finance", "Accountant"),              # E014
-    ("Sanjay Pillai", "IT", "IT Administrator"),            # E015
-    ("Meera Joshi", "IT", "IT Administrator"),              # E016  (GT-3)
-    ("Nikhil Shetty", "IT", "Systems Engineer"),            # E017
-    ("Isha Kapoor", "IT", "Support Engineer"),              # E018
-    ("Rahul Bansal", "IT", "Support Engineer"),             # E019
-    ("Deepa Hegde", "IT", "Systems Engineer"),              # E020
+    ("Erin Hannon", "Finance", "Finance Analyst"),          # E013
+    ("Gabe Lewis", "Finance", "Accountant"),                # E014
+    ("Nick Figuero", "IT", "IT Administrator"),             # E015
+    ("Pam Beesly", "IT", "IT Administrator"),               # E016  (GT-3)
+    ("Kelly Kapoor", "IT", "Systems Engineer"),             # E017
+    ("Clark Green", "IT", "Support Engineer"),              # E018
+    ("Pete Miller", "IT", "Support Engineer"),              # E019
+    ("Nellie Bertram", "IT", "Systems Engineer"),           # E020
     ("Toby Flenderson", "HR", "HR Manager"),                # E021
-    ("Lakshmi Narayan", "HR", "HR Executive"),              # E022
-    ("Harsha Gowda", "HR", "Recruiter"),                    # E023
-    ("Pooja Bhat", "HR", "HR Executive"),                   # E024  (personal email, harmless)
+    ("Holly Flax", "HR", "HR Executive"),                   # E022
+    ("Robert California", "HR", "Recruiter"),               # E023
+    ("Meredith Palmer", "HR", "HR Executive"),              # E024  (personal email, harmless)
     ("Darryl Philbin", "Operations", "Operations Manager"), # E025
-    ("Rajesh Kumar", "Operations", "Operations Executive"), # E026
-    ("Divya Menon", "Operations", "Logistics Coordinator"), # E027  (D-2 big backup device)
-    ("Suresh Babu", "Operations", "Warehouse Lead"),        # E028
-    ("Fatima Sheikh", "Operations", "Operations Executive"),# E029
-    ("Aarav Singh", "Operations", "Logistics Coordinator"), # E030
+    ("Nate Nickerson", "Operations", "Operations Executive"), # E026
+    ("Hank Tate", "Operations", "Logistics Coordinator"),   # E027  (D-2 big backup device)
+    ("Roy Anderson", "Operations", "Warehouse Lead"),       # E028
+    ("Val Johnson", "Operations", "Operations Executive"),  # E029
+    ("Mose Schrute", "Operations", "Logistics Coordinator"), # E030
 ]
 
 # Named actors in the planted scenarios and oddities.
