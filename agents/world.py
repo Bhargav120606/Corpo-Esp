@@ -12,6 +12,8 @@ from agents.character_agent import CharacterAgent
 
 _WORLD_REGISTRY: Dict[Tuple[str, str], AgentWorld] = {}
 
+CORE_OFFICE_CAST: Tuple[str, ...] = ("E001", "E002", "E003", "E009", "E010", "E012", "E021", "E025")
+
 
 def _load_public_directory(data_dir: Path) -> List[Dict[str, str]]:
     """Load public employee directory fields from ``employees.csv``."""
@@ -286,3 +288,29 @@ def reset_world(data_dir: Optional[str | Path] = None, session_id: Optional[str]
     ]
     for key in to_remove:
         del _WORLD_REGISTRY[key]
+
+
+def get_office_thoughts(
+    data_dir: str | Path = "data/generated",
+    session_id: str = "default",
+) -> List[Dict[str, str]]:
+    """Seed office chatter and return public thought cards for the core Office cast."""
+    world = get_world(data_dir=data_dir, session_id=session_id)
+    world.seed_office_chatter()
+
+    cards: List[Dict[str, str]] = []
+    for emp_id in CORE_OFFICE_CAST:
+        agent = world.get_agent(emp_id)
+        cards.append(
+            {
+                "employee_id": emp_id,
+                "name": agent.employee_info.get("name") or emp_id,
+                "role": agent.employee_info.get("role") or "",
+                "department": agent.employee_info.get("department") or "",
+                "mood": agent.mood,
+                "mission": agent.office_profile.mission,
+                "quirk": agent.office_profile.office_quirk,
+                "thought": agent.confessional_thought(),
+            }
+        )
+    return cards

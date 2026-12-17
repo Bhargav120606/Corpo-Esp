@@ -100,6 +100,7 @@ function MenuBar({ onGuide, guide }) {
   return (
     <header className="os-menu">
       <h1>ShieldOS</h1>
+      <a className="button" href="#/office">Back to Office</a>
       <button type="button" className="button" aria-pressed={guide} onClick={onGuide}>Demo guide</button>
       <div className="os-menu-right">
         {mode === 'live' && <span>Live data <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Use demo</button></span>}

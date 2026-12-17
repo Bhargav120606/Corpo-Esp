@@ -7,6 +7,19 @@ import { CARD, clampTo, freeSpot, toggleString } from './boardLayout.js';
 
 const DRAG_START = 5; // pixels before a press counts as a drag
 
+const PIN_META = {
+  person: { label: 'Person', symbol: '●' },
+  quote: { label: 'Quote', symbol: '◆' },
+  evidence: { label: 'Evidence', symbol: '■' },
+  campaign: { label: 'Campaign', symbol: '▲' },
+};
+
+function tiltFor(key) {
+  let h = 0;
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) & 0xff;
+  return (((h % 9) - 4) * 0.35).toFixed(2);
+}
+
 /**
  * Drag cards from the tray to the board, move them, and link them with red string.
  * Every action also works with the keyboard: Enter pins a card, arrow keys move it.
@@ -101,7 +114,12 @@ export default function Corkboard({ items, pins, strings, onChange, reveal }) {
     <>
       <div className="tray">
         <h2>Evidence tray</h2>
-        <p className="tray-help">Drag a card to the board, or click it.</p>
+        <p className="tray-help">Drag a card to the board, or click it. Dotpins match each card type.</p>
+        <div className="pin-legend" aria-label="Pin key">
+          <span className="pin-tag pin-tag-person"><i aria-hidden="true">●</i>Person</span>
+          <span className="pin-tag pin-tag-quote"><i aria-hidden="true">◆</i>Quote</span>
+          <span className="pin-tag pin-tag-evidence"><i aria-hidden="true">■</i>Evidence</span>
+        </div>
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Filter the tray">
           <option value="">Everything</option>
           {kinds.map((k) => <option key={k} value={k}>{{ person: 'People', quote: 'Quotes', campaign: 'Campaigns' }[k] ?? sourceLabel(k)}</option>)}
@@ -121,8 +139,8 @@ export default function Corkboard({ items, pins, strings, onChange, reveal }) {
       </div>
 
       <div className="cork" ref={board} role="group" aria-label="Corkboard">
-        {!placed.length && <p className="cork-empty">Pin what matters. Link cards with red string: press the red pin on one card, then on another. Do it again to remove the string.</p>}
-        {from && <p className="cork-tip" role="status">Now press the red pin on another card.</p>}
+        {!placed.length && <p className="cork-empty">Pin what matters. Link cards with red string: press the dotpin on one card, then on another. Press again to remove the string.</p>}
+        {from && <p className="cork-tip" role="status">Now press the dotpin on another card to connect a red string.</p>}
         <svg className="strings" aria-hidden="true">
           {strings.filter(([a, b]) => where.has(a) && where.has(b)).map(([a, b]) => {
             const p = pinHead(a);
@@ -134,12 +152,21 @@ export default function Corkboard({ items, pins, strings, onChange, reveal }) {
           const item = byKey.get(p.key);
           const { x, y } = position(p.key);
           const mark = reveal && item.type === 'evidence' ? (item.isKey ? 'Key' : 'Minor') : '';
+          const meta = PIN_META[item.type] ?? PIN_META.evidence;
           return (
-            <div key={p.key} className={`pinned pinned-${item.type} ${mark ? `is-${mark.toLowerCase()}` : ''} ${drag?.key === p.key ? 'dragging' : ''}`}
-              style={{ left: x, top: y, width: CARD.w, height: CARD.h }} tabIndex={0} role="group"
-              aria-label={`${item.title}. Arrow keys move it, Delete removes it.`}
+            <div key={p.key}
+              className={`pinned pinned-${item.type} ${mark ? `is-${mark.toLowerCase()}` : ''} ${drag?.key === p.key ? 'dragging' : ''}`}
+              style={{ left: x, top: y, width: CARD.w, height: CARD.h, '--tilt': `${tiltFor(p.key)}deg` }}
+              tabIndex={0} role="group"
+              aria-label={`${meta.label}: ${item.title}. Arrow keys move it, Delete removes it.`}
               onPointerDown={(e) => !e.target.closest('button') && startDrag(e, p.key)} onKeyDown={(e) => nudge(e, p)}>
-              <button type="button" className={`pin-head ${from === p.key ? 'linking' : ''}`} aria-label={from ? `Link to ${item.title}` : `Start a string at ${item.title}`} onClick={() => link(p.key)} />
+              <button
+                type="button"
+                className={`pin-head pin-${item.type} ${from === p.key ? 'linking' : ''}`}
+                aria-label={from ? `Link string to ${item.title}` : `Start red string at ${item.title}`}
+                aria-pressed={from === p.key}
+                onClick={() => link(p.key)}
+              />
               <button type="button" className="unpin" aria-label={`Remove ${item.title}`} onClick={() => remove(p.key)}>x</button>
               <CardFace item={item} />
               {mark && <span className="mark">{mark}</span>}
@@ -157,9 +184,11 @@ export default function Corkboard({ items, pins, strings, onChange, reveal }) {
 }
 
 function CardFace({ item }) {
+  const meta = PIN_META[item.type] ?? PIN_META.evidence;
   return (
     <span className={`face face-${item.type}`}>
-      {item.type === 'person' && <Avatar id={item.person} size={48} />}
+      {item.type === 'person' && <Avatar id={item.person} size={44} />}
+      <span className={`pin-tag pin-tag-${item.type}`}><i aria-hidden="true">{meta.symbol}</i>{meta.label}</span>
       <span className="face-title">{item.source && <SourceIcon source={item.source} />}{item.title}</span>
       <span className="face-text">{item.text}</span>
     </span>

@@ -9,6 +9,7 @@ from agents.character_agent import (
     DEFAULT_MOOD_BY_STANCE,
     STANCE_GUIDANCE,
     CharacterAgent,
+    evaluate_answer_consistency,
     load_story_character,
 )
 from agents.email_explainer import explain_email
@@ -16,7 +17,7 @@ from agents.llm import generate_llm_reply
 from agents.logs import EmployeeEvent
 from agents.office_personas import get_office_profile
 from agents.scripted import generate_scripted_reply
-from agents.world import get_world
+from agents.world import get_office_thoughts, get_world
 
 
 def _load_character(employee_id: str, data_dir: Path) -> Dict[str, Any]:
@@ -68,3 +69,31 @@ def answer(
         llm_fn=generate_llm_reply,
         scripted_fn=generate_scripted_reply,
     )
+
+
+def answer_with_meta(
+    employee_id: str,
+    question: str,
+    history: Optional[List[Dict[str, str]]] = None,
+    data_dir: str | Path = "data/generated",
+    session_id: str = "default",
+) -> Dict[str, Any]:
+    """Answer an investigator's question with consistency check and Office thought metadata."""
+    world = get_world(data_dir=data_dir, session_id=session_id)
+    agent = world.get_agent(employee_id)
+    return agent.respond_with_meta(
+        question=question,
+        history=history,
+        llm_fn=generate_llm_reply,
+        scripted_fn=generate_scripted_reply,
+    )
+
+
+__all__ = [
+    "answer",
+    "answer_with_meta",
+    "build_persona_prompt",
+    "evaluate_answer_consistency",
+    "explain_email",
+    "get_office_thoughts",
+]

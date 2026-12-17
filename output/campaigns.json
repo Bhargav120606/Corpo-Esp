@@ -2,28 +2,101 @@
   {
     "campaign_id": "CAMP-001",
     "kind": "phishing_campaign",
-    "sender": "",
-    "sender_domain": "",
+    "sender": "it-support@dundermifflin-helpdesk.example",
+    "sender_domain": "dundermifflin-helpdesk.example",
     "subject": "Your password expires today, verify now",
-    "first_seen": "2026-12-04T15:12:00+05:30",
-    "risk": 0.72,
+    "first_seen": "2026-12-04T09:01:12+05:30",
+    "risk": 1.0,
     "recipients": [
       {
-        "employee_id": "E016",
+        "employee_id": "E014",
+        "clicked": true,
+        "reported": false,
+        "event_id": "e-22759"
+      },
+      {
+        "employee_id": "E018",
         "clicked": false,
+        "reported": true,
+        "event_id": "e-22760"
+      },
+      {
+        "employee_id": "E003",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-22761"
+      },
+      {
+        "employee_id": "E009",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-22762"
+      },
+      {
+        "employee_id": "E020",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-22763"
+      },
+      {
+        "employee_id": "E024",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-22764"
+      },
+      {
+        "employee_id": "E029",
+        "clicked": false,
+        "reported": false,
+        "event_id": "e-22765"
+      },
+      {
+        "employee_id": "E016",
+        "clicked": true,
         "reported": false,
         "event_id": "e-15523"
       }
     ],
     "stats": {
+      "sent": 8,
+      "clicked": 2,
+      "reported": 1
+    },
+    "linked_case_ids": [
+      "CASE-021",
+      "CASE-009"
+    ],
+    "domain_info": {
+      "registered_date": "2026-12-01",
+      "note_public": "Registered 1 Dec 2026. Owner hidden by privacy service. Name servers: ns1.fastlane-dns.example, shared with paperplex.example"
+    },
+    "quarantined": false
+  },
+  {
+    "campaign_id": "CAMP-002",
+    "kind": "impersonation",
+    "sender": "michael.scott@dundermifflin-corp.example",
+    "sender_domain": "dundermifflin-corp.example",
+    "subject": "Urgent: need the Scranton bid file now",
+    "first_seen": "2026-12-08T10:19:48+05:30",
+    "risk": 0.92,
+    "recipients": [
+      {
+        "employee_id": "E013",
+        "clicked": false,
+        "reported": true,
+        "event_id": "e-22771"
+      }
+    ],
+    "stats": {
       "sent": 1,
       "clicked": 0,
-      "reported": 0
+      "reported": 1
     },
     "linked_case_ids": [],
     "domain_info": {
-      "registered_date": "",
-      "note_public": ""
+      "registered_date": "2026-12-05",
+      "note_public": "Registered 5 Dec 2026. Owner hidden by privacy service. Name servers: ns1.fastlane-dns.example, shared with paperplex.example"
     },
     "quarantined": false
   }

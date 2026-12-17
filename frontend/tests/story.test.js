@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { createClient } from '../src/api.js';
 import { scoreCall } from '../src/demo/scoring.js';
-import { scriptedAnswer } from '../src/demo/suspects.js';
+import { demoOfficeThoughts, OFFICE_COWORKERS, scriptedAnswer } from '../src/demo/suspects.js';
 import { CARD, clampTo, freeSpot, toggleString } from '../src/story/boardLayout.js';
+import { portrait } from '../src/story/pixel/people.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../public/mock/${name}.json`, import.meta.url)));
 const cases = read('cases');
@@ -47,4 +49,26 @@ test('cards fill free places and stay on the board', () => {
   assert.equal(clash, false);
   assert.ok(clampTo(size, { x: 9999, y: -50 }).x + CARD.w <= size.w);
   assert.deepEqual(toggleString(toggleString([], 'a', 'b'), 'b', 'a'), []);
+});
+
+test('office coworkers answer at the door with answer_check and confessional thoughts', async () => {
+  const validChecks = new Set(['Consistent', 'Nervous partial', 'Evasive', 'Defensive']);
+  const validMoods = new Set(['calm', 'nervous', 'angry', 'cooperative']);
+  for (const coworker of OFFICE_COWORKERS) {
+    for (const q of ['What happened with PaperPlex?', 'Did you see the email?', 'Hello']) {
+      const reply = scriptedAnswer(coworker.employee_id, q);
+      assert.ok(reply.answer);
+      assert.ok(validMoods.has(reply.mood));
+      assert.ok(validChecks.has(reply.answer_check));
+      assert.ok(reply.thought);
+    }
+  }
+  const thoughts = demoOfficeThoughts('CASE-001');
+  assert.ok(thoughts.length >= 4);
+  assert.ok(thoughts.every((t) => t.employee_id && t.name && t.thought && t.tag));
+
+  const api = createClient('demo');
+  const viaApi = await api.officeThoughts('CASE-002');
+  assert.ok(viaApi.some((t) => t.employee_id === 'E002'));
+  assert.equal(portrait('E002', 'nervous').cells.length, 32 * 32);
 });

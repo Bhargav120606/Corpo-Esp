@@ -21427,13 +21427,23 @@
   },
   {
     "event_id": "e-15523",
-    "risk": 0.7172,
+    "risk": 0.9342,
     "verdict": "phishing",
     "signals": [
       {
         "name": "lookalike_domain",
         "weight": 0.245,
         "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.168,
+        "detail": "Link text shows portal.dundermifflin.example but URL points to portal.dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
       },
       {
         "name": "urgency_language",
@@ -21444,6 +21454,11 @@
         "name": "first_time_sender",
         "weight": 0.056,
         "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-helpdesk.example was registered 3 day(s) before this email"
       },
       {
         "name": "sensitive_ask",
@@ -31840,6 +31855,887 @@
   {
     "event_id": "e-22721",
     "risk": 0.1178,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22726",
+    "risk": 0.1393,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1393,
+        "detail": "TF-IDF text classifier phishing probability 0.46"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22727",
+    "risk": 0.2577,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (urgent)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.1877,
+        "detail": "TF-IDF text classifier phishing probability 0.63"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22728",
+    "risk": 0.1415,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1415,
+        "detail": "TF-IDF text classifier phishing probability 0.47"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22729",
+    "risk": 0.13,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.13,
+        "detail": "TF-IDF text classifier phishing probability 0.43"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22730",
+    "risk": 0.124,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.124,
+        "detail": "TF-IDF text classifier phishing probability 0.41"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22731",
+    "risk": 0.2474,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (action required)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.1774,
+        "detail": "TF-IDF text classifier phishing probability 0.59"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22732",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22733",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22734",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22735",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22736",
+    "risk": 0.1382,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1382,
+        "detail": "TF-IDF text classifier phishing probability 0.46"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22737",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22738",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22739",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22740",
+    "risk": 0.1427,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1427,
+        "detail": "TF-IDF text classifier phishing probability 0.48"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22741",
+    "risk": 0.1562,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1562,
+        "detail": "TF-IDF text classifier phishing probability 0.52"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22742",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22743",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22744",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22745",
+    "risk": 0.1226,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1226,
+        "detail": "TF-IDF text classifier phishing probability 0.41"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22746",
+    "risk": 0.1233,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1233,
+        "detail": "TF-IDF text classifier phishing probability 0.41"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22747",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22748",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22749",
+    "risk": 0.1344,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1344,
+        "detail": "TF-IDF text classifier phishing probability 0.45"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22750",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22751",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22752",
+    "risk": 0.1145,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22753",
+    "risk": 0.1397,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1397,
+        "detail": "TF-IDF text classifier phishing probability 0.47"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22754",
+    "risk": 0.1143,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22755",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22756",
+    "risk": 0.1397,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1397,
+        "detail": "TF-IDF text classifier phishing probability 0.47"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22757",
+    "risk": 0.2033,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (urgent, immediately, action required)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.1333,
+        "detail": "TF-IDF text classifier phishing probability 0.44"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22758",
+    "risk": 0.1394,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1394,
+        "detail": "TF-IDF text classifier phishing probability 0.46"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22759",
+    "risk": 0.9342,
+    "verdict": "phishing",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.168,
+        "detail": "Link text shows portal.dundermifflin.example but URL points to portal.dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (expires today, verify now, password expires)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-helpdesk.example was registered 3 day(s) before this email"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (password)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.2342,
+        "detail": "TF-IDF text classifier phishing probability 0.78"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22760",
+    "risk": 0.9342,
+    "verdict": "phishing",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.168,
+        "detail": "Link text shows portal.dundermifflin.example but URL points to portal.dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (expires today, verify now, password expires)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-helpdesk.example was registered 3 day(s) before this email"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (password)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.2342,
+        "detail": "TF-IDF text classifier phishing probability 0.78"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22761",
+    "risk": 0.9342,
+    "verdict": "phishing",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.168,
+        "detail": "Link text shows portal.dundermifflin.example but URL points to portal.dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (expires today, verify now, password expires)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-helpdesk.example was registered 3 day(s) before this email"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (password)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.2342,
+        "detail": "TF-IDF text classifier phishing probability 0.78"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22762",
+    "risk": 0.9342,
+    "verdict": "phishing",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.168,
+        "detail": "Link text shows portal.dundermifflin.example but URL points to portal.dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (expires today, verify now, password expires)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-helpdesk.example was registered 3 day(s) before this email"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (password)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.2342,
+        "detail": "TF-IDF text classifier phishing probability 0.78"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22763",
+    "risk": 0.9342,
+    "verdict": "phishing",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.168,
+        "detail": "Link text shows portal.dundermifflin.example but URL points to portal.dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (expires today, verify now, password expires)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-helpdesk.example was registered 3 day(s) before this email"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (password)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.2342,
+        "detail": "TF-IDF text classifier phishing probability 0.78"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22764",
+    "risk": 0.9342,
+    "verdict": "phishing",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.168,
+        "detail": "Link text shows portal.dundermifflin.example but URL points to portal.dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (expires today, verify now, password expires)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-helpdesk.example was registered 3 day(s) before this email"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (password)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.2342,
+        "detail": "TF-IDF text classifier phishing probability 0.78"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22765",
+    "risk": 0.9342,
+    "verdict": "phishing",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-helpdesk.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "link_mismatch",
+        "weight": 0.168,
+        "detail": "Link text shows portal.dundermifflin.example but URL points to portal.dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (expires today, verify now, password expires)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-helpdesk.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-helpdesk.example was registered 3 day(s) before this email"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (password)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.2342,
+        "detail": "TF-IDF text classifier phishing probability 0.78"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22766",
+    "risk": 0.1288,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1288,
+        "detail": "TF-IDF text classifier phishing probability 0.43"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22767",
+    "risk": 0.1142,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22768",
+    "risk": 0.0998,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22769",
+    "risk": 0.1181,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22770",
+    "risk": 0.1388,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1388,
+        "detail": "TF-IDF text classifier phishing probability 0.46"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22771",
+    "risk": 0.8941,
+    "verdict": "impersonation",
+    "signals": [
+      {
+        "name": "lookalike_domain",
+        "weight": 0.245,
+        "detail": "dundermifflin-corp.example contains dundermifflin with extra words or suffixes compared to dundermifflin.example"
+      },
+      {
+        "name": "display_name_mismatch",
+        "weight": 0.224,
+        "detail": "Display name 'Michael Scott' matches Michael Scott but sender domain is dundermifflin-corp.example"
+      },
+      {
+        "name": "reply_to_mismatch",
+        "weight": 0.112,
+        "detail": "Reply-To domain dundermifflin-ceo.example differs from sender domain dundermifflin-corp.example"
+      },
+      {
+        "name": "auth_fail",
+        "weight": 0.175,
+        "detail": "Email authentication failed (SPF and DKIM fail)"
+      },
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (urgent)"
+      },
+      {
+        "name": "first_time_sender",
+        "weight": 0.056,
+        "detail": "First day seeing sender domain dundermifflin-corp.example"
+      },
+      {
+        "name": "young_domain",
+        "weight": 0.126,
+        "detail": "Domain dundermifflin-corp.example was registered 3 day(s) before this email"
+      },
+      {
+        "name": "sensitive_ask",
+        "weight": 0.112,
+        "detail": "Requests sensitive action or file (bid file, scranton bid)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.1941,
+        "detail": "TF-IDF text classifier phishing probability 0.65"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22772",
+    "risk": 0.1336,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1336,
+        "detail": "TF-IDF text classifier phishing probability 0.45"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22773",
+    "risk": 0.1408,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1408,
+        "detail": "TF-IDF text classifier phishing probability 0.47"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22774",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22775",
+    "risk": 0.1196,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22776",
+    "risk": 0.2569,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "urgency_language",
+        "weight": 0.07,
+        "detail": "Urgency wording detected (urgent)"
+      },
+      {
+        "name": "text_model",
+        "weight": 0.1869,
+        "detail": "TF-IDF text classifier phishing probability 0.62"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22777",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22778",
+    "risk": 0.1387,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1387,
+        "detail": "TF-IDF text classifier phishing probability 0.46"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22779",
+    "risk": 0.1273,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1273,
+        "detail": "TF-IDF text classifier phishing probability 0.42"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22780",
+    "risk": 0.131,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.131,
+        "detail": "TF-IDF text classifier phishing probability 0.44"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22781",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22782",
+    "risk": 0.136,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.136,
+        "detail": "TF-IDF text classifier phishing probability 0.45"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22783",
+    "risk": 0.1241,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1241,
+        "detail": "TF-IDF text classifier phishing probability 0.41"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22784",
+    "risk": 0.1369,
+    "verdict": "safe",
+    "signals": [
+      {
+        "name": "text_model",
+        "weight": 0.1369,
+        "detail": "TF-IDF text classifier phishing probability 0.46"
+      }
+    ]
+  },
+  {
+    "event_id": "e-22785",
+    "risk": 0.0,
+    "verdict": "safe",
+    "signals": []
+  },
+  {
+    "event_id": "e-22786",
+    "risk": 0.0,
     "verdict": "safe",
     "signals": []
   }

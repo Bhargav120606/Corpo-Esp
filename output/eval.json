@@ -7,7 +7,7 @@
   "recall": 1.0,
   "mail_phishing_recall": 1.0,
   "mail_decoys_flagged": 0,
-  "mail_precision": 0.0,
+  "mail_precision": 1.0,
   "by_detector": {
     "rule": {
       "alerts": 6
@@ -19,7 +19,7 @@
       "alerts": 9
     },
     "email_shield": {
-      "alerts": 1
+      "alerts": 9
     }
   }
 }

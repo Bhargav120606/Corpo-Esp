@@ -1,5 +1,6 @@
 // All ShieldOS apps. To add one: add a line here, its view in views.js and an icon in AppIcon.jsx.
 export const APPS = [
+  { id: 'html', name: 'HTML Viewer', file: 'case-dossier.html', size: { w: 1080, h: 610 } },
   { id: 'mail', name: 'Mail', file: 'inbox.mbx', size: { w: 1120, h: 590 } },
   { id: 'campaigns', name: 'Campaigns', file: 'campaigns.db', size: { w: 980, h: 580 } },
   { id: 'cases', name: 'Case Files', file: 'cases/', size: { w: 1080, h: 590 } },

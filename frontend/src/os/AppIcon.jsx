@@ -5,6 +5,7 @@ import { P } from '../story/pixel/palette.js';
 // 24 by 24 icons, painted with the same 12 colours as the pixel office.
 const g = () => createGrid(24, 24);
 const ICONS = {
+  html: () => g().box(1, 3, 22, 18, P.cream, P.ink).rect(2, 4, 20, 3, P.blue).rect(4, 5, 2, 1, P.yellow).rect(7, 5, 2, 1, P.cream).rect(5, 11, 2, 4, P.red).rect(7, 10, 2, 2, P.red).rect(7, 14, 2, 2, P.red).rect(11, 10, 2, 6, P.blue).rect(15, 10, 2, 2, P.red).rect(17, 11, 2, 4, P.red).rect(15, 14, 2, 2, P.red),
   mail: () => g().box(1, 5, 22, 15, P.cream, P.ink).rect(3, 7, 2, 2, P.red).rect(5, 9, 2, 2, P.red).rect(7, 11, 3, 2, P.red).rect(10, 12, 4, 2, P.red).rect(14, 11, 3, 2, P.red).rect(17, 9, 2, 2, P.red).rect(19, 7, 2, 2, P.red),
   campaigns: () => g().rect(11, 11, 2, 10, P.ink).box(3, 3, 18, 10, P.yellow, P.ink).rect(11, 5, 2, 4, P.red).rect(11, 10, 2, 1, P.red).rect(6, 20, 12, 2, P.ink),
   cases: () => g().box(2, 4, 10, 5, P.yellow, P.ink).box(2, 7, 20, 14, P.yellow, P.ink).rect(5, 11, 12, 1, P.ink).rect(5, 14, 9, 1, P.ink),

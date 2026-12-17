@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useData } from '../../DataContext.jsx';
-import { Resource } from '../../components/States.jsx';
-import { formatMoment, headline } from '../../format.js';
+import Avatar from '../../components/Avatar.jsx';
+import { Mascot } from '../../components/Mascot.jsx';
+import SeverityBadge from '../../components/SeverityBadge.jsx';
+import { Empty, Resource } from '../../components/States.jsx';
+import { useData, useResource } from '../../DataContext.jsx';
+import { formatMoment, headline, percent } from '../../format.js';
+import { useNav } from '../../nav.js';
 import CallPanel from '../../story/CallPanel.jsx';
 import CallResult from '../../story/CallResult.jsx';
 import Corkboard from '../../story/Corkboard.jsx';
@@ -9,13 +13,99 @@ import Locker from '../../story/Locker.jsx';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import { useCase } from '../../story/useCase.js';
+import { sortCases } from '../Cases.jsx';
 
 export default function Board({ route }) {
-  const found = useCase(route.id);
+  const { currentCase, setCurrentCase } = useStory();
+  const targetId = route.id || currentCase || '';
+  const found = useCase(targetId);
+  const casesList = useResource((api) => api.cases());
+  const { go } = useNav();
+  const activeId = found.data?.c?.case_id ?? targetId;
+
+  function takeCase(id) {
+    setCurrentCase(id);
+    go(`#/board/${encodeURIComponent(id)}`);
+  }
+
   return (
-    <StoryShell caseId={route.id} title={found.data ? headline(found.data.c) : 'Corkboard'}>
-      <Resource from={found} what="the corkboard">{({ c, flagged }) => <Desk c={c} flagged={flagged} />}</Resource>
+    <StoryShell caseId={activeId} title={found.data ? headline(found.data.c) : 'Corkboard'}>
+      <div className="board-page">
+        <BoardTopBar
+          cases={casesList}
+          activeId={activeId}
+          current={found.data?.c}
+          onPick={takeCase}
+        />
+        <Resource from={found} what="the corkboard">
+          {(payload) => (payload
+            ? <Desk c={payload.c} flagged={payload.flagged} />
+            : <Empty>No cases yet. Run analysis from the classic view or ShieldOS Terminal first.</Empty>)}
+        </Resource>
+      </div>
     </StoryShell>
+  );
+}
+
+function BoardTopBar({ cases, activeId, current, onPick }) {
+  const list = cases.status === 'ready' ? sortCases(cases.data) : [];
+  return (
+    <section className="board-top" aria-label="Case switcher and cast">
+      <div className="board-cases">
+        <div className="board-cases-head">
+          <h2>Take Up Case</h2>
+          <a className="button" href="#/office">Back to Office</a>
+        </div>
+        {cases.status === 'loading' && <p className="soft-light">Loading cases...</p>}
+        {cases.status === 'ready' && (
+          <div className="case-pills" role="group" aria-label="Available cases">
+            {list.map((c) => {
+              const selected = c.case_id === activeId;
+              return (
+                <button
+                  key={c.case_id}
+                  type="button"
+                  className={`case-pill ${selected ? 'is-active' : ''}`}
+                  aria-pressed={selected}
+                  onClick={() => onPick(c.case_id)}
+                >
+                  <span className="case-pill-top">
+                    <strong>{c.case_id}</strong>
+                    <SeverityBadge severity={c.severity} />
+                  </span>
+                  <span className="case-pill-title">{headline(c)}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {current && (
+        <div className="board-cast" aria-label="Case cast and investigator mascot">
+          <div className="cast-card cast-mascot">
+            <Mascot size={52} />
+            <div className="cast-info">
+              <span className="cast-role">Investigator</span>
+              <strong>You (Investigator)</strong>
+              <span className="cast-sub">Active lead on {current.case_id}</span>
+            </div>
+          </div>
+          {current.persons_of_interest.map((p) => (
+            <div key={p.employee_id} className="cast-card">
+              <Avatar id={p.employee_id} size={48} />
+              <div className="cast-info">
+                <span className="cast-role">{p.employee_id}, {percent(p.confidence)} match</span>
+                <strong>{p.name}</strong>
+                <a className="cast-link" href={`#/interview/${encodeURIComponent(current.case_id)}/${encodeURIComponent(p.employee_id)}`}>
+                  Talk at Door
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

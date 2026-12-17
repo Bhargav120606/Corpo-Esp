@@ -1,0 +1,34 @@
+{
+  "alton": {
+    "username": "alton",
+    "display_name": "Alton",
+    "role": "Lead Forensic Analyst",
+    "salt": "8447b96ae22c5c28933a12a637968dd1",
+    "password_hash": "99461eb601baa927d2638978993cfbb9bde2950a8f6fc320395df74c2ccd72cb",
+    "created_at": "2026-12-17T09:56:05.318632+00:00"
+  },
+  "surya": {
+    "username": "surya",
+    "display_name": "Surya",
+    "role": "Detection Engineer",
+    "salt": "441359896be1c5301bc5fa9fb3f26a29",
+    "password_hash": "99c3358d924f6cf53b97d135f2007a04e00f9938cb6faaf51f0dc229016e44c9",
+    "created_at": "2026-12-17T09:56:05.418797+00:00"
+  },
+  "bhargav": {
+    "username": "bhargav",
+    "display_name": "Bhargav",
+    "role": "Case Investigator",
+    "salt": "ba8a4906fb7944b87ac6cf39848508ea",
+    "password_hash": "a25aa00500136c0364a7682cce76051be08ee0dc3b8c590350b756ce99b0d58d",
+    "created_at": "2026-12-17T09:56:05.500820+00:00"
+  },
+  "advait": {
+    "username": "advait",
+    "display_name": "Advait",
+    "role": "Triage Analyst",
+    "salt": "275944f3946ace82c40ce0538d433580",
+    "password_hash": "4fe43e25ebad89fe8ca2a458362e9ad31c861ca1d9cfaf825f9e281730ff20de",
+    "created_at": "2026-12-17T09:56:05.617516+00:00"
+  }
+}

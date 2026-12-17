@@ -57,8 +57,63 @@ _PRESSURE_KEYWORDS = (
 
 _ADMITTING_STANCES = {"guilty_evasive", "guilty_excuse", "innocent_defensive"}
 
+VALID_ANSWER_CHECKS = ("consistent", "nervous_partial", "evasive", "defensive")
+
+_DEFENSIVE_CUES = (
+    "don't appreciate",
+    "do not appreciate",
+    "treated like a suspect",
+    "why are you questioning",
+    "never leaked",
+    "never helped",
+)
+
+_EVASIVE_CUES = (
+    "don't recall",
+    "do not recall",
+    "wrong tree",
+    "doesn't prove",
+    "does not prove",
+    "nothing malicious",
+    "routine work prep",
+    "ask me something specific",
+    "can't recall",
+    "cannot recall",
+)
+
 LlmCallable = Callable[..., Optional[Tuple[str, str]]]
 ScriptedCallable = Callable[..., Tuple[str, str]]
+
+
+def evaluate_answer_consistency(answer_text: str, mood: str, matched_count: int) -> str:
+    """Classify suspect reply consistency as consistent, nervous_partial, evasive, or defensive."""
+    text = (answer_text or "").strip().lower()
+    mood_clean = (mood or "").strip().lower()
+
+    if mood_clean == "angry" or any(cue in text for cue in _DEFENSIVE_CUES):
+        return "defensive"
+
+    if mood_clean == "nervous":
+        if matched_count > 0:
+            return "nervous_partial"
+        if any(cue in text for cue in _EVASIVE_CUES):
+            return "evasive"
+        return "nervous_partial"
+
+    if mood_clean != "cooperative" and any(cue in text for cue in _EVASIVE_CUES):
+        return "evasive"
+
+    return "consistent"
+
+
+def _single_sentence(text: str) -> str:
+    """Normalize text into a single terminal-punctuated sentence."""
+    cleaned = " ".join(text.split()).strip()
+    if not cleaned:
+        return "Just trying to keep it together on camera."
+    body = cleaned.rstrip(".!?")
+    body = body.replace(". ", ", ").replace("! ", ", ").replace("? ", ", ")
+    return f"{body}."
 
 
 def load_story_character(employee_id: str, data_dir: Path) -> Dict[str, Any]:
@@ -91,6 +146,7 @@ class CharacterAgent:
     admitted_facts: List[str] = field(default_factory=list)
     heard_rumors: List[str] = field(default_factory=list)
     turns_seen: int = 0
+    last_matched_count: int = 0
     phishing_context: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -148,6 +204,7 @@ class CharacterAgent:
         _ = history  # Retained in signature for turn-context compatibility.
         matched = _question_matches_events(question, self.events)
         self.turns_seen += 1
+        self.last_matched_count = len(matched)
 
         q_lower = question.lower()
         delta = 5
@@ -287,3 +344,103 @@ class CharacterAgent:
         if mood in VALID_MOODS:
             self.mood = mood
         return {"answer": reply_text, "mood": self.mood, "source": "scripted"}
+
+    def confessional_thought(self) -> str:
+        """Return a 1-sentence Office-style inner thought from quirk, mood, and pressure."""
+        quirk = " ".join(self.office_profile.office_quirk.split()).strip().rstrip(".!?")
+        if quirk and quirk[0].isupper() and not quirk.startswith("I "):
+            quirk = quirk[0].lower() + quirk[1:]
+        quirk = quirk.replace(". ", ", ").replace("! ", ", ").replace("? ", ", ")
+
+        mood = self.mood if self.mood in VALID_MOODS else "calm"
+        pressure = self.pressure
+
+        if pressure >= 60:
+            templates = {
+                "nervous": (
+                    f"My palms are sweating at {pressure}/100 pressure and I feel completely {mood}, "
+                    f"so I am leaning on my usual habit ({quirk}) to get through this"
+                ),
+                "angry": (
+                    f"At {pressure}/100 pressure I am honestly {mood} about these accusations, "
+                    f"and all I can do is fall back on my usual habit ({quirk})"
+                ),
+                "cooperative": (
+                    f"Even under {pressure}/100 pressure I want to stay {mood} and helpful, "
+                    f"which mostly means sticking to my usual habit ({quirk})"
+                ),
+                "calm": (
+                    f"Even at {pressure}/100 pressure I have to stay {mood} on camera, "
+                    f"leaning on my usual habit ({quirk}) without blinking"
+                ),
+            }
+        elif pressure >= 25:
+            templates = {
+                "nervous": (
+                    f"Questions are heating up at {pressure}/100 pressure and I am getting {mood}, "
+                    f"so my reflex ({quirk}) is kicking in"
+                ),
+                "angry": (
+                    f"At {pressure}/100 pressure this line of questioning has me {mood}, "
+                    f"so I am sticking to my usual reflex ({quirk})"
+                ),
+                "cooperative": (
+                    f"With scrutiny at {pressure}/100 pressure I am staying {mood} "
+                    f"and sticking to my routine ({quirk})"
+                ),
+                "calm": (
+                    f"At {pressure}/100 pressure I am keeping things {mood} in the confessional, "
+                    f"letting my usual style ({quirk}) carry the answer"
+                ),
+            }
+        else:
+            templates = {
+                "nervous": (
+                    f"Only {pressure}/100 pressure so far and I already feel {mood}, "
+                    f"which has me falling back on my usual habit ({quirk})"
+                ),
+                "angry": (
+                    f"Even at {pressure}/100 pressure these questions make me {mood}, "
+                    f"so I am sticking to my usual habit ({quirk})"
+                ),
+                "cooperative": (
+                    f"At a relaxed {pressure}/100 pressure I feel {mood} enough to help out, "
+                    f"sticking to my usual style ({quirk})"
+                ),
+                "calm": (
+                    f"Just another Scranton day at {pressure}/100 pressure where I can stay {mood} "
+                    f"and stick to my usual style ({quirk})"
+                ),
+            }
+
+        raw = templates.get(mood, templates["calm"])
+        return _single_sentence(raw)
+
+    def respond_with_meta(
+        self,
+        question: str,
+        history: Optional[List[Dict[str, str]]] = None,
+        llm_fn: Optional[LlmCallable] = None,
+        scripted_fn: Optional[ScriptedCallable] = None,
+    ) -> Dict[str, Any]:
+        """Update state, reply in character, and return answer with consistency and thought metadata."""
+        reply = self.respond(
+            question=question,
+            history=history,
+            llm_fn=llm_fn,
+            scripted_fn=scripted_fn,
+        )
+        answer_check = evaluate_answer_consistency(
+            answer_text=reply["answer"],
+            mood=reply["mood"],
+            matched_count=self.last_matched_count,
+        )
+        return {
+            "answer": reply["answer"],
+            "mood": reply["mood"],
+            "source": reply["source"],
+            "answer_check": answer_check,
+            "thought": self.confessional_thought(),
+            "mission": self.office_profile.mission,
+            "pressure": self.pressure,
+        }

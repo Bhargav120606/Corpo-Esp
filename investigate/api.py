@@ -24,7 +24,7 @@ from investigate.auth import (
 )
 from investigate.comments import add_comment, delete_comment, list_comments
 from investigate.evidence import verify_chain
-from investigate.loader import load_dataset
+from investigate.loader import _read_csv_rows, load_dataset
 from investigate.report import render_case_report
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -193,7 +193,9 @@ def run_pipeline() -> Dict[str, int]:
 
     alerts_path = out_dir / "alerts.json"
     eval_path = out_dir / "eval.json"
+    mail_path = out_dir / "mail_scores.json"
     cases_path = out_dir / "cases.json"
+    campaigns_path = out_dir / "campaigns.json"
 
     detect_cmd = [
         sys.executable,
@@ -205,6 +207,8 @@ def run_pipeline() -> Dict[str, int]:
         str(alerts_path),
         "--eval-out",
         str(eval_path),
+        "--mail-out",
+        str(mail_path),
     ]
     detect_proc = subprocess.run(
         detect_cmd,
@@ -228,6 +232,10 @@ def run_pipeline() -> Dict[str, int]:
         str(alerts_path),
         "--out",
         str(cases_path),
+        "--mail-scores",
+        str(mail_path),
+        "--campaigns-out",
+        str(campaigns_path),
     ]
     build_proc = subprocess.run(
         build_cmd,
@@ -351,9 +359,18 @@ def get_story() -> Dict[str, Any]:
     return story
 
 
+def _known_employee_ids(data_dir: Path) -> set[str]:
+    """Return all employee IDs present in ``employees.csv`` under ``data_dir``."""
+    return {
+        row.get("employee_id", "").strip()
+        for row in _read_csv_rows(data_dir / "employees.csv")
+        if row.get("employee_id", "").strip()
+    }
+
+
 @app.post("/api/cases/{case_id}/interrogate")
 def interrogate_suspect(case_id: str, payload: InterrogateRequest) -> Dict[str, Any]:
-    """Question a person of interest or timeline employee via the AI suspect module."""
+    """Question a case employee or branch coworker via the AI suspect module."""
     case = _find_case(case_id)
     question = payload.question.strip()
     if not question:
@@ -361,11 +378,16 @@ def interrogate_suspect(case_id: str, payload: InterrogateRequest) -> Dict[str, 
     if len(question) > 300:
         raise HTTPException(status_code=400, detail="Question must be 300 characters or fewer")
 
-    valid_employees = {
-        p.get("employee_id") for p in case.get("persons_of_interest", []) if p.get("employee_id")
-    } | {
-        t.get("employee_id") for t in case.get("timeline", []) if t.get("employee_id")
-    }
+    data_dir = _data_dir()
+    valid_employees = (
+        {
+            p.get("employee_id") for p in case.get("persons_of_interest", []) if p.get("employee_id")
+        }
+        | {
+            t.get("employee_id") for t in case.get("timeline", []) if t.get("employee_id")
+        }
+        | _known_employee_ids(data_dir)
+    )
     if payload.employee_id not in valid_employees:
         raise HTTPException(
             status_code=400,
@@ -377,7 +399,35 @@ def interrogate_suspect(case_id: str, payload: InterrogateRequest) -> Dict[str, 
     except ImportError as exc:
         raise HTTPException(status_code=501, detail="AI suspect not installed yet") from exc
 
-    return suspect_agent.answer(payload.employee_id, question, payload.history)
+    if hasattr(suspect_agent, "answer_with_meta"):
+        return suspect_agent.answer_with_meta(
+            payload.employee_id,
+            question,
+            payload.history,
+            data_dir=data_dir,
+            session_id=case_id,
+        )
+    return suspect_agent.answer(
+        payload.employee_id,
+        question,
+        payload.history,
+        data_dir=data_dir,
+        session_id=case_id,
+    )
+
+
+@app.get("/api/agents/thoughts")
+def get_agent_thoughts(case_id: str = "default") -> List[Dict[str, Any]]:
+    """Return public Office-style thought cards for the core branch cast."""
+    try:
+        from agents import suspect as suspect_agent
+    except ImportError:
+        return []
+
+    getter = getattr(suspect_agent, "get_office_thoughts", None)
+    if getter is None:
+        return []
+    return getter(data_dir=_data_dir(), session_id=case_id)
 
 
 @app.post("/api/cases/{case_id}/accuse")

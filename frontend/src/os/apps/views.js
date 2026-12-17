@@ -1,11 +1,13 @@
 // The view of each app in registry.js.
 import Campaigns from './Campaigns.jsx';
+import HtmlViewer from './HtmlViewer.jsx';
 import Mail from './Mail.jsx';
 import Notepad from './Notepad.jsx';
 import Terminal from './Terminal.jsx';
 import { BoardApp, CasesApp, InterviewApp, LockerApp, OfficeApp, ReplayApp, SecurityApp } from './wrappers.jsx';
 
 export const VIEWS = {
+  html: HtmlViewer,
   mail: Mail,
   campaigns: Campaigns,
   cases: CasesApp,

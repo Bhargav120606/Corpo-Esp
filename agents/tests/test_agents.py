@@ -9,12 +9,19 @@ from typing import Any, Callable, Dict, List
 
 import pytest
 
+from agents.character_agent import VALID_ANSWER_CHECKS, evaluate_answer_consistency
 from agents.harness import run_harness
 from agents.llm import DEFAULT_AZURE_API_VERSION, DEFAULT_AZURE_MODEL, DEFAULT_BEDROCK_MODEL, VALID_MOODS, _trim_history
 from agents.logs import MAX_SUMMARY_LINES, load_employee_events, load_employee_info
 from agents.scripted import MAX_REPLY_WORDS
-from agents.suspect import _load_character, answer, build_persona_prompt
-from agents.world import get_world, reset_world
+from agents.suspect import (
+    _load_character,
+    answer,
+    answer_with_meta,
+    build_persona_prompt,
+    get_office_thoughts,
+)
+from agents.world import CORE_OFFICE_CAST, get_world, reset_world
 
 SAMPLE_DIR = Path(__file__).resolve().parent / "sample"
 GENERATED_DIR = Path(__file__).resolve().parents[2] / "data" / "generated"
@@ -393,3 +400,76 @@ def test_harness_run_on_sample_dir_passes_all_checks() -> None:
     assert report["passed"] == report["total"]
     assert report["all_passed"] is True
     assert [chk for chk in report["checks"] if not chk["passed"]] == []
+
+
+def test_evaluate_answer_consistency_classifications() -> None:
+    assert evaluate_answer_consistency("Happy to walk you through my files.", "cooperative", 1) == "consistent"
+    assert evaluate_answer_consistency("Maybe I touched USB for a quick check.", "nervous", 1) == "nervous_partial"
+    assert evaluate_answer_consistency("I don't recall anything like that.", "calm", 0) == "evasive"
+    assert evaluate_answer_consistency("I don't appreciate being treated like a suspect.", "angry", 0) == "defensive"
+
+
+def test_confessional_thought_answer_with_meta_and_get_office_thoughts() -> None:
+    world = get_world(SAMPLE_DIR, session_id="meta-test")
+    agent = world.get_agent("E007")
+    initial_thought = agent.confessional_thought()
+    assert initial_thought.endswith(".")
+    assert ". " not in initial_thought.rstrip(".")
+    assert "SECRET_E007_EVASIVE_ONLY" not in initial_thought
+    assert "guilty_evasive" not in initial_thought
+    assert str(agent.pressure) in initial_thought
+    assert agent.mood in initial_thought
+
+    # Standard answer() keeps exact 3-key shape.
+    plain = answer("E007", "How was your week?", [], data_dir=SAMPLE_DIR, session_id="plain-test")
+    assert set(plain.keys()) == {"answer", "mood", "source"}
+
+    # answer_with_meta() returns full metadata and updates pressure/thought.
+    meta = answer_with_meta(
+        "E007",
+        "Why did you download clients_2026.xlsx at 2 AM?",
+        [],
+        data_dir=SAMPLE_DIR,
+        session_id="meta-test",
+    )
+    assert set(meta.keys()) == {
+        "answer",
+        "mood",
+        "source",
+        "answer_check",
+        "thought",
+        "mission",
+        "pressure",
+    }
+    assert meta["answer_check"] == "nervous_partial"
+    assert meta["answer_check"] in VALID_ANSWER_CHECKS
+    assert meta["pressure"] > 0
+    assert meta["thought"] != initial_thought
+    assert "SECRET_E007_EVASIVE_ONLY" not in meta["thought"]
+    assert "guilty_evasive" not in meta["thought"]
+    assert str(meta["pressure"]) in meta["thought"]
+
+    # get_office_thoughts() seeds chatter and returns public cards for the 8 core Office cast.
+    assert (GENERATED_DIR / "employees.csv").exists()
+    cards = get_office_thoughts(data_dir=GENERATED_DIR, session_id="thoughts-test")
+    assert [c["employee_id"] for c in cards] == list(CORE_OFFICE_CAST)
+    for card in cards:
+        assert set(card.keys()) == {
+            "employee_id",
+            "name",
+            "role",
+            "department",
+            "mood",
+            "mission",
+            "quirk",
+            "thought",
+        }
+        assert card["thought"].endswith(".")
+        assert ". " not in card["thought"].rstrip(".")
+        for stance in ("guilty_evasive", "guilty_excuse", "innocent_defensive", "innocent_cooperative"):
+            assert stance not in card["thought"]
+            assert stance not in card["mission"]
+            assert stance not in card["quirk"]
+
+    gen_world = get_world(GENERATED_DIR, session_id="thoughts-test")
+    assert gen_world._chatter_seeded is True

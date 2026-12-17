@@ -1,10 +1,16 @@
 import { useMemo } from 'react';
 import { useResource } from '../DataContext.jsx';
 
-/** A case plus what the story screens need from its alerts. */
+/** A case plus what the story screens need from its alerts. Falls back to the first case when id is omitted. */
 export function useCase(id) {
   const found = useResource(async (api) => {
-    const [c, alerts] = await Promise.all([api.caseById(id), api.alerts()]);
+    let targetId = id;
+    if (!targetId) {
+      const list = await api.cases();
+      targetId = list[0]?.case_id;
+    }
+    if (!targetId) return null;
+    const [c, alerts] = await Promise.all([api.caseById(targetId), api.alerts()]);
     return { c, alerts: alerts.filter((a) => c.alert_ids.includes(a.alert_id)) };
   }, [id]);
 

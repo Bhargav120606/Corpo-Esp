@@ -5,7 +5,7 @@
   "seed": 42,
   "total_rows": 891,
   "train_rows": 802,
-  "final_loss": 0.683569,
-  "threshold": 120.924052,
+  "final_loss": 0.68363,
+  "threshold": 120.92439,
   "flagged_rows": 9
 }

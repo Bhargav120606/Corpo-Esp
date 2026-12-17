@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from investigate.api import app
@@ -181,9 +183,60 @@ def test_build_cases_and_api_endpoints(tmp_path: Path) -> None:
 
         r_missing = client.get("/api/cases/CASE-999")
         assert r_missing.status_code == 404
+
+        r_alerts = client.get("/api/alerts")
+        assert r_alerts.status_code == 200
+        assert len(r_alerts.json()) == 5
     finally:
         app.state.data_dir = None
         app.state.output_dir = None
+
+
+def test_eval_and_run_pipeline_endpoints(tmp_path: Path) -> None:
+    detect_sample = Path(__file__).resolve().parents[2] / "detect" / "tests" / "sample"
+    out_dir = tmp_path / "output"
+    repo_root = Path(__file__).resolve().parents[2]
+    model_report_path = repo_root / "output" / "model_report.json"
+    original_report = (
+        model_report_path.read_text(encoding="utf-8") if model_report_path.exists() else None
+    )
+
+    app.state.data_dir = str(detect_sample)
+    app.state.output_dir = str(out_dir)
+    try:
+        client = TestClient(app)
+
+        r_run = client.post("/api/run")
+        assert r_run.status_code == 200
+        run_data = r_run.json()
+        assert run_data["alerts"] >= 6
+        assert run_data["cases"] >= 1
+        assert (out_dir / "alerts.json").exists()
+        assert (out_dir / "eval.json").exists()
+        assert (out_dir / "cases.json").exists()
+        assert (out_dir / "mail_scores.json").exists()
+        assert (out_dir / "campaigns.json").exists()
+
+        r_eval = client.get("/api/eval")
+        assert r_eval.status_code == 200
+        eval_data = r_eval.json()
+        assert eval_data["cases_total"] == 1
+        assert eval_data["cases_detected"] == 1
+        assert eval_data["decoys_flagged"] == 0
+        assert eval_data["recall"] == 1.0
+
+        r_alerts = client.get("/api/alerts")
+        assert r_alerts.status_code == 200
+        assert len(r_alerts.json()) == run_data["alerts"]
+
+        r_verify = client.get("/api/cases/CASE-001/verify")
+        assert r_verify.status_code == 200
+        assert r_verify.json()["chain_valid"] is True
+    finally:
+        app.state.data_dir = None
+        app.state.output_dir = None
+        if original_report is not None:
+            model_report_path.write_text(original_report, encoding="utf-8")
 
 
 def test_multi_submitter_auth_and_case_comments(tmp_path: Path) -> None:
@@ -304,7 +357,27 @@ def test_phase2_classify_key_evidence_and_narratives() -> None:
     assert "taken over" in takeover_pois[0]["reasons"][0].lower()
 
 
-def test_phase2_story_interrogate_and_accuse_endpoints(tmp_path: Path) -> None:
+def test_phase2_story_interrogate_and_accuse_endpoints(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for var in (
+        "AZURE_OPENAI_API_KEY",
+        "AZURE_OPENAI_ENDPOINT",
+        "AZURE_OPENAI_DEPLOYMENT",
+        "AZURE_OPENAI_API_VERSION",
+        "AWS_BEDROCK_MODEL",
+        "BEDROCK_MODEL_ID",
+        "USE_AWS_BEDROCK",
+        "ANTHROPIC_API_KEY",
+        "OPENAI_API_KEY",
+        "LLM_MODEL",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    from agents.world import reset_world
+
+    reset_world()
+
     data_dir = tmp_path / "data"
     out_dir = tmp_path / "output"
     shutil.copytree(SAMPLE_DIR, data_dir)
@@ -360,13 +433,69 @@ def test_phase2_story_interrogate_and_accuse_endpoints(tmp_path: Path) -> None:
         assert "secret" not in chars[0]
         assert chars[0]["bio"] == "Analyst"
 
-        # Interrogate returns 501 when agents.suspect is not installed
+        # Interrogate returns 200 with metadata when agents is installed
         interrogate_resp = client.post(
             "/api/cases/CASE-001/interrogate",
             json={"employee_id": "E007", "question": "Why at 2 AM?", "history": []},
         )
-        assert interrogate_resp.status_code == 501
-        assert interrogate_resp.json() == {"detail": "AI suspect not installed yet"}
+        assert interrogate_resp.status_code == 200
+        interrogate_data = interrogate_resp.json()
+        assert interrogate_data["answer"].strip()
+        assert interrogate_data["mood"] in {"calm", "nervous", "angry", "cooperative"}
+        assert interrogate_data["source"] in {"llm", "scripted"}
+        assert interrogate_data["answer_check"] in {"consistent", "nervous_partial", "evasive", "defensive"}
+        assert interrogate_data["thought"].strip()
+        assert "Top secret" not in interrogate_data["thought"]
+        assert "guilty_evasive" not in interrogate_data["thought"]
+
+        # Interrogating an Office coworker in employees.csv (not in CASE-001 POIs/timeline) succeeds
+        coworker_resp = client.post(
+            "/api/cases/CASE-001/interrogate",
+            json={"employee_id": "E002", "question": "Did you notice anything unusual?", "history": []},
+        )
+        assert coworker_resp.status_code == 200
+        coworker_data = coworker_resp.json()
+        assert coworker_data["answer"].strip()
+        assert coworker_data["mood"] in {"calm", "nervous", "angry", "cooperative"}
+        assert coworker_data["source"] in {"llm", "scripted"}
+        assert coworker_data["answer_check"] in {"consistent", "nervous_partial", "evasive", "defensive"}
+        assert coworker_data["thought"].strip()
+
+        # Unknown employee still returns 400
+        unknown_emp = client.post(
+            "/api/cases/CASE-001/interrogate",
+            json={"employee_id": "E999", "question": "Who are you?", "history": []},
+        )
+        assert unknown_emp.status_code == 400
+
+        # Public Office thoughts endpoint returns 8 core cast cards without secrets or stances
+        thoughts_resp = client.get("/api/agents/thoughts", params={"case_id": "CASE-001"})
+        assert thoughts_resp.status_code == 200
+        thoughts = thoughts_resp.json()
+        assert [t["employee_id"] for t in thoughts] == [
+            "E001", "E002", "E003", "E009", "E010", "E012", "E021", "E025"
+        ]
+        for card in thoughts:
+            assert {"employee_id", "name", "role", "department", "mood", "mission", "quirk", "thought"} <= set(card)
+            assert "secret" not in card
+            assert "stance" not in card
+            assert card["thought"].strip()
+            assert "Top secret" not in card["thought"]
+            assert "guilty_evasive" not in card["thought"]
+
+        # Interrogate returns 501 (and thoughts returns []) when agents is blocked
+        with monkeypatch.context() as blocked:
+            blocked.setitem(sys.modules, "agents", None)
+            blocked_resp = client.post(
+                "/api/cases/CASE-001/interrogate",
+                json={"employee_id": "E007", "question": "Why at 2 AM?", "history": []},
+            )
+            assert blocked_resp.status_code == 501
+            assert blocked_resp.json() == {"detail": "AI suspect not installed yet"}
+
+            blocked_thoughts = client.get("/api/agents/thoughts")
+            assert blocked_thoughts.status_code == 200
+            assert blocked_thoughts.json() == []
 
         # Question > 300 chars is rejected
         too_long = client.post(

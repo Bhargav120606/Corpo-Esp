@@ -1,56 +1,100 @@
 import { Scene } from 'phaser';
 import { createGrid } from '../pixel/grid.js';
-import * as items from '../pixel/items.js';
 import { P } from '../pixel/palette.js';
 import { castSpec, firstName, makeSprite, stand, walk } from '../pixel/cast.js';
 import { DETECTIVE } from '../pixel/people.js';
 import { addEmote, addTexture, bubble, HEIGHT, hex, label, WIDTH } from './kit.js';
 
-const WALL = 66;
+const WALL = 68;
 const SPEED = 78; // pixels per second
-const REACH = 30;
-const TABLE = { x: 142, y: 150, w: 60, h: 26 };
-const LANE = { y: 101, from: 130, to: 232 }; // where the sales manager walks
-const CHAT = { x: 222, y: 174 };
-const LINES = ['WHO TOOK MY MUG?', 'PAPER NEVER DIES.', 'IS IT FRIDAY YET?', 'DO NOT CLICK IT.', 'THE COPIER ATE IT'];
+const REACH = 36;
+const LANE = { y: 112, from: 132, to: 238 }; // where the sales manager walks
+const LINES = ['CHECK THE BOARD.', 'NEW DOSSIER ON PC.', 'ANYONE AT THE DOOR?', 'PAPER NEVER DIES.'];
 
-const caseBoard = () => {
-  const g = createGrid(56, 38).box(0, 0, 56, 38, P.navy, P.ink);
-  [P.yellow, P.cream, P.red, P.cream, P.yellow, P.sky].forEach((c, i) => {
-    g.box(5 + (i % 3) * 16, 4 + Math.floor(i / 3) * 16, 14, 13, c, P.ink).rect(8 + (i % 3) * 16, 8 + Math.floor(i / 3) * 16, 8, 1, P.ink).rect(8 + (i % 3) * 16, 11 + Math.floor(i / 3) * 16, 5, 1, P.ink);
-  });
+/** Minimalist off-white panelled wall + deep teal-green office carpet. */
+const officeRoom = () => {
+  const g = createGrid(WIDTH, HEIGHT);
+  g.rect(0, 0, WIDTH, WALL, '#f4f1e6');
+  // Subtle crisp wall panels
+  for (let x = 16; x < WIDTH; x += 36) g.rect(x, 0, 1, WALL - 5, '#e2dcc8');
+  g.rect(0, WALL - 5, WIDTH, 3, '#cfc9b4').rect(0, WALL - 2, WIDTH, 2, P.ink);
+  // Deep teal-green office carpet (#1c6b4a / #185b3f)
+  g.rect(0, WALL, WIDTH, HEIGHT - WALL, '#1c6b4a');
+  for (let y = WALL + 2; y < HEIGHT; y += 6) {
+    for (let x = (y % 12 === 0 ? 4 : 1); x < WIDTH; x += 10) {
+      g.rect(x, y, 3, 1, '#185b3f');
+    }
+  }
   return g;
 };
-const screen = () => createGrid(64, 42).box(0, 0, 64, 4, P.slate, P.ink).box(2, 3, 60, 36, P.cream, P.ink)
-  .rect(5, 6, 54, 30, P.blue).rect(28, 13, 2, 16, P.yellow).rect(30, 15, 2, 12, P.yellow).rect(32, 17, 2, 8, P.yellow).rect(34, 19, 2, 4, P.yellow)
-  .rect(28, 39, 8, 3, P.ink);
-const cork = () => {
-  const g = createGrid(58, 40).box(0, 0, 58, 40, P.wood, P.umber);
-  for (let i = 0; i < 26; i += 1) g.rect(10 + i, 10 + Math.round(i / 2.6), 1, 1, P.red).rect(36 - Math.round(i / 1.5), 20 + Math.round(i / 2.2), 1, 1, P.red);
-  return g.box(5, 5, 11, 12, P.cream, P.ink).box(35, 8, 14, 14, P.sky, P.ink).rect(39, 11, 6, 7, P.tan).rect(39, 10, 6, 2, P.umber).box(12, 25, 12, 10, P.yellow, P.ink);
-};
-const rug = () => createGrid(96, 40).box(0, 0, 96, 40, P.blue, P.navy).box(5, 5, 86, 30, P.sky, P.yellow);
 
-// `spot` is where the detective stands to use the object. `solid` is where nobody can walk,
-// with room to spare so the detective never disappears behind the furniture.
+/** Left-wall corkboard with colored dotpins and red string. */
+const corkBoard = () => {
+  const g = createGrid(76, 46).box(0, 0, 76, 46, '#b5794a', P.ink).box(2, 2, 72, 42, '#c88c5b', '#6b4426');
+  // Red strings connecting pinned cards
+  for (let i = 0; i < 42; i += 1) {
+    g.rect(14 + i, 12 + Math.round(i / 4), 1, 1, P.red);
+    g.rect(58 - i, 17 + Math.round(i / 3.2), 1, 1, P.red);
+  }
+  // Pinned cards + tactile dotpins (red, blue, gold)
+  return g
+    .box(6, 7, 16, 16, P.cream, P.ink)
+    .rect(12, 6, 4, 3, P.red).rect(13, 6, 1, 1, '#ffffff')
+    .box(50, 7, 19, 16, P.sky, P.ink)
+    .rect(58, 6, 4, 3, P.blue).rect(59, 6, 1, 1, '#ffffff')
+    .rect(56, 11, 7, 7, P.tan).rect(56, 10, 7, 2, P.umber)
+    .box(25, 25, 22, 13, P.yellow, P.ink)
+    .rect(34, 24, 4, 3, P.yellow).rect(35, 24, 1, 1, '#ffffff');
+};
+
+/** Right-wall framed office door with crisp dark outline. */
+const officeDoor = () => createGrid(36, 52)
+  .box(0, 0, 36, 52, '#d8cfb8', P.ink)
+  .box(3, 3, 30, 49, '#8c5a34', P.ink)
+  .box(7, 7, 22, 16, '#c8dff4', P.ink)
+  .rect(9, 9, 4, 10, '#eef7ff')
+  .box(7, 27, 22, 20, '#724626', P.ink)
+  .rect(28, 28, 3, 4, P.yellow);
+
+/** Chunky retro grey CRT computer on a sharp-outlined desk. */
+const officeDesk = () => createGrid(82, 32)
+  .box(0, 0, 82, 11, '#b5794a', P.ink)
+  .rect(2, 2, 78, 2, '#cfa073')
+  .box(3, 10, 20, 22, '#6b4426', P.ink)
+  .box(59, 10, 20, 22, '#6b4426', P.ink)
+  .rect(9, 16, 8, 2, P.yellow).rect(65, 16, 8, 2, P.yellow)
+  .rect(28, 3, 24, 4, '#b7bcc7').rect(29, 4, 22, 2, '#5a6275'); // keyboard
+
+const crtMonitor = () => createGrid(36, 32)
+  // Retro grey CRT monitor shell
+  .box(2, 0, 32, 23, '#b7bcc7', P.ink)
+  .rect(3, 1, 30, 2, '#dce0e8')
+  .box(5, 3, 26, 16, '#233b75', P.ink)
+  .rect(7, 5, 14, 2, P.yellow)
+  .rect(7, 9, 18, 1, '#8fb4ea')
+  .rect(7, 12, 12, 1, '#8fb4ea')
+  .rect(7, 15, 15, 1, '#f4f1e6')
+  .rect(27, 20, 3, 1, '#3f8f5a') // green power LED
+  // Stand + desktop tower base
+  .box(12, 22, 12, 4, '#8b93a6', P.ink)
+  .box(4, 25, 28, 7, '#b7bcc7', P.ink)
+  .rect(20, 28, 8, 1, P.ink);
+
+// Only 3 interactive elements: board, door, computer.
 export const PLACES = [
-  { id: 'cases', name: 'CASE BOARD', x: 14, y: 10, art: caseBoard, spot: { x: 42, y: 80 }, tag: 50 },
-  { id: 'replay', name: 'REPLAY SCREEN', x: 90, y: 8, art: screen, spot: { x: 122, y: 80 }, tag: 52 },
-  { id: 'board', name: 'CORKBOARD', x: 174, y: 9, art: cork, spot: { x: 203, y: 80 }, tag: 51 },
-  { id: 'interview', name: 'INTERVIEW', x: 258, y: 18, art: items.door, spot: { x: 274, y: 80 }, tag: 3 },
-  { id: 'computer', name: 'COMPUTER', x: 24, y: 118, art: items.desk, spot: { x: 60, y: 173 }, tag: 79, solid: { x: 15, y: 92, w: 90, h: 80 } },
-  { id: 'locker', name: 'EVIDENCE', x: 276, y: 108, art: items.cabinet, spot: { x: 262, y: 152 }, tag: 93, solid: { x: 267, y: 108, w: 46, h: 72 } },
+  { id: 'board', name: 'BOARD', x: 20, y: 10, art: corkBoard, spot: { x: 58, y: 82 }, tag: 58 },
+  { id: 'door', name: 'DOOR', x: 256, y: 16, art: officeDoor, spot: { x: 274, y: 82 }, tag: 3 },
+  { id: 'computer', name: 'COMPUTER', x: 24, y: 120, art: officeDesk, spot: { x: 64, y: 173 }, tag: 79, solid: { x: 16, y: 90, w: 96, h: 80 } },
 ];
 
-/** A walkable room. Call hold('left', true) to move and use() to open what is near. Emits 'near' and 'open'. */
+/** Clean 3-element walkable office: Board (left wall), Door (right wall), Computer (desk + CRT). */
 export default class OfficeScene extends Scene {
   create() {
     this.held = new Set();
     this.near = null;
     this.locked = false;
     const add = (key, grid, x, y, depth) => this.add.image(x, y, addTexture(this, key, grid)).setOrigin(0).setDepth(depth);
-    add('office-room', items.room(WIDTH, HEIGHT, WALL), 0, 0, 0);
-    add('rug', rug(), 130, 104, 1);
+    add('office-room', officeRoom(), 0, 0, 0);
 
     this.glow = this.add.rectangle(0, 0, 10, 10).setOrigin(0).setStrokeStyle(2, hex(P.yellow)).setDepth(300).setVisible(false);
     for (const place of PLACES) {
@@ -59,27 +103,23 @@ export default class OfficeScene extends Scene {
       art.setInteractive({ useHandCursor: true });
       art.on('pointerup', () => !this.locked && this.events.emit('open', place.id));
     }
-    add('office-monitor', items.monitor(), 45, 94, 121);
-    this.plant = add('office-plant', items.plant(), 296, 58, 91);
+    const monitor = add('office-crt', crtMonitor(), 47, 92, 121);
+    monitor.setInteractive({ useHandCursor: true });
+    monitor.on('pointerup', () => !this.locked && this.events.emit('open', 'computer'));
 
-    add('office-cooler', items.waterCooler(), 157, 42, 3);
-    add('office-copier', items.copier(), 233, 42, 3);
-    add('office-table', items.breakTable(), TABLE.x, TABLE.y, TABLE.y + TABLE.h);
-    label(this, 60, 80, 'DETECTIVE').setDepth(122);
+    label(this, 64, 80, 'INVESTIGATOR').setDepth(122);
 
-    this.hero = makeSprite(this, { id: 'detective', ...DETECTIVE }).setPosition(112, 134);
+    this.hero = makeSprite(this, { id: 'detective', ...DETECTIVE }).setPosition(136, 136);
     this.cast();
     this.facing = 'down';
     this.whenReady?.();
   }
 
-  /** Two colleagues bring the room to life. They never block the detective. */
+  /** One strolling manager brings the room to life without blocking the 3 stations. */
   cast() {
     this.boss = makeSprite(this, castSpec('E001')).setPosition(LANE.to, LANE.y).setDepth(LANE.y);
     this.boss.way = -1;
     this.boss.rest = 1500;
-    this.friend = makeSprite(this, castSpec('E016')).setPosition(CHAT.x, CHAT.y).setDepth(CHAT.y);
-    stand(this.friend, 'left');
     this.bossPlate = label(this, 0, 0, firstName('E001').toUpperCase()).setDepth(LANE.y - 1);
     let turn = 0;
     this.time.addEvent({
@@ -87,20 +127,18 @@ export default class OfficeScene extends Scene {
       loop: true,
       callback: () => {
         if (this.locked) return;
-        const words = bubble(this, 198, 133, LINES[turn % LINES.length]);
+        const words = bubble(this, Math.min(240, Math.max(120, this.boss.x)), LANE.y - 34, LINES[turn % LINES.length]);
         turn += 1;
-        this.time.delayedCall(3600, () => words.destroy());
+        this.time.delayedCall(3400, () => words.destroy());
       },
     });
-    this.time.addEvent({ delay: 560, loop: true, callback: () => { this.friend.y = this.friend.y === CHAT.y ? CHAT.y - 1 : CHAT.y; } });
   }
 
-  /** The manager strolls from the copier to the cooler and back, and waits when the detective is in the way. */
   stroll(delta) {
     const { boss } = this;
     this.bossPlate.setPosition(Math.round(boss.x - this.bossPlate.width / 2), LANE.y + 2);
     const gap = this.hero.x - boss.x;
-    const meeting = Math.abs(this.hero.y - LANE.y) < 40 && Math.abs(gap) < 46;
+    const meeting = Math.abs(this.hero.y - LANE.y) < 36 && Math.abs(gap) < 42;
     if (meeting !== Boolean(this.bossSign)) {
       this.bossSign?.destroy();
       this.bossSign = meeting ? addEmote(this, 0, 0, 'confused') : null;
@@ -125,7 +163,6 @@ export default class OfficeScene extends Scene {
     else this.held.delete(direction);
   }
 
-  /** While a window is open over the office, nobody walks. */
   setLocked(locked) {
     this.locked = locked;
     if (locked) this.held.clear();
@@ -137,8 +174,6 @@ export default class OfficeScene extends Scene {
 
   blocked(x, y) {
     if (x < 10 || x > WIDTH - 10 || y < WALL + 6 || y > HEIGHT - 4) return true;
-    if (x > 290 && y < 94) return true; // the plant
-    if (x > TABLE.x - 9 && x < CHAT.x + 12 && y > TABLE.y - 2) return true; // the break table and the colleague beside it
     if (Math.abs(y - this.boss.y) < 8 && Math.abs(x - this.boss.x) < 16 && Math.abs(x - this.boss.x) < Math.abs(this.hero.x - this.boss.x)) return true;
     return PLACES.some(({ solid: s }) => s && x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
   }

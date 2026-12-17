@@ -2,7 +2,7 @@
 // probeApi() picks the mode once; createClient(mode) then gives every screen the same methods,
 // so live and demo data are never mixed on one screen.
 import { scoreCall } from './demo/scoring.js';
-import { scriptedAnswer } from './demo/suspects.js';
+import { demoOfficeThoughts, scriptedAnswer } from './demo/suspects.js';
 import { normaliseInspect } from './os/mailModel.js';
 import { buildReport } from './report.js';
 
@@ -106,6 +106,15 @@ const liveClient = {
   story: () => request(`${BASE}/api/story`),
   interrogate: (id, body) =>
     request(`${BASE}/api/cases/${encodeURIComponent(id)}/interrogate`, { method: 'POST', body, timeout: ANSWER_TIMEOUT }),
+  officeThoughts: async (id) => {
+    try {
+      const data = await request(`${BASE}/api/agents/thoughts?case_id=${encodeURIComponent(id)}`);
+      return Array.isArray(data) ? data : (data?.thoughts ?? []);
+    } catch (error) {
+      if (isMissing(error)) return demoOfficeThoughts(id);
+      throw error;
+    }
+  },
   accuse: (id, body) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/accuse`, { method: 'POST', body }),
   mail: () => listOrEmpty(`${BASE}/api/mail`),
   inspect: async (id) => normaliseInspect(await request(`${BASE}/api/mail/${encodeURIComponent(id)}/inspect`)),
@@ -235,6 +244,7 @@ const demoClient = {
     await new Promise((resolve) => { setTimeout(resolve, 500); }); // a short pause feels like a person
     return scriptedAnswer(employee_id, question);
   },
+  officeThoughts: async (id) => demoOfficeThoughts(id),
   accuse: async (id, call) => {
     const c = await mockCase(id);
     return scoreCall(c, call, (c.campaign_ids ?? []).every((x) => demoQuarantined.has(x)));

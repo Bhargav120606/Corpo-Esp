@@ -45,7 +45,7 @@ export default function App() {
   return (
     <StoryProvider>
       {StoryView
-        ? <Suspense fallback={opening}><StoryView key={route.view === 'os' ? 'os' : route.id} route={route} /></Suspense>
+        ? <Suspense fallback={opening}><StoryView key={route.view === 'os' ? 'os' : `${route.view}:${route.id}`} route={route} /></Suspense>
         : <Classic view={route.view}>{View && <View route={route} />}</Classic>}
     </StoryProvider>
   );

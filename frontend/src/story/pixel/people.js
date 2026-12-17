@@ -53,20 +53,110 @@ export function figure({ skin, hair, style, shirt, glasses, hat }, facing = 'dow
 
 export const DETECTIVE = { skin: P.tan, hair: P.umber, style: 0, shirt: P.wood, glasses: false, hat: true };
 
-/** A 24 by 24 portrait with a face that follows the mood. */
+// Subtle character overrides so signature coworkers match their office persona in 32x32 portraits.
+const PORTRAIT_OVERRIDES = {
+  E001: { skin: '#e8c49a', hair: '#25263d', hairHi: '#424468', style: 1, shirt: '#f4f1e6', jacket: '#23284a', tie: '#c2303a', glasses: false },
+  E002: { skin: '#ecc9a0', hair: '#7a4d2b', hairHi: '#9e6a40', style: 4, shirt: '#e0ad2b', jacket: '', tie: '#4a3525', glasses: true },
+  E003: { skin: '#ecc9a0', hair: '#5a3a24', hairHi: '#7e5438', style: 1, shirt: '#d7e6f7', jacket: '', tie: '#2d3a70', glasses: false },
+  E009: { skin: '#c48f60', hair: '#1d1f36', hairHi: '#383b5c', style: 0, shirt: '#d6e3da', jacket: '#3b4a5e', tie: '#2f6d49', glasses: true },
+  E010: { skin: '#f0d2af', hair: '#e5bc4f', hairHi: '#f5db82', style: 3, shirt: '#f4f1e6', jacket: '#6f7c9c', tie: '', glasses: false },
+  E012: { skin: '#ecc9a0', hair: '#3b2b22', hairHi: '#5a4335', style: 5, shirt: '#f4f1e6', jacket: '#2b304d', tie: '#6f7c9c', glasses: false },
+  E021: { skin: '#e8c49a', hair: '#9a7a56', hairHi: '#b8966e', style: 5, shirt: '#e8e2d0', jacket: '#6b5a48', tie: '#3b45c9', glasses: false },
+};
+
+/** A 32 by 32 confessional portrait with Venetian office blinds and expressive pixel features. */
 export function portrait(id, mood = 'calm', looks = looksOf(id)) {
-  const { skin, hair, style, shirt, glasses } = looks;
-  const g = createGrid(24, 24).rect(0, 0, 24, 24, P.sky);
-  if (style === 2) g.rect(5, 6, 14, 13, hair);
-  if (style === 3) g.rect(9, 1, 6, 3, hair);
-  g.rect(4, 20, 16, 4, shirt).rect(10, 17, 4, 4, skin).rect(7, 5, 10, 13, skin);
-  g.rect(7, 3, 10, 4, hair).rect(6, 5, 1, 5, hair).rect(17, 5, 1, 5, hair);
-  if (style === 1) g.rect(7, 7, 5, 1, hair);
-  g.rect(9, 10, 2, 2, P.ink).rect(13, 10, 2, 2, P.ink);
-  if (glasses) g.rect(8, 9, 8, 1, P.ink).rect(8, 9, 1, 4, P.ink).rect(15, 9, 1, 4, P.ink);
-  if (mood === 'angry') g.rect(9, 8, 1, 1, P.ink).rect(10, 9, 1, 1, P.ink).rect(14, 8, 1, 1, P.ink).rect(13, 9, 1, 1, P.ink).rect(10, 15, 4, 1, P.red);
-  else if (mood === 'nervous') g.rect(10, 15, 1, 1, P.red).rect(11, 14, 1, 1, P.red).rect(12, 15, 1, 1, P.red).rect(13, 14, 1, 1, P.red).rect(18, 8, 1, 3, P.cream);
-  else if (mood === 'cooperative') g.rect(9, 14, 1, 1, P.red).rect(10, 15, 4, 1, P.red).rect(14, 14, 1, 1, P.red);
-  else g.rect(10, 15, 4, 1, P.red);
+  const ov = PORTRAIT_OVERRIDES[id] ?? {};
+  const skin = ov.skin ?? looks.skin;
+  const skinShade = skin === P.wood || skin === '#c48f60' ? '#96633a' : '#cfa374';
+  const hair = ov.hair ?? looks.hair;
+  const hairHi = ov.hairHi ?? (hair === P.ink ? '#34375c' : hair === P.umber ? '#8f5f39' : '#53578c');
+  const style = ov.style ?? looks.style;
+  const shirt = ov.shirt ?? looks.shirt;
+  const jacket = ov.jacket ?? (looks.outfit === 'blazer' ? P.navy : looks.outfit === 'cardigan' ? P.slate : '');
+  const tie = ov.tie ?? (looks.accent && looks.outfit === 'tie' ? looks.accent : '');
+  const glasses = ov.glasses ?? looks.glasses;
+
+  const g = createGrid(32, 32).rect(0, 0, 32, 32, '#f7edd4');
+
+  // Office confessional wall + framed Venetian window blinds + faint background coworker silhouette
+  g.rect(1, 2, 10, 22, '#cfc9b4').rect(2, 3, 8, 20, '#faf4e1');
+  g.rect(21, 2, 10, 22, '#cfc9b4').rect(22, 3, 8, 20, '#faf4e1');
+  for (let y = 4; y < 22; y += 2) {
+    g.rect(2, y, 8, 1, '#e8d89c').rect(22, y, 8, 1, '#e8d89c');
+  }
+  // Faint background coworker silhouette in the right window pane
+  g.rect(24, 13, 3, 3, '#d7cbb2').rect(23, 16, 5, 6, '#d7cbb2');
+  // Wainscoting chair rail
+  g.rect(0, 24, 32, 1, '#cfc9b4').rect(0, 25, 32, 7, '#ede3c8');
+
+  // Long hair behind shoulders
+  if (style === 2) g.rect(7, 8, 18, 17, hair).rect(8, 10, 1, 12, hairHi);
+  if (style === 3) g.rect(12, 2, 8, 4, hair).rect(13, 3, 5, 1, hairHi);
+
+  // Shoulders, shirt, collar, tie, jacket
+  g.rect(5, 24, 22, 8, shirt).rect(6, 23, 20, 2, shirt);
+  if (jacket) {
+    g.rect(5, 24, 7, 8, jacket).rect(20, 24, 7, 8, jacket);
+    g.rect(6, 23, 5, 2, jacket).rect(21, 23, 5, 2, jacket);
+  }
+  // Collar & neck
+  g.rect(13, 20, 6, 4, skinShade).rect(14, 20, 4, 3, skin);
+  g.rect(12, 23, 2, 2, '#fffdf6').rect(18, 23, 2, 2, '#fffdf6');
+  g.rect(13, 24, 6, 8, '#fffdf6');
+  if (tie) {
+    g.rect(15, 24, 2, 8, tie).rect(14, 24, 4, 2, tie);
+  } else {
+    g.rect(14, 24, 4, 2, shirt);
+  }
+
+  // Head & ears
+  g.rect(8, 12, 2, 4, skinShade).rect(22, 12, 2, 4, skinShade);
+  g.rect(9, 7, 14, 14, skin);
+  g.rect(10, 19, 12, 2, skinShade);
+  g.rect(10, 20, 12, 1, skin);
+
+  // Hair styles (0 short, 1 side parting, 2 long, 3 bun, 4 middle part, 5 thinning top)
+  if (style === 5) {
+    g.rect(9, 6, 14, 2, hair).rect(12, 6, 8, 1, skin).rect(9, 8, 2, 4, hair).rect(21, 8, 2, 4, hair);
+  } else {
+    g.rect(9, 5, 14, 4, hair).rect(11, 6, 9, 1, hairHi);
+    g.rect(8, 7, 2, 5, hair).rect(22, 7, 2, 5, hair);
+    if (style === 1) g.rect(10, 8, 7, 2, hair).rect(11, 9, 3, 1, hairHi);
+    if (style === 4) g.rect(10, 8, 5, 2, hair).rect(17, 8, 5, 2, hair).rect(15, 7, 2, 2, skin);
+  }
+
+  // Eyes with white sclera + dark pupil
+  g.rect(11, 13, 3, 2, '#ffffff').rect(18, 13, 3, 2, '#ffffff');
+  g.rect(12, 13, 2, 2, P.ink).rect(19, 13, 2, 2, P.ink);
+
+  // Subtle nose bridge & cheek shading
+  g.rect(15, 13, 1, 3, skinShade).rect(16, 16, 1, 1, skinShade);
+
+  // Expressive eyebrows + mouth by mood
+  if (mood === 'angry') {
+    g.rect(11, 11, 2, 1, P.ink).rect(13, 12, 2, 1, P.ink);
+    g.rect(19, 11, 2, 1, P.ink).rect(17, 12, 2, 1, P.ink);
+    g.rect(13, 18, 6, 1, '#9c3a3a').rect(14, 19, 4, 1, '#7a2525');
+  } else if (mood === 'nervous') {
+    g.rect(11, 11, 3, 1, P.ink).rect(18, 11, 3, 1, P.ink);
+    g.rect(22, 10, 1, 3, '#8fb4ea').rect(22, 12, 1, 1, '#ffffff'); // sweat bead
+    g.rect(13, 18, 2, 1, '#a94a4a').rect(15, 17, 2, 1, '#a94a4a').rect(17, 18, 2, 1, '#a94a4a');
+  } else if (mood === 'cooperative') {
+    g.rect(11, 11, 3, 1, P.ink).rect(18, 11, 3, 1, P.ink);
+    g.rect(12, 17, 1, 1, '#a94a4a').rect(13, 18, 6, 1, '#a94a4a').rect(19, 17, 1, 1, '#a94a4a');
+  } else {
+    g.rect(11, 12, 3, 1, P.ink).rect(18, 12, 3, 1, P.ink);
+    g.rect(13, 18, 6, 1, '#a94a4a');
+  }
+
+  // Square glasses frame
+  if (glasses) {
+    g.rect(10, 12, 5, 1, P.ink).rect(17, 12, 5, 1, P.ink).rect(15, 13, 2, 1, P.ink);
+    g.rect(10, 12, 1, 4, P.ink).rect(14, 12, 1, 4, P.ink);
+    g.rect(17, 12, 1, 4, P.ink).rect(21, 12, 1, 4, P.ink);
+    g.rect(10, 15, 5, 1, P.ink).rect(17, 15, 5, 1, P.ink);
+  }
+
   return g;
 }
