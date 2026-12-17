@@ -1,0 +1,46 @@
+{
+  "company": "Dunder Mifflin",
+  "rival": "PaperPlex",
+  "operation": "Operation Paper Cut",
+  "hook": "Sample test story.",
+  "lost_bid": {
+    "client": "Scranton City Schools",
+    "date": "2026-12-10",
+    "our_price_per_ream": 285.0,
+    "their_price_per_ream": 284.0
+  },
+  "characters": [
+    {
+      "employee_id": "E001",
+      "bio": "Helpful manager.",
+      "speaking_style": "Friendly and direct.",
+      "typical_day": "Meetings and reports.",
+      "stance": "innocent_cooperative",
+      "secret": "SECRET_E001_COOP_ONLY"
+    },
+    {
+      "employee_id": "E002",
+      "bio": "Proud rep.",
+      "speaking_style": "Short and prickly.",
+      "typical_day": "Calls clients.",
+      "stance": "innocent_defensive",
+      "secret": "SECRET_E002_DEF_ONLY"
+    },
+    {
+      "employee_id": "E007",
+      "bio": "Smooth-talking rep.",
+      "speaking_style": "Fast and charming.",
+      "typical_day": "Long lunches.",
+      "stance": "guilty_evasive",
+      "secret": "SECRET_E007_EVASIVE_ONLY"
+    },
+    {
+      "employee_id": "E008",
+      "bio": "Overworked analyst.",
+      "speaking_style": "Polite, always making excuses.",
+      "typical_day": "Spreadsheets.",
+      "stance": "guilty_excuse",
+      "secret": "SECRET_E008_EXCUSE_ONLY"
+    }
+  ]
+}
