@@ -99,6 +99,7 @@ function MenuBar({ onGuide, guide }) {
   const threats = activeThreats(campaigns.data);
   return (
     <header className="os-menu">
+      <a className="button" href="#/start" aria-label="Back to all problem statements">&lt; Back</a>
       <h1>ShieldOS</h1>
       <button type="button" className="button" aria-pressed={guide} onClick={onGuide}>Demo guide</button>
       <div className="os-menu-right">

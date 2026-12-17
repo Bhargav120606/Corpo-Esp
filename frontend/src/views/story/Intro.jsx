@@ -59,7 +59,7 @@ function Briefing({ story }) {
       </div>
       <div className="intro-actions">
         <a className="button button-main" href="#/os">Start investigation</a>
-        <a className="intro-back" href="#/start">All problem statements</a>
+        <a className="button" href="#/start" aria-label="Back to all problem statements">&lt; Back</a>
       </div>
       <p className="intro-note">All people and data are made up. Persons of interest are leads for human review, not verdicts.</p>
     </div>

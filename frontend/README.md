@@ -67,7 +67,7 @@ If the API has no mail or campaign endpoints yet, those apps show an empty list.
 
 ## Story mode
 
-The address `/` opens the start page with four problem statements. The first one opens the story intro. "Classic view" on any story screen goes back to the dashboard, and the "Detective office" tab goes the other way.
+The address `/` opens the start page with four problem statements. The first one opens the story intro, the second opens ShieldOS. "Back" on both returns to the start page. "Classic view" on any story screen goes back to the dashboard, and the "Detective office" tab goes the other way.
 
 | Route | Screen |
 |---|---|
