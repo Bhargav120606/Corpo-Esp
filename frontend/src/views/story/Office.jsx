@@ -20,7 +20,7 @@ export default function Office() {
   function open(place) {
     if (getProblem() === 'paper-cut') {
       // Problem statement 1 is short: emails on the board, logs on the computer, people at the door.
-      go({ board: '#/pinboard', computer: '#/logs', door: '#/interview/CASE-001' }[place]);
+      go({ board: '#/pinboard', computer: '#/os', door: '#/interview/CASE-001' }[place]);
       return;
     }
     if (place === 'computer') {
