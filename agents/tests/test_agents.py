@@ -642,3 +642,68 @@ def test_caught_innocent_suspects_never_break_and_are_told_not_to_invent_alibis(
         assert agent.caught is False
         assert "Never invent an alibi" in agent.build_prompt()
         assert "You are CAUGHT" not in agent.build_prompt()
+
+
+def test_prompt_stays_compact_and_prioritizes_matched_events() -> None:
+    world = get_world(GENERATED_DIR, session_id="compact-prompt-test")
+    agent = world.get_agent("E007")
+    agent.respond("Explain the USB copy or 02:10 file download.", [])
+    prompt = agent.build_prompt()
+    assert len(prompt) <= 3600
+    assert len(agent.events) <= MAX_SUMMARY_LINES
+
+
+def test_agent_to_agent_chatter_runs_without_leaking_secrets_or_stances() -> None:
+    from agents.suspect import get_agent_profile, run_inter_agent_chatter
+
+    turns = run_inter_agent_chatter(data_dir=GENERATED_DIR, session_id="peer-chat-test", use_llm=False)
+    assert len(turns) >= 4
+    for turn in turns:
+        assert turn["line"]
+        assert turn["mood"] in VALID_MOODS
+        for secret_word in ("guilty_evasive", "guilty_excuse", "innocent_defensive", "innocent_cooperative"):
+            assert secret_word not in turn["line"]
+
+    profile = get_agent_profile("E007", data_dir=GENERATED_DIR, session_id="peer-chat-test")
+    assert "secret" not in profile
+    assert "stance" not in profile
+    assert profile["employee_id"] == "E007"
+    assert profile["mission"]
+    assert len(profile["conversations"]) >= 2
+    assert len(profile["events"]) > 0
+
+
+def test_mystery_spy_generation_reshuffle_verify_and_confession() -> None:
+    from agents.mystery import (
+        MYSTERY_CASE_ID,
+        evaluate_mystery_accusation,
+        get_mystery_case,
+        reshuffle_mystery_case,
+        verify_mystery_chain,
+    )
+
+    first = get_mystery_case(data_dir=GENERATED_DIR, seed=4242)
+    assert first["case_id"] == MYSTERY_CASE_ID
+    assert len(first["persons_of_interest"]) == 4
+    assert "culprit_id" not in first
+    assert verify_mystery_chain(data_dir=GENERATED_DIR)["chain_valid"] is True
+
+    world = get_world(GENERATED_DIR, session_id=MYSTERY_CASE_ID)
+    culprit = world._mystery_culprit_id
+    assert culprit and culprit != "E001"
+    culprit_rows = [row for row in first["timeline"] if row["employee_id"] == culprit]
+    assert len(culprit_rows) >= 2
+
+    answer(culprit, f"Explain {culprit_rows[0]['description']}", [], data_dir=GENERATED_DIR, session_id=MYSTERY_CASE_ID)
+    reply2 = answer(culprit, f"Explain {culprit_rows[1]['description']}", [], data_dir=GENERATED_DIR, session_id=MYSTERY_CASE_ID)
+    assert world.get_agent(culprit).caught is True
+    assert reply2["mood"] == "nervous"
+
+    key_ids = [ev["evidence_id"] for ev in first["evidence"] if ev.get("key")]
+    score = evaluate_mystery_accusation(culprit, "accuse", key_ids, True, True, data_dir=GENERATED_DIR)
+    assert score["outcome"] == "case_solved"
+    assert score["score"] == 100
+
+    second = reshuffle_mystery_case(data_dir=GENERATED_DIR)
+    assert second["mystery_seed"] != first["mystery_seed"]
+    assert get_world(GENERATED_DIR, session_id=MYSTERY_CASE_ID)._mystery_culprit_id != culprit

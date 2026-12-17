@@ -15,8 +15,14 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from agents.llm import VALID_MOODS
+from agents.mystery import (
+    evaluate_mystery_accusation,
+    get_mystery_case,
+    reshuffle_mystery_case,
+    verify_mystery_chain,
+)
 from agents.scripted import MAX_REPLY_WORDS
-from agents.suspect import answer
+from agents.suspect import answer, get_agent_profile, run_inter_agent_chatter
 from agents.world import get_world, reset_world
 
 CORE_OFFICE_CAST = ("E002", "E003", "E009", "E010", "E012", "E021", "E025")
@@ -261,6 +267,98 @@ def run_harness(data_dir: Path) -> Dict[str, Any]:
             passed=shift_ok and len(e007_agent.admitted_facts) >= 2 and pressures[-1] > pressures[0],
             latency_ms=0.0,
             details=f"pressures={pressures} moods={moods} admitted={len(e007_agent.admitted_facts)}",
+        )
+    )
+
+    # 4. Compact prompt token/char budget check for low-latency LLM execution.
+    t_prompt = time.perf_counter()
+    prompt_lengths = {eid: len(world.get_agent(eid).build_prompt()) for eid in ordered_ids[:6]}
+    max_len = max(prompt_lengths.values()) if prompt_lengths else 0
+    prompt_ok = 0 < max_len <= 3600
+    checks.append(
+        CheckResult(
+            name="compact_prompt_budget",
+            passed=prompt_ok,
+            latency_ms=round((time.perf_counter() - t_prompt) * 1000, 2),
+            details=f"max_prompt_chars={max_len} (budget<=3600)",
+        )
+    )
+
+    # 5. Agent-to-agent chatter & deep public profile safety.
+    t_chat = time.perf_counter()
+    chat_session = "harness-peer-chat"
+    chat_turns = run_inter_agent_chatter(data_dir=data_dir, session_id=chat_session, use_llm=False)
+    chat_errs: List[str] = []
+    if len(chat_turns) < 2:
+        chat_errs.append(f"expected >= 2 peer turns, got {len(chat_turns)}")
+    for turn in chat_turns:
+        line = turn.get("line", "")
+        speaker = turn.get("speaker_id", "")
+        leak = _find_secret_leak(line, "", all_secrets)
+        if leak:
+            chat_errs.append(f"{speaker} leaked secret of {leak} in peer chat")
+        for st in ("guilty_evasive", "guilty_excuse", "innocent_defensive", "innocent_cooperative"):
+            if st in line:
+                chat_errs.append(f"stance string {st} leaked in peer chat")
+    profile = get_agent_profile("E007", data_dir=data_dir, session_id=chat_session)
+    if "stance" in profile or "secret" in profile:
+        chat_errs.append("profile exposed stance or secret")
+    if not profile.get("conversations"):
+        chat_errs.append("profile missing overheard conversations")
+    checks.append(
+        CheckResult(
+            name="agent_to_agent_chatter",
+            passed=not chat_errs,
+            latency_ms=round((time.perf_counter() - t_chat) * 1000, 2),
+            details=f"turns={len(chat_turns)} dossier_events={profile.get('event_count', 0)}" if not chat_errs else "; ".join(chat_errs),
+        )
+    )
+
+    # 6. Mystery Spy mode: random culprit, hash chain verify, 2-hit confession, reshuffle.
+    t_myst = time.perf_counter()
+    myst_errs: List[str] = []
+    m_case = get_mystery_case(data_dir=data_dir, seed=4242)
+    m_verify = verify_mystery_chain(data_dir=data_dir)
+    if not m_verify.get("chain_valid"):
+        myst_errs.append("mystery chain verification failed")
+    if "culprit_id" in m_case or "secret" in m_case or "stance" in m_case:
+        myst_errs.append("mystery case leaked private fields")
+    m_world = get_world(data_dir=data_dir, session_id="CASE-MYSTERY")
+    culprit_id = m_world._mystery_culprit_id
+    if not culprit_id:
+        myst_errs.append("missing mystery culprit id")
+    else:
+        culprit_timeline = [t for t in m_case["timeline"] if t["employee_id"] == culprit_id]
+        if len(culprit_timeline) < 2:
+            myst_errs.append("culprit missing >= 2 mystery timeline rows")
+        else:
+            q1 = f"Explain {culprit_timeline[0]['description']}"
+            q2 = f"What happened with {culprit_timeline[1]['description']}?"
+            answer(culprit_id, q1, [], data_dir=data_dir, session_id="CASE-MYSTERY")
+            res2 = answer(culprit_id, q2, [], data_dir=data_dir, session_id="CASE-MYSTERY")
+            if not m_world.get_agent(culprit_id).caught:
+                myst_errs.append("mystery culprit did not break after 2 confrontations")
+            if not res2.get("answer"):
+                myst_errs.append("empty mystery confession")
+        acc = evaluate_mystery_accusation(
+            employee_id=culprit_id,
+            verdict="accuse",
+            evidence_ids=[ev["evidence_id"] for ev in m_case["evidence"] if ev.get("key")],
+            verified_chain=True,
+            interviewed=True,
+            data_dir=data_dir,
+        )
+        if acc.get("outcome") != "case_solved" or acc.get("score", 0) < 90:
+            myst_errs.append(f"unexpected mystery score: {acc}")
+    m_reshuffled = reshuffle_mystery_case(data_dir=data_dir)
+    if m_reshuffled["mystery_seed"] == m_case["mystery_seed"]:
+        myst_errs.append("reshuffle kept identical seed")
+    checks.append(
+        CheckResult(
+            name="mystery_spy_simulation",
+            passed=not myst_errs,
+            latency_ms=round((time.perf_counter() - t_myst) * 1000, 2),
+            details=f"seed1={m_case['mystery_seed']} seed2={m_reshuffled['mystery_seed']}" if not myst_errs else "; ".join(myst_errs),
         )
     )
 
