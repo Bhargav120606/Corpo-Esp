@@ -7,7 +7,7 @@
   "recall": 1,
   "by_detector": {
     "rule": {
-      "alerts": 7
+      "alerts": 8
     },
     "isolation_forest": {
       "alerts": 4

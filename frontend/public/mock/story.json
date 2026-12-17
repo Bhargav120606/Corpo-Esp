@@ -1,0 +1,62 @@
+{
+  "company": "Dunder Mifflin",
+  "rival": "PaperPlex",
+  "operation": "Operation Paper Cut",
+  "hook": "On 10 December Dunder Mifflin lost the Scranton City Schools contract. PaperPlex undercut our confidential price by exactly one rupee per ream. Someone leaked the price plan.",
+  "lost_bid": {
+    "client": "Scranton City Schools",
+    "date": "2026-12-10",
+    "our_price_per_ream": 285,
+    "their_price_per_ream": 284
+  },
+  "characters": [
+    {
+      "employee_id": "E007",
+      "bio": "Top seller three quarters running. Knows every client by first name.",
+      "speaking_style": "Fast, friendly, jokes when nervous.",
+      "typical_day": "Calls all morning, long lunch, price sheets after four."
+    },
+    {
+      "employee_id": "E008",
+      "bio": "Runs the bid folders. Labels everything, including the stapler.",
+      "speaking_style": "Precise and helpful.",
+      "typical_day": "Bid reviews from ten, shared folders tidy by five."
+    },
+    {
+      "employee_id": "E011",
+      "bio": "Finance analyst who builds the paper cost model. Feels overlooked.",
+      "speaking_style": "Dry, short answers.",
+      "typical_day": "Spreadsheets, tea, more spreadsheets."
+    },
+    {
+      "employee_id": "E013",
+      "bio": "Closes the month-end books. Always borrowing a free desk.",
+      "speaking_style": "Open, a little worried.",
+      "typical_day": "Invoices until lunch, month-end checks in the evening."
+    },
+    {
+      "employee_id": "E016",
+      "bio": "IT administrator. Keeps the servers up and the cables hidden.",
+      "speaking_style": "Calm, technical, patient.",
+      "typical_day": "Tickets from nine, home by six."
+    },
+    {
+      "employee_id": "E018",
+      "bio": "Support engineer who travels between branches.",
+      "speaking_style": "Cheerful, talks in tickets.",
+      "typical_day": "On the road, online from a new city each week."
+    },
+    {
+      "employee_id": "E020",
+      "bio": "Systems engineer and unofficial party planner.",
+      "speaking_style": "Warm, easily sidetracked.",
+      "typical_day": "Patching, then printing posters."
+    },
+    {
+      "employee_id": "E001",
+      "bio": "Sales manager. Owns the mug that says so.",
+      "speaking_style": "Loud, confident, off topic.",
+      "typical_day": "Meetings that could have been a nap."
+    }
+  ]
+}

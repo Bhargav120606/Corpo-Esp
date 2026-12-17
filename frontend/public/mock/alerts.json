@@ -27,8 +27,8 @@
     "score": 0.93,
     "employee_id": "E007",
     "event_ids": [
-      "e-00696",
-      "e-00712"
+      "e-00703",
+      "e-00719"
     ],
     "first_seen": "2026-12-03T02:52:24+05:30",
     "last_seen": "2026-12-03T09:20:00+05:30",
@@ -43,9 +43,9 @@
     "score": 0.84,
     "employee_id": "E007",
     "event_ids": [
-      "l-00985",
+      "l-01050",
       "f-01329",
-      "e-00696"
+      "e-00703"
     ],
     "first_seen": "2026-12-03T02:04:12+05:30",
     "last_seen": "2026-12-03T02:52:24+05:30",
@@ -60,7 +60,7 @@
     "score": 0.79,
     "employee_id": "E007",
     "event_ids": [
-      "e-00696",
+      "e-00703",
       "f-01447",
       "f-01474"
     ],
@@ -77,8 +77,8 @@
     "score": 0.52,
     "employee_id": "E007",
     "event_ids": [
-      "l-00972",
-      "l-00985"
+      "l-01037",
+      "l-01050"
     ],
     "first_seen": "2026-12-03T02:01:37+05:30",
     "last_seen": "2026-12-03T02:04:12+05:30",
@@ -91,7 +91,7 @@
     "detector_type": "rule",
     "severity": "critical",
     "score": 0.9,
-    "employee_id": "E014",
+    "employee_id": "E011",
     "event_ids": [
       "u-00152",
       "u-00166",
@@ -100,7 +100,7 @@
     "first_seen": "2026-12-10T18:44:03+05:30",
     "last_seen": "2026-12-10T18:58:27+05:30",
     "title": "43 files copied to an unregistered USB drive",
-    "explanation": "USB K7-99213 is not on the approved list. Employee E014 copied 212 MB to it in 12 minutes."
+    "explanation": "USB K7-99213 is not on the approved list. Employee E011 copied 212 MB to it in 12 minutes."
   },
   {
     "alert_id": "A-0007",
@@ -108,7 +108,7 @@
     "detector_type": "rule",
     "severity": "medium",
     "score": 0.58,
-    "employee_id": "E014",
+    "employee_id": "E011",
     "event_ids": [
       "p-00270"
     ],
@@ -123,7 +123,7 @@
     "detector_type": "isolation_forest",
     "severity": "high",
     "score": 0.76,
-    "employee_id": "E014",
+    "employee_id": "E011",
     "event_ids": [
       "f-01503",
       "f-01512",
@@ -132,7 +132,7 @@
     ],
     "first_seen": "2026-12-09T14:22:08+05:30",
     "last_seen": "2026-12-10T18:46:58+05:30",
-    "title": "Unusual file mix for E014",
+    "title": "Unusual file mix for E011",
     "explanation": "Access to pricing and supplier folders, plus USB volume, was far from this employee's normal day."
   },
   {
@@ -141,7 +141,7 @@
     "detector_type": "autoencoder",
     "severity": "medium",
     "score": 0.61,
-    "employee_id": "E014",
+    "employee_id": "E011",
     "event_ids": [
       "f-01550",
       "u-00166",
@@ -154,11 +154,30 @@
   },
   {
     "alert_id": "A-0010",
+    "detector": "rule_failed_then_remote_login",
+    "detector_type": "rule",
+    "severity": "high",
+    "score": 0.74,
+    "employee_id": "E016",
+    "event_ids": [
+      "l-00936",
+      "l-00955",
+      "l-00974",
+      "l-00993",
+      "l-01009"
+    ],
+    "first_seen": "2026-11-24T23:17:04+05:30",
+    "last_seen": "2026-11-24T23:21:10+05:30",
+    "title": "4 failed logins, then a success from outside",
+    "explanation": "The address 203.0.113.112 had never been used by any employee before this night."
+  },
+  {
+    "alert_id": "A-0011",
     "detector": "rule_repeated_unknown_domain",
     "detector_type": "rule",
     "severity": "medium",
     "score": 0.64,
-    "employee_id": "E023",
+    "employee_id": "E016",
     "event_ids": [
       "n-03332",
       "n-03354",
@@ -169,15 +188,15 @@
     "first_seen": "2026-11-24T23:40:05+05:30",
     "last_seen": "2026-11-28T23:40:44+05:30",
     "title": "5 nightly uploads to dropcrate.example",
-    "explanation": "Device D023 sent data to a domain that no other device uses, at nearly the same time each night."
+    "explanation": "Device D016 sent data to a domain that no other device uses, at nearly the same time each night."
   },
   {
-    "alert_id": "A-0011",
+    "alert_id": "A-0012",
     "detector": "autoencoder_sequence",
     "detector_type": "autoencoder",
     "severity": "medium",
     "score": 0.69,
-    "employee_id": "E023",
+    "employee_id": "E016",
     "event_ids": [
       "f-01229",
       "n-03376",
@@ -190,45 +209,45 @@
     "explanation": "The copy and upload pair repeats with a steady gap that the model did not see in normal days."
   },
   {
-    "alert_id": "A-0012",
+    "alert_id": "A-0013",
     "detector": "iforest_network_volume",
     "detector_type": "isolation_forest",
     "severity": "medium",
     "score": 0.55,
-    "employee_id": "E023",
+    "employee_id": "E016",
     "event_ids": [
       "n-03354",
       "n-03398"
     ],
     "first_seen": "2026-11-25T23:41:30+05:30",
     "last_seen": "2026-11-27T23:42:11+05:30",
-    "title": "Late-night outbound volume on D023",
+    "title": "Late-night outbound volume on D016",
     "explanation": "Outbound traffic after 23:00 was higher than on any other night for this device."
   },
   {
-    "alert_id": "A-0013",
+    "alert_id": "A-0014",
     "detector": "iforest_daily_profile",
     "detector_type": "isolation_forest",
     "severity": "low",
     "score": 0.31,
-    "employee_id": "E009",
+    "employee_id": "E020",
     "event_ids": [
       "p-00257"
     ],
     "first_seen": "2026-12-04T16:20:13+05:30",
     "last_seen": "2026-12-04T16:20:13+05:30",
-    "title": "Large print job by E009",
+    "title": "Large print job by E020",
     "explanation": "120 pages is high for this employee, but the document is public."
   },
   {
-    "alert_id": "A-0014",
+    "alert_id": "A-0015",
     "detector": "rule_new_location_login",
     "detector_type": "rule",
     "severity": "low",
     "score": 0.28,
     "employee_id": "E018",
     "event_ids": [
-      "l-01060"
+      "l-01125"
     ],
     "first_seen": "2026-12-11T21:47:50+05:30",
     "last_seen": "2026-12-11T21:47:50+05:30",
