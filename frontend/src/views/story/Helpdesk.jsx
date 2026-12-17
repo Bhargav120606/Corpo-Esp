@@ -30,7 +30,7 @@ export default function Helpdesk() {
           <p><span>Reported it</span><strong>1</strong></p>
         </div>
         <div className="intro-actions">
-          <a className="button button-main" href="#/os">Start investigation</a>
+          <a className="button button-main" href="#/office">Start investigation</a>
           <a className="button" href="#/start" aria-label="Back to all problem statements">&lt; Back</a>
         </div>
         <p className="intro-note">All people and data are made up. People who clicked are victims, not suspects.</p>
