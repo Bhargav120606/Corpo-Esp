@@ -6,6 +6,7 @@ import { createClient } from '../src/api.js';
 import { scoreCall } from '../src/demo/scoring.js';
 import { demoOfficeThoughts, getEmployeeBadge, inferAnswerCheck, OFFICE_COWORKERS, scriptedAnswer } from '../src/demo/suspects.js';
 import { CARD, clampTo, freeSpot, toggleString } from '../src/story/boardLayout.js';
+import { OFFICE_FACINGS, OFFICE_FRAME, officeActorFrame } from '../src/story/pixel/officeActors.js';
 import { detailedPortrait, portrait } from '../src/story/pixel/people.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../public/mock/${name}.json`, import.meta.url)));
@@ -84,4 +85,12 @@ test('office coworkers answer at the door with answer_check and confessional tho
   assert.ok(viaApi.some((t) => t.employee_id === 'E002'));
   assert.equal(portrait('E002', 'nervous').cells.length, 32 * 32);
   assert.equal(detailedPortrait('E002', 'nervous').cells.length, 72 * 92);
+  for (const eid of ['E001', 'E002', 'E003', 'E007', 'E016']) {
+    for (const facing of OFFICE_FACINGS) {
+      for (const step of [0, 1, 2, 3]) {
+        const frame = officeActorFrame(eid, facing, step);
+        assert.equal(frame.cells.length, OFFICE_FRAME.w * OFFICE_FRAME.h);
+      }
+    }
+  }
 });
