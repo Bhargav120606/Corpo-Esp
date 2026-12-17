@@ -24,6 +24,7 @@ from investigate.auth import (
 )
 from investigate.comments import add_comment, delete_comment, list_comments
 from investigate.evidence import verify_chain
+from investigate.loader import load_dataset
 from investigate.report import render_case_report
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -94,6 +95,10 @@ class AccuseRequest(BaseModel):
     evidence_ids: List[str] = []
     verified_chain: bool = False
     interviewed: bool = False
+
+
+class WarnRequest(BaseModel):
+    employee_ids: List[str] = []
 
 
 def _extract_bearer(authorization: Optional[str]) -> str:
@@ -392,4 +397,196 @@ def accuse_suspect(case_id: str, payload: AccuseRequest) -> Dict[str, Any]:
         evidence_ids=payload.evidence_ids,
         verified_chain=payload.verified_chain,
         interviewed=payload.interviewed,
+        quarantined_campaign_ids=_quarantined_ids(),
     )
+
+
+def _quarantined_ids() -> set[str]:
+    q_path = _output_dir() / "quarantine.json"
+    if not q_path.exists():
+        return set()
+    data = _read_json(q_path, default=[])
+    if isinstance(data, list):
+        return {str(x) for x in data}
+    if isinstance(data, dict):
+        return {str(k) for k, v in data.items() if v}
+    return set()
+
+
+def _campaigns_with_state() -> List[Dict[str, Any]]:
+    campaigns: List[Dict[str, Any]] = _read_json(_output_dir() / "campaigns.json", default=[])
+    q_ids = _quarantined_ids()
+    return [
+        {**c, "quarantined": bool(c.get("quarantined")) or (c.get("campaign_id") in q_ids)}
+        for c in campaigns
+    ]
+
+
+@app.get("/api/mail")
+def list_mail(employee_id: str = "", verdict: str = "") -> List[Dict[str, Any]]:
+    """List emails joined with email_meta.csv and output/mail_scores.json."""
+    dataset = load_dataset(_data_dir(), mail_scores_path=_output_dir() / "mail_scores.json")
+    emp_filter = employee_id.strip()
+    verdict_filter = verdict.strip().lower()
+
+    results: List[Dict[str, Any]] = []
+    for rec in dataset.email_events:
+        if emp_filter and rec.employee_id != emp_filter:
+            continue
+        score_info = dataset.mail_scores_by_id.get(rec.event_id, {})
+        item_verdict = str(score_info.get("verdict", "safe")).lower()
+        if verdict_filter and item_verdict != verdict_filter:
+            continue
+        meta = dataset.email_meta_by_id.get(rec.event_id, {})
+        results.append(
+            {
+                "event_id": rec.event_id,
+                "employee_id": rec.employee_id,
+                "timestamp": rec.timestamp_str,
+                "from_address": meta.get("from_address", ""),
+                "display_name": meta.get("display_name", ""),
+                "to_address": rec.raw_row.get("to_address", ""),
+                "subject": rec.raw_row.get("subject", ""),
+                "body_snippet": rec.raw_row.get("body_snippet", ""),
+                "risk": float(score_info.get("risk", 0.0)),
+                "verdict": item_verdict,
+            }
+        )
+    return results
+
+
+@app.get("/api/mail/{event_id}/inspect")
+def inspect_mail(event_id: str) -> Dict[str, Any]:
+    """Return full inspection detail for a single email event."""
+    dataset = load_dataset(_data_dir(), mail_scores_path=_output_dir() / "mail_scores.json")
+    rec = dataset.events_by_id.get(event_id)
+    if rec is None or rec.source != "email":
+        raise HTTPException(status_code=404, detail=f"Email '{event_id}' not found")
+
+    meta = dataset.email_meta_by_id.get(event_id, {})
+    score_info = dataset.mail_scores_by_id.get(event_id, {})
+    from_addr = meta.get("from_address", "")
+    sender_domain = from_addr.split("@", 1)[1].lower() if "@" in from_addr else ""
+    dom_row = dataset.domains_by_name.get(sender_domain, {})
+
+    campaigns = _campaigns_with_state()
+    linked_campaign_ids = [
+        c["campaign_id"]
+        for c in campaigns
+        if any(r.get("event_id") == event_id for r in c.get("recipients", []))
+    ]
+    cases: List[Dict[str, Any]] = _read_json(_output_dir() / "cases.json", default=[])
+    linked_case_ids = [
+        c["case_id"]
+        for c in cases
+        if any(ev.get("event_id") == event_id for ev in c.get("evidence", []))
+        or any(tl.get("event_id") == event_id for tl in c.get("timeline", []))
+    ]
+
+    return {
+        "event_id": event_id,
+        "employee_id": rec.employee_id,
+        "timestamp": rec.timestamp_str,
+        "to_address": rec.raw_row.get("to_address", ""),
+        "subject": rec.raw_row.get("subject", ""),
+        "body_snippet": rec.raw_row.get("body_snippet", ""),
+        "headers": {
+            "from_address": from_addr,
+            "display_name": meta.get("display_name", ""),
+            "reply_to": meta.get("reply_to", ""),
+            "spf": meta.get("spf", ""),
+            "dkim": meta.get("dkim", ""),
+        },
+        "link": {
+            "link_text": meta.get("link_text", ""),
+            "link_url": meta.get("link_url", ""),
+        },
+        "clicked": meta.get("clicked", "") in {"1", "true", "True"},
+        "clicked_at": meta.get("clicked_at", ""),
+        "reported": meta.get("reported", "") in {"1", "true", "True"},
+        "risk": float(score_info.get("risk", 0.0)),
+        "verdict": str(score_info.get("verdict", "safe")).lower(),
+        "signals": score_info.get("signals", []),
+        "domain_info": {
+            "domain": sender_domain,
+            "registered_date": dom_row.get("registered_date", ""),
+            "registrar": dom_row.get("registrar", ""),
+            "note_public": dom_row.get("note_public", ""),
+        },
+        "linked_campaign_ids": linked_campaign_ids,
+        "linked_case_ids": linked_case_ids,
+    }
+
+
+@app.get("/api/campaigns")
+def list_campaigns() -> List[Dict[str, Any]]:
+    """Return all phishing and impersonation campaigns."""
+    return _campaigns_with_state()
+
+
+@app.get("/api/campaigns/{campaign_id}")
+def get_campaign(campaign_id: str) -> Dict[str, Any]:
+    """Return a single campaign by ID."""
+    for camp in _campaigns_with_state():
+        if camp.get("campaign_id") == campaign_id:
+            return camp
+    raise HTTPException(status_code=404, detail=f"Campaign '{campaign_id}' not found")
+
+
+@app.post("/api/campaigns/{campaign_id}/quarantine")
+def quarantine_campaign(campaign_id: str) -> Dict[str, Any]:
+    """Mark a campaign as quarantined (idempotent, persisted to output/quarantine.json)."""
+    campaigns = _campaigns_with_state()
+    target = next((c for c in campaigns if c.get("campaign_id") == campaign_id), None)
+    if target is None:
+        raise HTTPException(status_code=404, detail=f"Campaign '{campaign_id}' not found")
+
+    out_dir = _output_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    q_ids = sorted(_quarantined_ids() | {campaign_id})
+    with (out_dir / "quarantine.json").open("w", encoding="utf-8") as fh:
+        json.dump(q_ids, fh, indent=2)
+
+    target["quarantined"] = True
+    camp_path = out_dir / "campaigns.json"
+    if camp_path.exists():
+        updated = [
+            {**c, "quarantined": c.get("campaign_id") in q_ids}
+            for c in campaigns
+        ]
+        with camp_path.open("w", encoding="utf-8") as fh:
+            json.dump(updated, fh, indent=2)
+
+    return target
+
+
+@app.post("/api/campaigns/{campaign_id}/warn")
+def warn_campaign_recipients(campaign_id: str, payload: WarnRequest) -> Dict[str, Any]:
+    """Record security awareness warnings for campaign recipients."""
+    campaigns = _campaigns_with_state()
+    target = next((c for c in campaigns if c.get("campaign_id") == campaign_id), None)
+    if target is None:
+        raise HTTPException(status_code=404, detail=f"Campaign '{campaign_id}' not found")
+
+    out_dir = _output_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    warn_path = out_dir / "warnings.json"
+    existing: Dict[str, List[str]] = {}
+    if warn_path.exists():
+        loaded = _read_json(warn_path, default={})
+        if isinstance(loaded, dict):
+            existing = {str(k): [str(x) for x in v] for k, v in loaded.items() if isinstance(v, list)}
+
+    current = set(existing.get(campaign_id, []))
+    added = [str(eid).strip() for eid in payload.employee_ids if str(eid).strip()]
+    current.update(added)
+    existing[campaign_id] = sorted(current)
+
+    with warn_path.open("w", encoding="utf-8") as fh:
+        json.dump(existing, fh, indent=2)
+
+    return {
+        "campaign_id": campaign_id,
+        "warned": len(added),
+        "total_warned": len(existing[campaign_id]),
+    }
