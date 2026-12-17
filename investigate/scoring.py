@@ -21,6 +21,7 @@ RESIGNATION_WINDOW_DAYS = 14
 RESIGNATION_BONUS = 0.15
 AFTER_HOURS_BONUS = 0.10
 SINGLE_LOW_ALERT_PENALTY = 0.20
+TAKEOVER_CONFIDENCE_PENALTY = 0.25
 
 WORK_HOUR_START = 9
 WORK_HOUR_END = 18
@@ -128,6 +129,7 @@ def _build_reasons(
 def score_persons_of_interest(
     case: CaseDraft,
     dataset: ForensicsDataset,
+    case_type: str = "insider_exfiltration",
 ) -> List[Dict[str, Any]]:
     """Compute confidence scores and reasons for each employee in ``case``."""
     case_start_date = parse_timestamp(case.first_seen).date()
@@ -175,8 +177,9 @@ def score_persons_of_interest(
             if len(emp_alerts) == 1 and str(emp_alerts[0].get("severity", "")).lower() == "low"
             else 0.0
         )
+        takeover_penalty = TAKEOVER_CONFIDENCE_PENALTY if case_type == "possible_account_takeover" else 0.0
 
-        raw_score = base + channel_bonus + resign_bonus + after_hours_bonus - low_penalty
+        raw_score = base + channel_bonus + resign_bonus + after_hours_bonus - low_penalty - takeover_penalty
         confidence = round(min(1.0, max(0.0, raw_score)), 2)
 
         reasons = _build_reasons(
@@ -187,6 +190,11 @@ def score_persons_of_interest(
             resign_days=resign_days,
             after_hours_count=after_hours_count,
         )
+        if case_type == "possible_account_takeover":
+            reasons.insert(
+                0,
+                "Account may have been taken over (suspicious login or phishing activity preceded exfiltration)",
+            )
 
         pois.append(
             {
