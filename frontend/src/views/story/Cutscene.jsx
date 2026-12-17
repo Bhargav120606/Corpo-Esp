@@ -23,6 +23,24 @@ const ACTS = [
   { pose: 'slam', mood: 'angry', text: '', wait: 1700 },
 ];
 
+const SEEN_KEY = 'branch_shield_cutscene_seen';
+
+function hasSeenCutscene() {
+  try {
+    return window.sessionStorage.getItem(SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markCutsceneSeen() {
+  try {
+    window.sessionStorage.setItem(SEEN_KEY, '1');
+  } catch {
+    // ignore storage errors
+  }
+}
+
 /** Problem statement 1 opens with the boss at his desk. A click, Space or Enter goes to the next line. */
 export default function Cutscene() {
   const [step, setStep] = useState(0);
@@ -30,10 +48,15 @@ export default function Cutscene() {
   const [text, done] = useTypewriter(act.text, { speed: LETTER_MS });
   const last = step === ACTS.length - 1;
 
+  const finish = useCallback(() => {
+    markCutsceneSeen();
+    window.location.replace('#/office'); // so Back goes to the first page
+  }, []);
+
   const next = useCallback(() => {
-    if (last) window.location.replace('#/office'); // so Back goes to the first page
+    if (last) finish();
     else setStep((n) => Math.min(n + 1, ACTS.length - 1));
-  }, [last]);
+  }, [last, finish]);
 
   // Every play starts fresh. Only the first score stays.
   const { mode } = useData();
@@ -44,6 +67,10 @@ export default function Cutscene() {
 
   useEffect(() => {
     setProblem('paper-cut');
+    if (hasSeenCutscene()) {
+      window.location.replace('#/office');
+      return;
+    }
     import('./Office.jsx'); // loads while he talks
   }, []);
 
@@ -78,10 +105,30 @@ export default function Cutscene() {
       {last && <p className="cut-bang" aria-hidden="true">BANG!</p>}
       {act.text && (
         <div className="cut-line">
-          <strong>Michael Scott</strong>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <strong>Michael Scott</strong>
+            <button
+              type="button"
+              className="button"
+              style={{ padding: '2px 10px', fontSize: 12 }}
+              onClick={(e) => { e.stopPropagation(); finish(); }}
+            >
+              Skip &gt;&gt;
+            </button>
+          </div>
           <p aria-hidden="true">{text}{!done && <span className="cursor" />}</p>
           <p className="sr-only" aria-live="polite">{act.text}</p>
         </div>
+      )}
+      {!act.text && (
+        <button
+          type="button"
+          className="button"
+          style={{ position: 'fixed', right: 16, top: 16, zIndex: 4 }}
+          onClick={(e) => { e.stopPropagation(); finish(); }}
+        >
+          Skip &gt;&gt;
+        </button>
       )}
     </main>
   );
