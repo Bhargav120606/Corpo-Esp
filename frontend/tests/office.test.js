@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
+import { register } from 'node:module';
 import test from 'node:test';
 
 // Phaser needs a browser. The layout of the office does not need Phaser.
-registerHooks({
-  resolve: (name, context, next) => (name === 'phaser'
-    ? { url: 'data:text/javascript,export class Scene {} export default {}', shortCircuit: true }
-    : next(name, context)),
-});
+// module.register also works on Node 20 (registerHooks needs Node 22 or newer).
+const loader = `export async function resolve(name, context, next) {
+  if (name === 'phaser') return { url: 'data:text/javascript,export class Scene {} export default {}', shortCircuit: true };
+  return next(name, context);
+}`;
+register(`data:text/javascript,${encodeURIComponent(loader)}`, import.meta.url);
 const { isBlocked, placeOf, PLACES, START, WORKERS } = await import('../src/story/scenes/OfficeScene.js');
 const { officeActorFrame } = await import('../src/story/pixel/officeActors.js');
 
