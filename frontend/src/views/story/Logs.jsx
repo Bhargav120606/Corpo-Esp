@@ -5,10 +5,12 @@ import { computerGuide } from '../../story/guide.js';
 import PEOPLE from '../../story/paperCut.json';
 import PersonList from '../../story/PersonList.jsx';
 import { addChecked, getChecked } from '../../story/problem.js';
+import PointOut from '../../story/PointOut.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import '../../styles/papercut.css';
 
 const DAY = formatDay(PEOPLE[0].logs[0].time);
+const CASE_ID = 'CASE-001';
 
 /** The computer of problem statement 1: pick a person, read their logs, then their emails. */
 export default function Logs() {
@@ -46,8 +48,8 @@ export default function Logs() {
           )}
           <div aria-live="polite">
             {!person && <p>No person picked yet.</p>}
-            {person && !emailsOpen && <LogTable logs={person.logs} />}
-            {person && emailsOpen && person.emails.map((m) => <Email key={m.id} mail={m} owner={person.name} />)}
+            {person && !emailsOpen && <LogTable logs={person.logs} owner={person.id} />}
+            {person && emailsOpen && person.emails.map((m) => <Email key={m.id} mail={m} owner={person.name} ownerId={person.id} />)}
           </div>
         </div>
         <BossGuide text={text} />
@@ -56,18 +58,26 @@ export default function Logs() {
   );
 }
 
-const LogTable = ({ logs }) => (
+const LogTable = ({ logs, owner }) => (
   <table>
     <thead><tr><th scope="col">Time</th><th scope="col">Type</th><th scope="col">What happened</th></tr></thead>
-    <tbody>{logs.map((l) => <tr key={l.id}><td>{formatTime(l.time).slice(0, 5)}</td><td>{l.kind}</td><td>{l.text}</td></tr>)}</tbody>
+    <tbody>
+      {logs.map((l) => (
+        <tr key={l.id}>
+          <td>{formatTime(l.time).slice(0, 5)}</td><td>{l.kind}</td>
+          <td>{l.text}<PointOut caseId={CASE_ID} employeeId={owner} item={l} /></td>
+        </tr>
+      ))}
+    </tbody>
   </table>
 );
 
-const Email = ({ mail, owner }) => (
+const Email = ({ mail, owner, ownerId }) => (
   <article className="logs-mail">
     <h2>{mail.subject}</h2>
     <p className="logs-mail-who"><span>{formatMoment(mail.time)}</span> From {mail.sent ? owner : mail.address} to {mail.sent ? mail.address : owner}</p>
     <p>{mail.text}</p>
     {mail.file && <p className="logs-mail-file">File: {mail.file}</p>}
+    <PointOut caseId={CASE_ID} employeeId={ownerId} item={mail} />
   </article>
 );

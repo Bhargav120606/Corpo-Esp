@@ -32,6 +32,7 @@ const STORY_VIEWS = {
   logs: Logs,
   helpdesk: Helpdesk,
   interview: lazy(() => import('./views/story/Interview.jsx')),
+  character: lazy(() => import('./views/story/CharacterDossier.jsx')),
   office: lazy(() => import('./views/story/Office.jsx')),
   os: lazy(() => import('./os/Desktop.jsx')),
   replay: lazy(() => import('./views/story/Replay.jsx')),

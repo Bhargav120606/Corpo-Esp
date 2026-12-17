@@ -1,4 +1,3 @@
-import db from '../../localDb.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { Empty, Resource } from '../../components/States.jsx';
@@ -10,9 +9,11 @@ import { formatMoment, formatTime, headline } from '../../format.js';
 import BossGuide from '../../story/BossGuide.jsx';
 import { doorCast } from '../../story/doorCast.js';
 import { askAboutEmail, askAboutLog, personFile } from '../../story/personFile.js';
+import PointOut from '../../story/PointOut.jsx';
 import { getProblem } from '../../story/problem.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
+import { answerPoints, suspicion } from '../../story/suspicion.js';
 import { useCase } from '../../story/useCase.js';
 import { useTypewriter } from '../../story/useTypewriter.js';
 import '../../styles/papercut.css';
@@ -62,13 +63,15 @@ const SLOT_COLOURS = ['#ff5470', '#36d6f2', '#86e35b', '#ffb52e'];
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const BRIEFED = 'branch_shield_briefed';
 
-// The cases whose black INVESTIGATION screen was shown, in the local database (table "game").
+// The cases whose black INVESTIGATION screen was shown in this browser session. A new session shows it again.
 function seenBriefing(caseId) {
-  db.adopt('game', 'briefed', BRIEFED);
-  return (db.get('game', 'briefed') ?? []).includes(caseId);
+  try { return JSON.parse(window.sessionStorage.getItem(BRIEFED) ?? '[]').includes(caseId); } catch { return false; }
 }
 function markBriefing(caseId) {
-  db.update('game', 'briefed', (seen) => [...new Set([...(seen ?? []), caseId])]);
+  try {
+    const seen = JSON.parse(window.sessionStorage.getItem(BRIEFED) ?? '[]');
+    window.sessionStorage.setItem(BRIEFED, JSON.stringify([...new Set([...seen, caseId])]));
+  } catch { /* storage is blocked: the briefing shows again next time */ }
 }
 
 /** Calls onDone on Enter, Space or Escape, unless a button or field has the focus. */
@@ -126,19 +129,41 @@ function Briefing({ c, cast, onDone }) {
 
 /** Everyone on the case, standing in a row. Pick one to call to the door. */
 function Crew({ c, cast }) {
+  const { client, refresh } = useData();
   const { progress } = useStory();
-  const chats = progress(c.case_id).chats;
+  const [reshuffling, setReshuffling] = useState(false);
+  const mine = progress(c.case_id);
+  const { chats } = mine;
   const talked = cast.filter((p) => chats[p.employee_id]?.length).length;
   const guided = c.case_id === 'CASE-001' && getProblem() === 'paper-cut';
+
+  async function handleReshuffle() {
+    if (!client?.reshuffleMystery || reshuffling) return;
+    setReshuffling(true);
+    try {
+      await client.reshuffleMystery();
+      refresh();
+    } finally {
+      setReshuffling(false);
+    }
+  }
+
   return (
     <section className={`lineup ${guided ? 'lineup-guided' : ''}`} aria-labelledby="lineup-title">
       <header className="lineup-head">
         <div>
-          <span className="lineup-kicker">{c.case_id} · Investigation</span>
+          <span className="lineup-kicker">
+            {c.case_id} · Investigation{c.mystery_seed ? ` · Seed ${c.mystery_seed}` : ''}
+          </span>
           <h2 id="lineup-title">Who do you want to question?</h2>
           <p>Pick someone. Their file comes first, then they come to the door.</p>
         </div>
         <span className="lineup-actions">
+          {c.case_id === 'CASE-MYSTERY' && (
+            <button type="button" className="button" disabled={reshuffling} onClick={handleReshuffle}>
+              {reshuffling ? 'Shuffling...' : 'Reshuffle Spy'}
+            </button>
+          )}
           <a className="button" href="#/office">Back to office</a>
           <a className={`button ${talked ? 'button-main' : ''}`} href={caseLink(c, 'decide')}>Decide the suspect ▸</a>
         </span>
@@ -147,7 +172,7 @@ function Crew({ c, cast }) {
         {cast.map((p, i) => {
           const badge = getEmployeeBadge(p.employee_id, p);
           const talked = (chats[p.employee_id] ?? []).length > 0;
-          const sus = p.isLead && Number.isFinite(p.confidence) ? Math.round(p.confidence * 100) : null;
+          const meter = suspicion(mine, p.employee_id);
           return (
             <li key={p.employee_id} style={{ '--slot': SLOT_COLOURS[i % SLOT_COLOURS.length], '--delay': `${i * 90}ms` }}>
               <a className={`crew ${p.isLead ? 'is-lead' : ''}`} href={caseLink(c, p.employee_id)} aria-label={`Question ${badge.name}, ${badge.role}`}>
@@ -162,15 +187,16 @@ function Crew({ c, cast }) {
                   </span>
                   <span className="crew-role">{badge.role}</span>
                   <span className="crew-meta">{p.employee_id} · {badge.department}</span>
-                  {sus !== null && (
-                    <span className="sus" aria-label={`Likely suspect: ${sus} percent`}>
-                      <span className="sus-label">Likely suspect</span>
-                      <span className="sus-bar"><i style={{ width: `${sus}%` }} /></span>
-                      <span className="sus-num">{sus}%</span>
-                    </span>
-                  )}
+                  <SusMeter meter={meter} />
                   <span className="crew-cta" aria-hidden="true">Question ▸</span>
                 </span>
+              </a>
+              <a
+                className="button"
+                href={`#/character/${encodeURIComponent(p.employee_id)}/${encodeURIComponent(c.case_id)}`}
+                style={{ display: 'block', textAlign: 'center', marginTop: '6px', padding: '4px 8px', fontSize: '12px' }}
+              >
+                Full Dossier ▸
               </a>
             </li>
           );
@@ -231,6 +257,7 @@ function IdDrop({ c, person, onDone }) {
       </div>
       <div className="id-drop-actions">
         <a className="button" href={caseLink(c)}>← Everyone</a>
+        <a className="button" href={`#/character/${encodeURIComponent(person.employee_id)}/${encodeURIComponent(c.case_id)}`}>Full Dossier</a>
         <button type="button" className="button button-main" onClick={onDone}>Call {badge.name.split(' ')[0]} in ▸</button>
       </div>
     </section>
@@ -254,6 +281,7 @@ function Room({ c, person, flagged }) {
   const hello = useMemo(() => greetingLine(id), [id]);
   const first = badge.name.split(' ')[0];
   const lastReply = lines.findLast((l) => l.role === 'suspect');
+  const gain = lastReply && answerPoints(lastReply); // a shaky answer adds to the meter
   const mood = waiting ? 'nervous' : lastReply?.mood ?? hello.mood;
   const asked = new Set(lines.filter((l) => l.role === 'investigator').map((l) => l.text));
   const firstFlagged = c.timeline.find((t) => flagged.has(t.event_id) && t.employee_id === id);
@@ -315,7 +343,7 @@ function Room({ c, person, flagged }) {
 
   return (
     <div className="meet">
-      <FilePanel badge={badge} person={person} file={file} asked={asked} busy={Boolean(waiting)} onAsk={ask} />
+      <FilePanel caseId={c.case_id} badge={badge} person={person} file={file} asked={asked} busy={Boolean(waiting)} onAsk={ask} />
 
       <section className="meet-main" aria-label={`Talking with ${badge.name}`}>
         <header className="door-bar">
@@ -335,6 +363,9 @@ function Room({ c, person, flagged }) {
             <Avatar id={id} mood={mood} size={300} detailed bare />
           </figure>
           <span className="meet-desk" aria-hidden="true" />
+          {!waiting && gain && (
+            <p key={lines.length} className="sus-gain" role="status">+{gain.points}% likely suspect · {gain.why}</p>
+          )}
           <StageLine
             key={waiting ?? onStage.guest}
             who={waiting ? 'You' : badge.name}
@@ -374,6 +405,18 @@ function Room({ c, person, flagged }) {
   );
 }
 
+/** The "Likely suspect" meter on a lineup card: 0% until the player points things out or gets shaky answers. */
+function SusMeter({ meter }) {
+  const why = meter.parts.length ? meter.parts.map((p) => `+${p.points}% ${p.why}`).join('\n') : 'Nothing pointed out yet';
+  return (
+    <span className={`sus ${meter.score ? '' : 'is-empty'}`} title={why} aria-label={`Likely suspect: ${meter.score} percent`}>
+      <span className="sus-label">Likely suspect</span>
+      <span className="sus-bar"><i style={{ width: `${meter.score}%` }} /></span>
+      <span className="sus-num">{meter.score}%</span>
+    </span>
+  );
+}
+
 /** The line being said, in a box at the bottom of the scene like the opening cutscene. A new answer types itself out. */
 function StageLine({ who, mood, text, typing }) {
   const [shown, done] = useTypewriter(text, { active: typing, speed: 22 });
@@ -386,7 +429,7 @@ function StageLine({ who, mood, text, typing }) {
 }
 
 /** Their emails and logs. Pick one to see it, then ask them about it. */
-function FilePanel({ badge, person, file, asked, busy, onAsk }) {
+function FilePanel({ caseId, badge, person, file, asked, busy, onAsk }) {
   const [tab, setTab] = useState(file.emails.length ? 'emails' : 'logs');
   const [open, setOpen] = useState(null);
   const items = tab === 'emails' ? file.emails : file.logs;
@@ -399,6 +442,12 @@ function FilePanel({ badge, person, file, asked, busy, onAsk }) {
           <strong>{badge.name}</strong>
           <span>{badge.role} · {badge.employee_id}</span>
           <span className="file-mail">{badge.email}</span>
+          <a
+            href={`#/character/${encodeURIComponent(person.employee_id)}/${encodeURIComponent(caseId)}`}
+            style={{ display: 'inline-block', marginTop: '4px', fontSize: '12px', fontWeight: 700, color: '#2b4d91' }}
+          >
+            Full Dossier ▸
+          </a>
         </div>
       </header>
 
@@ -437,6 +486,7 @@ function FilePanel({ badge, person, file, asked, busy, onAsk }) {
                   <button type="button" className="button button-main" disabled={busy} onClick={() => onAsk(q)}>
                     {tab === 'emails' ? (item.sent ? 'Ask why they sent it ▸' : 'Ask about it ▸') : 'Ask why ▸'}
                   </button>
+                  <PointOut caseId={caseId} employeeId={person.employee_id} item={item} />
                 </div>
               )}
             </li>

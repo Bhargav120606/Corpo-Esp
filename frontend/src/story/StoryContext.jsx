@@ -8,6 +8,7 @@ export const useStory = () => useContext(StoryContext);
 const EMPTY_CASE = {
   pins: [], // { key }, the evidence that the player relies on
   chats: {}, // employee_id -> [{ role, text, mood, source }]
+  flags: {}, // employee_id -> { itemId: { points, why } }, the emails and logs the player pointed out
   replayed: false,
   verified: false,
   interviewed: false,

@@ -7,7 +7,7 @@ import '../../styles/start.css';
 const PROBLEMS = [
   { name: 'Operation Paper Cut', topic: 'Who leaked the price plan?', href: '#/cutscene' },
   { name: 'The Fake Helpdesk', topic: 'Who sent the phishing email?', href: '#/helpdesk' },
-  { name: 'Classified', topic: 'Opens soon' },
+  { name: 'Mystery Spy', topic: 'Catch a random undercover mole', href: '#/interview/CASE-MYSTERY' },
   { name: 'Classified', topic: 'Opens soon' },
 ];
 
@@ -62,6 +62,9 @@ export default function Start() {
 function startOver() {
   if (!window.confirm('Start over? This forgets your saved game: cases, chats, mails read and links checked.')) return;
   db.reset();
+  try { // the opening cutscene and the INVESTIGATION screen play again too
+    ['branch_shield_cutscene_seen', 'branch_shield_briefed'].forEach((k) => window.sessionStorage.removeItem(k));
+  } catch { /* storage is blocked: nothing was kept */ }
   window.location.reload();
 }
 

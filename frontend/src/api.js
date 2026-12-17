@@ -121,6 +121,14 @@ const liveClient = {
       throw error;
     }
   },
+  agentProfile: (employeeId, caseId = 'default') =>
+    request(`${BASE}/api/agents/${encodeURIComponent(employeeId)}/profile?case_id=${encodeURIComponent(caseId)}`),
+  agentConversations: (caseId = 'default', employeeId = '') =>
+    listOrEmpty(`${BASE}/api/agents/conversations?case_id=${encodeURIComponent(caseId)}&employee_id=${encodeURIComponent(employeeId)}`),
+  converseAgents: (body = {}) =>
+    request(`${BASE}/api/agents/converse`, { method: 'POST', body, timeout: ANSWER_TIMEOUT }),
+  mysteryCase: () => request(`${BASE}/api/mystery`),
+  reshuffleMystery: () => request(`${BASE}/api/mystery/reshuffle`, { method: 'POST' }),
   accuse: (id, body) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/accuse`, { method: 'POST', body }),
   mail: () => listOrEmpty(`${BASE}/api/mail`),
   inspect: async (id) => normaliseInspect(await request(`${BASE}/api/mail/${encodeURIComponent(id)}/inspect`)),
@@ -131,7 +139,58 @@ const liveClient = {
 
 const mock = (name) => request(`${import.meta.env?.BASE_URL ?? '/'}mock/${name}.json`);
 
+const DEMO_MYSTERY_POOL = [
+  { employee_id: 'E007', name: 'Ryan Howard', dept: 'Sales', role: 'Sales Representative' },
+  { employee_id: 'E003', name: 'Jim Halpert', dept: 'Sales', role: 'Sales Representative' },
+  { employee_id: 'E009', name: 'Oscar Martinez', dept: 'Finance', role: 'Senior Accountant' },
+  { employee_id: 'E017', name: 'Kelly Kapoor', dept: 'IT', role: 'Systems Engineer' },
+];
+let demoMysteryIndex = 0;
+
+function buildDemoMysteryCase() {
+  const culprit = DEMO_MYSTERY_POOL[demoMysteryIndex % DEMO_MYSTERY_POOL.length];
+  const others = DEMO_MYSTERY_POOL.filter((p) => p.employee_id !== culprit.employee_id);
+  const cast = [culprit, ...others];
+  const h0 = '0'.repeat(64);
+  const h1 = 'a'.repeat(64);
+  const h2 = 'b'.repeat(64);
+  return {
+    case_id: 'CASE-MYSTERY',
+    title: 'Mystery Spy: Undercover pricing leak inside Scranton',
+    chapter_title: 'Mystery Spy: Catch the Undercover Mole',
+    case_type: 'insider_exfiltration',
+    narrative: `An encrypted pricing alert fired inside Scranton just after midnight. Four employees were active near the bid folder: ${cast.map((p) => p.name).join(', ')}. One exported confidential sheets to an unregistered USB.`,
+    severity: 'critical',
+    status: 'open',
+    summary: 'Offline Mystery Spy demo simulation.',
+    first_seen: '2026-12-12T01:42:18+05:30',
+    last_seen: '2026-12-12T02:08:41+05:30',
+    persons_of_interest: cast.map((p, idx) => ({
+      employee_id: p.employee_id,
+      name: p.name,
+      confidence: Number((0.79 - idx * 0.05).toFixed(2)),
+      reasons: idx === 0
+        ? ['Downloaded /sales/bids/scranton_pricing_matrix_v2.xlsx at 01:42', 'Mounted USB-MYST-409']
+        : ['Logged evening branch activity near closing time'],
+      note: 'Lead for human review, not a verdict.',
+    })),
+    alert_ids: [],
+    campaign_ids: [],
+    timeline: [
+      { timestamp: '2026-12-12T01:42:18+05:30', source: 'file_access', event_id: 'm-90004', employee_id: culprit.employee_id, description: 'Downloaded /sales/bids/scranton_pricing_matrix_v2.xlsx (confidential, 1980 KB)' },
+      { timestamp: '2026-12-12T01:55:04+05:30', source: 'usb', event_id: 'm-90005', employee_id: culprit.employee_id, description: 'USB copy on unregistered device USB-MYST-409 (3 files, 4.2 MB)' },
+    ],
+    evidence: [
+      { evidence_id: 'EV-M01', event_id: 'm-90004', source: 'file_access', sha256: h1, prev_hash: h0, summary: 'Downloaded confidential file at 01:42', key: true },
+      { evidence_id: 'EV-M02', event_id: 'm-90005', source: 'usb', sha256: h2, prev_hash: h1, summary: 'Copied bundle to unregistered USB-MYST-409', key: true },
+    ],
+    is_mystery: true,
+    mystery_seed: 4242 + demoMysteryIndex * 137,
+  };
+}
+
 const mockCase = async (id) => {
+  if (id === 'CASE-MYSTERY') return buildDemoMysteryCase();
   const found = (await mock('cases')).find((c) => c.case_id === id);
   if (!found) throw new ApiError(`There is no case called ${id}.`, 'http');
   return found;
@@ -251,8 +310,70 @@ const demoClient = {
     return scriptedAnswer(employee_id, question, history);
   },
   officeThoughts: async (id) => demoOfficeThoughts(id),
+  agentProfile: async (employeeId) => {
+    const story = await mock('story');
+    const char = (story.characters ?? []).find((c) => c.employee_id === employeeId) ?? {};
+    const entry = DEMO_MYSTERY_POOL.find((p) => p.employee_id === employeeId);
+    const name = char.name || entry?.name || `Employee ${employeeId}`;
+    return {
+      employee_id: employeeId,
+      name,
+      department: entry?.dept || 'Sales',
+      role: entry?.role || 'Staff Member',
+      device_id: `D${employeeId.slice(1)}`,
+      company_email: `${name.toLowerCase().replace(' ', '.')}@dundermifflin.example`,
+      personal_email: `${name.toLowerCase().replace(' ', '.')}@mailbox.example`,
+      status: employeeId === 'E007' ? 'resigned' : 'active',
+      resignation_date: employeeId === 'E007' ? '2026-12-06' : '',
+      bio: char.bio || `${name} works at the Scranton branch of Dunder Mifflin.`,
+      speaking_style: char.speaking_style || 'Natural Scranton workplace cadence.',
+      typical_day: char.typical_day || 'Handles branch accounts and daily operations.',
+      mission: 'Protect quarterly targets and survive Michael Scott hallway check-ins.',
+      traits: ['observant', 'scranton-vet', 'deadline-focused'],
+      allies: ['Dwight Schrute (E002)', 'Pam Beesly (E016)'],
+      rivals: ['PaperPlex'],
+      office_quirk: 'Glances toward the conference room whenever the shredder starts.',
+      mood: 'calm',
+      pressure: 10,
+      turns_seen: 0,
+      thought: 'Just trying to finish my real work while half the office whispers near the coffee pot.',
+      heard_rumors: ['Michael Scott praised the Sales team hustle after Scranton City Schools.', 'IT posted a Helpdesk link reminder.'],
+      admitted_facts: [],
+      events: [],
+      event_count: 0,
+      conversations: [
+        { speaker_id: 'E002', speaker_name: 'Dwight Schrute', listener_id: employeeId, listener_name: name, topic: 'after-hours server logs', line: 'I logged every badge swipe since 6 AM and that off-hours export looks suspicious.', mood: 'angry', source: 'scripted' },
+        { speaker_id: employeeId, speaker_name: name, listener_id: 'E002', listener_name: 'Dwight Schrute', topic: 'after-hours server logs', line: 'Relax Dwight, everyone on this floor stays late before a big Scranton bid.', mood: 'calm', source: 'scripted' },
+      ],
+    };
+  },
+  agentConversations: async () => [],
+  converseAgents: async ({ speaker_id = 'E002', listener_id = 'E007' } = {}) => ({
+    turns: [
+      { speaker_id, speaker_name: 'Dwight Schrute', listener_id, listener_name: listener_id, topic: 'branch audit', line: 'Tell me where your workstation backup went last night.', mood: 'angry', source: 'scripted' },
+      { speaker_id: listener_id, speaker_name: listener_id, listener_id: speaker_id, listener_name: 'Dwight Schrute', topic: 'branch audit', line: 'Check the shared drive before throwing binder clips at my desk, Dwight.', mood: 'calm', source: 'scripted' },
+    ],
+    conversations: [],
+  }),
+  mysteryCase: async () => buildDemoMysteryCase(),
+  reshuffleMystery: async () => {
+    demoMysteryIndex += 1;
+    return buildDemoMysteryCase();
+  },
   accuse: async (id, call) => {
     const c = await mockCase(id);
+    if (id === 'CASE-MYSTERY') {
+      const culprit = DEMO_MYSTERY_POOL[demoMysteryIndex % DEMO_MYSTERY_POOL.length];
+      const right = call.employee_id === culprit.employee_id && call.verdict === 'accuse';
+      return {
+        score: right ? 100 : 35,
+        outcome: right ? 'case_solved' : 'wrong_call',
+        correct_verdict: 'accuse',
+        contained: false,
+        feedback: [`Offline demo culprit was ${culprit.name} (${culprit.employee_id}).`],
+        mystery_culprit: culprit,
+      };
+    }
     return scoreCall(c, call, (c.campaign_ids ?? []).every((x) => demoQuarantined.has(x)));
   },
   mail: () => mock('mail'),

@@ -407,3 +407,20 @@
   .reveal-point-stage, .reveal-michael, .reveal-you, .reveal-flash, .reveal-people li { animation: none; transition: none; }
   .reveal-flash { display: none; }
 }
+
+/* The likely-suspect meter fills as the player points things out (story/suspicion.js) */
+.sus.is-empty .sus-label, .sus.is-empty .sus-num { color: #9a8350; }
+.sus-bar i { transition: width 500ms steps(10); }
+.point-out { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.point-out .button { padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+.point-out .button.is-on { color: #fff; background: #c2303a; }
+.point-gain { font-size: 12px; font-weight: 700; color: #b26a00; animation: gain-pop 420ms steps(4) both; }
+.point-gain.is-big { color: #c2303a; }
+.logs-screen .point-out { display: flex; margin-top: 8px; }
+.logs-screen .point-gain { color: #ffd24a; }
+.logs-screen .point-gain.is-big { color: #ff8a8a; }
+.logs-screen .logs-mail .point-gain { color: #b26a00; }
+.logs-screen .logs-mail .point-gain.is-big { color: #c2303a; }
+.sus-gain { position: absolute; left: 50%; bottom: 122px; z-index: 5; margin: 0; padding: 4px 12px; transform: translateX(-50%); font: 400 11px/1.6 var(--pixel); color: #fff; background: #c2303a; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); white-space: nowrap; animation: gain-pop 420ms steps(4) both; }
+@keyframes gain-pop { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .point-gain, .sus-gain { animation: none; } .sus-bar i { transition: none; } }

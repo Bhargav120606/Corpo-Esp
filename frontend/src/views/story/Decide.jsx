@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { getEmployeeBadge } from '../../demo/suspects.js';
 import { activityOf, checkDecision, NOBODY } from '../../story/decide.js';
+import { suspicion } from '../../story/suspicion.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import { useTypewriter } from '../../story/useTypewriter.js';
 import Reveal from './Reveal.jsx';
@@ -51,11 +52,16 @@ function BossCall({ onDone }) {
 
 /** Everyone around the coffee table, each with their likely-suspect score and what they did. */
 function CoffeeTable({ c, cast, back }) {
-  const { update } = useStory();
+  const { progress, update } = useStory();
   const [answer, setAnswer] = useState(null);
   const [picked, setPicked] = useState(null);
   const [revealing, setRevealing] = useState(false);
-  const top = Math.max(...cast.map((p) => (p.isLead ? p.confidence ?? 0 : 0)));
+  // The meter the player filled while investigating. With nothing pointed out yet, the case's own lead stands out.
+  const mine = progress(c.case_id);
+  const scores = Object.fromEntries(cast.map((p) => [p.employee_id, suspicion(mine, p.employee_id).score]));
+  const top = Math.max(0, ...Object.values(scores));
+  const leadTop = Math.max(...cast.map((p) => (p.isLead ? p.confidence ?? 0 : 0)));
+  const isObvious = (p) => (top > 0 ? scores[p.employee_id] === top : p.isLead && p.confidence === leadTop && leadTop > 0);
 
   function decide(id) {
     const next = checkDecision(c, id);
@@ -88,8 +94,8 @@ function CoffeeTable({ c, cast, back }) {
         <ul className="table-seats">
           {cast.map((p, i) => {
             const badge = getEmployeeBadge(p.employee_id, p);
-            const sus = p.isLead && Number.isFinite(p.confidence) ? Math.round(p.confidence * 100) : 0;
-            const obvious = p.isLead && p.confidence === top && top > 0;
+            const sus = scores[p.employee_id];
+            const obvious = isObvious(p);
             return (
               <li key={p.employee_id} style={{ '--seat': SEATS[i % SEATS.length], '--delay': `${i * 120}ms` }}>
                 <button
