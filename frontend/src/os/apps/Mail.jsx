@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Empty, Resource } from '../../components/States.jsx';
 import { useResource } from '../../DataContext.jsx';
 import { formatMoment } from '../../format.js';
+import { useOs } from '../OsContext.js';
+import { markMailRead } from '../mailReadStore.js';
 import { loadReports, saveReport } from '../reportStore.js';
 import SuspectDialog from './SuspectDialog.jsx';
 
@@ -15,6 +17,21 @@ const FIVE = [
   (m) => m.from_address === 'michael.scott@dundermifflin.example' && /^fwd:/i.test(m.subject ?? ''),
 ];
 
+export const FAKE_INTERN_MAIL = {
+  event_id: 'e-fake-intern',
+  employee_id: 'E003',
+  timestamp: '2026-12-09T09:15:00+05:30',
+  from_address: 'talent@dundermifflin-careers.example',
+  display_name: 'Dunder Mifflin Talent Group',
+  to_address: 'jim.halpert@dundermifflin.example',
+  subject: 'Your internship, you are hired! Confirm details now',
+  body_snippet:
+    'Congratulations from Dunder Mifflin Talent Group! Your internship is approved and you are hired. Please confirm your ID and bank details at dundermifflin-careers.example/onboard today.',
+  link_url: 'https://dundermifflin-careers.example/onboard',
+  risk: 0.94,
+  verdict: 'phishing',
+};
+
 export function pickFive(mails) {
   const chosen = [];
   for (const rule of FIVE) {
@@ -25,6 +42,9 @@ export function pickFive(mails) {
   for (const m of mails) {
     if (chosen.length >= FIVE.length) break;
     if (!chosen.includes(m)) chosen.push(m);
+  }
+  if (!chosen.some((m) => m.event_id === FAKE_INTERN_MAIL.event_id)) {
+    chosen.push(FAKE_INTERN_MAIL);
   }
   return chosen.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
 }
@@ -46,7 +66,10 @@ function Mailbox({ mails, params }) {
   const [reports, setReports] = useState(loadReports);
   const open = mails.find((m) => m.event_id === openId);
   const current = useRef(null);
-  useEffect(() => { current.current?.scrollIntoView({ block: 'nearest' }); }, [openId]);
+  useEffect(() => {
+    current.current?.scrollIntoView({ block: 'nearest' });
+    if (openId) markMailRead(openId);
+  }, [openId]);
 
   const submit = (report) => { setReports(saveReport(report)); };
 
@@ -80,8 +103,10 @@ function Mailbox({ mails, params }) {
 }
 
 function Reader({ mail: m, report, onSubmit, onBack }) {
-  const inspection = useResource((api) => api.inspect(m.event_id), [m.event_id]);
-  const link = inspection.data?.link_text || inspection.data?.link_url || '';
+  const os = useOs();
+  const isSynthetic = m.event_id === FAKE_INTERN_MAIL.event_id;
+  const inspection = useResource((api) => (isSynthetic ? Promise.resolve(null) : api.inspect(m.event_id)), [m.event_id, isSynthetic]);
+  const link = inspection.data?.link_text || inspection.data?.link_url || m.link_url || '';
   const [asking, setAsking] = useState(false);
   const [sent, setSent] = useState(false);
   const mailText = useMemo(() => ({
@@ -102,9 +127,14 @@ function Reader({ mail: m, report, onSubmit, onBack }) {
             <p className="soft">To {m.to_address}</p>
             <p className="soft">{formatMoment(m.timestamp)}</p>
           </div>
-          <button type="button" className="button button-main" data-guide="suspect" disabled={Boolean(report)} onClick={() => { setSent(false); setAsking(true); }}>
-            {report ? 'Reported' : 'Suspect'}
-          </button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className="button" onClick={() => os?.open?.('thor', { query: m.display_name || m.from_address })}>
+              Verify in Thor
+            </button>
+            <button type="button" className="button button-main" data-guide="suspect" disabled={Boolean(report)} onClick={() => { setSent(false); setAsking(true); }}>
+              {report ? 'Reported' : 'Suspect'}
+            </button>
+          </div>
         </div>
       </header>
       {sent && <p className="mail-sent" role="status">Report sent. Thank you, the security team will look at it.</p>}

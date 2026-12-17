@@ -2,6 +2,7 @@
 export const APPS = [
   { id: 'html', name: 'HTML Viewer', file: 'case-dossier.html', size: { w: 1080, h: 610 } },
   { id: 'mail', name: 'Mail', file: 'inbox.mbx', size: { w: 1120, h: 590 } },
+  { id: 'thor', name: 'Thor Browser', file: 'thor://search', size: { w: 1060, h: 600 } },
   { id: 'campaigns', name: 'Campaigns', file: 'campaigns.db', size: { w: 980, h: 580 } },
   { id: 'cases', name: 'Case Files', file: 'cases/', size: { w: 1080, h: 590 } },
   { id: 'locker', name: 'Evidence Locker', file: 'chain.sha256', size: { w: 980, h: 560 } },

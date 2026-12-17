@@ -7,6 +7,7 @@ const g = () => createGrid(24, 24);
 const ICONS = {
   html: () => g().box(1, 3, 22, 18, P.cream, P.ink).rect(2, 4, 20, 3, P.blue).rect(4, 5, 2, 1, P.yellow).rect(7, 5, 2, 1, P.cream).rect(5, 11, 2, 4, P.red).rect(7, 10, 2, 2, P.red).rect(7, 14, 2, 2, P.red).rect(11, 10, 2, 6, P.blue).rect(15, 10, 2, 2, P.red).rect(17, 11, 2, 4, P.red).rect(15, 14, 2, 2, P.red),
   mail: () => g().box(1, 5, 22, 15, P.cream, P.ink).rect(3, 7, 2, 2, P.red).rect(5, 9, 2, 2, P.red).rect(7, 11, 3, 2, P.red).rect(10, 12, 4, 2, P.red).rect(14, 11, 3, 2, P.red).rect(17, 9, 2, 2, P.red).rect(19, 7, 2, 2, P.red),
+  thor: () => g().oval(11, 11, 9, 9, P.blue).oval(11, 11, 6, 6, P.sky).rect(11, 4, 2, 7, P.yellow).rect(9, 10, 5, 2, P.yellow).rect(10, 12, 2, 7, P.yellow),
   campaigns: () => g().rect(11, 11, 2, 10, P.ink).box(3, 3, 18, 10, P.yellow, P.ink).rect(11, 5, 2, 4, P.red).rect(11, 10, 2, 1, P.red).rect(6, 20, 12, 2, P.ink),
   cases: () => g().box(2, 4, 10, 5, P.yellow, P.ink).box(2, 7, 20, 14, P.yellow, P.ink).rect(5, 11, 12, 1, P.ink).rect(5, 14, 9, 1, P.ink),
   locker: () => g().box(4, 1, 16, 21, P.slate, P.ink).box(6, 3, 12, 5, P.sky, P.ink).box(6, 9, 12, 5, P.sky, P.ink).box(6, 15, 12, 5, P.sky, P.ink).rect(10, 5, 4, 1, P.ink).rect(10, 11, 4, 1, P.ink).rect(10, 17, 4, 1, P.ink),

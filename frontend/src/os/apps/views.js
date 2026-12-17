@@ -4,11 +4,13 @@ import HtmlViewer from './HtmlViewer.jsx';
 import Mail from './Mail.jsx';
 import Notepad from './Notepad.jsx';
 import Terminal from './Terminal.jsx';
+import ThorBrowser from './ThorBrowser.jsx';
 import { BoardApp, CasesApp, InterviewApp, LockerApp, OfficeApp, ReplayApp, SecurityApp } from './wrappers.jsx';
 
 export const VIEWS = {
   html: HtmlViewer,
   mail: Mail,
+  thor: ThorBrowser,
   campaigns: Campaigns,
   cases: CasesApp,
   locker: LockerApp,

@@ -32,13 +32,19 @@ export default function PhaserStage({ scene: SceneClass, data, onReady, label, f
         width: w,
         height: h,
         pixelArt: true,
+        antialias: false,
+        roundPixels: true,
+        render: { pixelArt: true, antialias: false, roundPixels: true },
         banner: false,
         audio: { noAudio: true },
         input: { keyboard: false },
         backgroundColor: P.ink,
-        scale: { mode: Scale.NONE, zoom: zoom() },
+        scale: { mode: Scale.NONE, zoom: zoom(), autoRound: true },
       });
       game.events.once('ready', () => {
+        const canvas = game.canvas;
+        const ctx = canvas?.getContext?.('2d');
+        if (ctx) ctx.imageSmoothingEnabled = false;
         const scene = new SceneClass('main');
         scene.whenReady = () => !gone && latest.current.onReady?.(scene);
         game.scene.add('main', scene, true, latest.current.data);

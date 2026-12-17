@@ -8,18 +8,17 @@ const HEAD = { x: 12, y: 2, w: 48, h: 54 }; // the part of the 72x92 portrait th
 /** Pixel confessional portrait. Uses crisp 72x92 Office-style portrait when `detailed` or large. `head` shows only the face of that portrait, dot for dot. `bare` leaves out the window backdrop. */
 export default function Avatar({ id, mood, size = 72, detailed = false, head = false, bare = false, className = '' }) {
   const ref = useRef(null);
-  const useHiRes = head || detailed || size >= 96;
-  const w = head ? HEAD.w : useHiRes ? 72 : 32;
-  const h = head ? HEAD.h : useHiRes ? 92 : 32;
+  const useHiRes = true;
+  const w = head ? HEAD.w : 72;
+  const h = head ? HEAD.h : 92;
   const cssWidth = head ? HEAD.w : size;
-  const cssHeight = head ? HEAD.h : useHiRes ? Math.round(size * (92 / 72)) : size;
+  const cssHeight = head ? HEAD.h : Math.round(size * (92 / 72));
 
   useEffect(() => {
     const ctx = ref.current.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, w, h);
-    const grid = useHiRes
-      ? detailedPortrait(id, mood, castSpec(id), { backdrop: !bare })
-      : portrait(id, mood, castSpec(id));
+    const grid = detailedPortrait(id, mood, castSpec(id), { backdrop: !bare });
     ctx.drawImage(toCanvas(grid), head ? -HEAD.x : 0, head ? -HEAD.y : 0);
   }, [id, mood, head, bare, useHiRes, w, h]);
 
@@ -29,7 +28,7 @@ export default function Avatar({ id, mood, size = 72, detailed = false, head = f
       className={`avatar ${className}`.trim()}
       width={w}
       height={h}
-      style={{ width: cssWidth, height: cssHeight }}
+      style={{ width: cssWidth, height: cssHeight, imageRendering: 'pixelated' }}
       aria-hidden="true"
     />
   );

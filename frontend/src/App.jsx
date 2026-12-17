@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import Header from './components/Header.jsx';
+import LevelAudio from './components/LevelAudio.jsx';
 import { Empty, Loading } from './components/States.jsx';
 import Window from './components/Window.jsx';
 import { StoryProvider } from './story/StoryContext.jsx';
@@ -52,6 +53,7 @@ export default function App() {
 
   return (
     <StoryProvider>
+      <LevelAudio route={route} />
       {StoryView
         ? <Suspense fallback={opening}><StoryView key={route.view === 'os' ? 'os' : `${route.view}:${route.id}`} route={route} /></Suspense>
         : <Classic view={route.view}>{View && <View route={route} />}</Classic>}
