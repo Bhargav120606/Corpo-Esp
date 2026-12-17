@@ -45,3 +45,12 @@ Operation Paper Cut: see [docs/STORY.md](../docs/STORY.md). `story.py` writes `d
 `stance` and `secret` for the 5 involved people, for the AI suspect agent only). Clue emails (PaperPlex recruiter, PaperPlex
 "Scranton numbers", phishing and helpdesk-domain connection) are part of each case's `event_ids`, and
 `ground_truth.json` carries `story_role` (insider, victim, decoy).
+
+## CP2: mail layer
+
+`mail.py` runs after all CP1 generation with its own RNG (seed * 1000 + 2), so every old row and id stays identical. It appends
+61 rows to `emails.csv` (ids continue after the highest existing id) and writes `email_meta.csv` (one row per email, join key
+`event_id`). `domains.py` writes `domains.csv`. `story2.py` adds chapter 2 to `story.json`. `ground_truth.json` gains `P-1`,
+`P-2`, `P-D1`, `P-D2`, `P-D3`. Details: [docs/CONTRACT.md](../docs/CONTRACT.md) section 6 and [docs/STORY.md](../docs/STORY.md).
+Tests: `python -m pytest datagen/tests`.
+

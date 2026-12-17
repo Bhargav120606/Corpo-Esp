@@ -633,5 +633,106 @@
       "n-16831"
     ],
     "description": "The nightly approved backup is unusually large one night (1.5 GB) but goes to the approved backup domain."
+  },
+  {
+    "case_id": "P-1",
+    "is_decoy": false,
+    "story_role": "phishing_campaign",
+    "culprit_employee_id": null,
+    "method": "phishing campaign from look-alike domain",
+    "event_ids": [
+      "e-15523",
+      "e-22759",
+      "e-22760",
+      "e-22761",
+      "e-22762",
+      "e-22763",
+      "e-22764",
+      "e-22765"
+    ],
+    "email_event_ids": [
+      "e-15523",
+      "e-22759",
+      "e-22760",
+      "e-22761",
+      "e-22762",
+      "e-22763",
+      "e-22764",
+      "e-22765"
+    ],
+    "clicked_employee_ids": [
+      "E016",
+      "E014"
+    ],
+    "reported_employee_ids": [
+      "E018"
+    ],
+    "description": "Fake IT email 'Your password expires today, verify now' from it-support@dundermifflin-helpdesk.example to 8 employees on 4 Dec. Display name 'IT Support', SPF and DKIM fail, link text shows the real domain but the url goes to the look-alike. Two employees clicked (E016, E014), one reported (E018). Clickers are victims to support."
+  },
+  {
+    "case_id": "P-2",
+    "is_decoy": false,
+    "story_role": "impersonation",
+    "culprit_employee_id": null,
+    "method": "CEO fraud from look-alike domain",
+    "event_ids": [
+      "e-22771"
+    ],
+    "email_event_ids": [
+      "e-22771"
+    ],
+    "clicked_employee_ids": [],
+    "reported_employee_ids": [
+      "E013"
+    ],
+    "description": "On 8 Dec a mail with display name 'Michael Scott' from michael.scott@dundermifflin-corp.example urgently asks finance employee E013 for the Scranton bid file. Reply-to is a second look-alike address. SPF and DKIM fail. The file was not sent and the mail was reported."
+  },
+  {
+    "case_id": "P-D1",
+    "is_decoy": true,
+    "story_role": "decoy",
+    "culprit_employee_id": null,
+    "method": "real internal IT notice with urgency words",
+    "event_ids": [
+      "e-22757"
+    ],
+    "email_event_ids": [
+      "e-22757"
+    ],
+    "clicked_employee_ids": [],
+    "reported_employee_ids": [],
+    "description": "Genuine maintenance notice from it-support@dundermifflin.example, SPF and DKIM pass, link matches the company domain."
+  },
+  {
+    "case_id": "P-D2",
+    "is_decoy": true,
+    "story_role": "decoy",
+    "culprit_employee_id": null,
+    "method": "real vendor newsletter with sales wording",
+    "event_ids": [
+      "e-22768"
+    ],
+    "email_event_ids": [
+      "e-22768"
+    ],
+    "clicked_employee_ids": [],
+    "reported_employee_ids": [],
+    "description": "StaplerCo newsletter with 'Limited time offer' wording, SPF and DKIM pass, link matches the sender domain."
+  },
+  {
+    "case_id": "P-D3",
+    "is_decoy": true,
+    "story_role": "decoy",
+    "culprit_employee_id": null,
+    "method": "real forward with nickname display name",
+    "event_ids": [
+      "e-22775"
+    ],
+    "email_event_ids": [
+      "e-22775"
+    ],
+    "clicked_employee_ids": [],
+    "reported_employee_ids": [],
+    "description": "Real forward from Michael's correct address with the display name 'Mike (Regional Manager)'. Name differs, address is right, SPF and DKIM pass."
   }
 ]

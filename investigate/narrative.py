@@ -43,10 +43,18 @@ def _dominant_channel(case: CaseDraft, dataset: ForensicsDataset) -> str:
     return "other"
 
 
-def _build_chapter_title(case: CaseDraft, case_type: str, dataset: ForensicsDataset) -> str:
+def _build_chapter_title(
+    case: CaseDraft,
+    case_type: str,
+    dataset: ForensicsDataset,
+    linked_campaigns: List[Dict[str, Any]] | None = None,
+) -> str:
     """Generate a chapter title such as 'Case 001: The 2 AM Download'."""
     num = case.case_id.split("-")[-1] if "-" in case.case_id else case.case_id
     prefix = f"Case {num}"
+
+    if case_type == "phishing_victim":
+        return f"{prefix}: The Phishing Lure"
 
     if case_type == CASE_TYPE_TAKEOVER:
         return f"{prefix}: The Compromised Account"
@@ -228,15 +236,39 @@ def _polish_with_llm(template_text: str) -> str:
         return template_text
 
 
+def _build_phishing_paragraph(
+    emp_name: str,
+    linked_campaigns: List[Dict[str, Any]],
+) -> str:
+    """Generate a Chapter 2 paragraph framing the phishing recipient as a victim."""
+    camp = linked_campaigns[0]
+    sender = camp.get("sender", "an external look-alike address")
+    subject = camp.get("subject", "a spoofed request")
+    first_seen = camp.get("first_seen", "")
+    dom_note = camp.get("domain_info", {}).get("note_public", "").strip()
+    note_clause = f" Domain records show: {dom_note}." if dom_note else ""
+    return (
+        f"Chapter 2 traces the entry point back to {first_seen}, when a deceptive email "
+        f'from {sender} ("{subject}") landed in {emp_name}\'s inbox.{note_clause} '
+        f"{emp_name} clicked the link, making them a victim of social engineering who "
+        f"needs support and awareness rather than blame."
+    )
+
+
 def build_narrative(
     case: CaseDraft,
     case_type: str,
     dataset: ForensicsDataset,
     pois: List[Dict[str, Any]],
     evidence: List[Dict[str, Any]],
+    linked_campaigns: List[Dict[str, Any]] | None = None,
 ) -> Tuple[str, str]:
     """Return ``(chapter_title, narrative)`` for ``case``."""
-    chapter_title = _build_chapter_title(case, case_type, dataset)
+    chapter_title = _build_chapter_title(case, case_type, dataset, linked_campaigns)
     template_text = _template_narrative(case, case_type, dataset, pois, evidence)
+    if linked_campaigns:
+        emp_id = case.employee_ids[0] if case.employee_ids else "Unknown"
+        emp_name = get_employee_name(dataset, emp_id)
+        template_text = f"{template_text}\n\n{_build_phishing_paragraph(emp_name, linked_campaigns)}"
     narrative = _polish_with_llm(template_text)
     return chapter_title, narrative
