@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { copyText } from '../copyText.js';
 import { useData } from '../DataContext.jsx';
 import { plural, sourceLabel } from '../format.js';
 import { usePaged } from './ShowMore.jsx';
@@ -24,12 +25,7 @@ export default function EvidenceChain({ caseId, evidence }) {
   }
 
   async function copy(item) {
-    try {
-      await navigator.clipboard.writeText(item.sha256);
-      setCopied({ id: item.evidence_id, ok: true });
-    } catch {
-      setCopied({ id: item.evidence_id, ok: false }); // blocked outside localhost or https
-    }
+    setCopied({ id: item.evidence_id, ok: await copyText(item.sha256) });
   }
 
   function goTo(id) {
@@ -77,8 +73,8 @@ export default function EvidenceChain({ caseId, evidence }) {
                 <td className="nowrap">
                   <button type="button" className="hash" title={e.sha256} onClick={() => copy(e)}
                     aria-label={`Copy the full hash of ${e.evidence_id}`}>{e.sha256.slice(0, 8)}</button>
-                  <span className="copy-note" role="status">
-                    {copied?.id === e.evidence_id && (copied.ok ? 'Copied' : 'Copy blocked')}
+                  <span className={`copy-note ${copied?.ok === false ? 'text-bad' : ''}`} role="status">
+                    {copied?.id === e.evidence_id && (copied.ok ? 'Copied' : 'Copy failed')}
                   </span>
                 </td>
                 <td className="nowrap">
