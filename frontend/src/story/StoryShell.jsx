@@ -5,7 +5,7 @@ import { useNav } from '../nav.js';
 import { useStory } from './StoryContext.jsx';
 
 /** The frame around every story screen: where you are, your score, and the way back to the classic view. ShieldOS windows bring their own frame. */
-export default function StoryShell({ caseId, title, children }) {
+export default function StoryShell({ caseId, title, children, simple = false }) {
   const { mode, forceDemo, setForceDemo } = useData();
   const { currentCase, setCurrentCase, score, closed } = useStory();
   useEffect(() => {
@@ -20,14 +20,14 @@ export default function StoryShell({ caseId, title, children }) {
       <header className="hud">
         <a className="hud-home" href="#/office">Detective office</a>
         <h1>{title}</h1>
-        <dl>
+        {!simple && <dl>
           <div><dt>Case</dt><dd>{active ?? 'none yet'}</dd></div>
           <div><dt>Closed</dt><dd>{closed}</dd></div>
           <div><dt>Score</dt><dd>{score}</dd></div>
-        </dl>
+        </dl>}
         <div className="hud-right">
-          {mode === 'live' && <span>Live <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Use demo</button></span>}
-          {mode === 'demo' && <span>Demo data{forceDemo && <> <button type="button" className="link-button" onClick={() => setForceDemo(false)}>Use live</button></>}</span>}
+          {!simple && mode === 'live' && <span>Live <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Use demo</button></span>}
+          {!simple && mode === 'demo' && <span>Demo data{forceDemo && <> <button type="button" className="link-button" onClick={() => setForceDemo(false)}>Use live</button></>}</span>}
           <HomeLink />
         </div>
       </header>
