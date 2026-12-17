@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# Node
+node_modules/
+frontend/dist/
+# Secrets
+.env
+# OS / editor
+.DS_Store
+Prompt-*.md
