@@ -3,7 +3,7 @@ import { Empty, Resource } from '../../components/States.jsx';
 import { useResource } from '../../DataContext.jsx';
 import { formatMoment } from '../../format.js';
 import { useOs } from '../OsContext.js';
-import { markMailRead } from '../mailReadStore.js';
+import { loadUserSpam, markMailRead, onUserSpamChange, saveUserSpam } from '../mailReadStore.js';
 import { loadReports, saveReport } from '../reportStore.js';
 import SuspectDialog from './SuspectDialog.jsx';
 
@@ -61,9 +61,37 @@ export default function Mail({ params }) {
   );
 }
 
+export function analyzeMail(m) {
+  const from = String(m.from_address || '').toLowerCase();
+  const domain = from.includes('@') ? from.split('@')[1] : '';
+  const text = `${m.subject || ''} ${m.body_snippet || ''}`.toLowerCase();
+  const reasons = [];
+
+  if (domain && domain.includes('dundermifflin') && domain !== 'dundermifflin.example') {
+    reasons.push(`Look-alike domain: ${domain}`);
+  }
+  if (/you are hired|bank details|password expires|verify now/.test(text)) {
+    reasons.push('Suspicious urgency or credential/bank lure');
+  }
+  if (m.verdict === 'phishing' || m.verdict === 'impersonation') {
+    reasons.push(`Flagged by Mail Shield (${m.verdict})`);
+  }
+  return { isSpam: reasons.length > 0, reasons };
+}
+
 function Mailbox({ mails, params }) {
+  const [folder, setFolder] = useState('inbox');
   const [openId, setOpenId] = useState(params.id ?? null);
   const [reports, setReports] = useState(loadReports);
+  const [spamMap, setSpamMap] = useState(loadUserSpam);
+
+  useEffect(() => onUserSpamChange(() => setSpamMap(loadUserSpam())), []);
+
+  const isSpamMail = (m) => Boolean(spamMap[m.event_id] || reports[m.event_id]);
+  const inboxMails = useMemo(() => mails.filter((m) => !isSpamMail(m)), [mails, spamMap, reports]);
+  const spamMails = useMemo(() => mails.filter((m) => isSpamMail(m)), [mails, spamMap, reports]);
+  const visible = folder === 'spam' ? spamMails : inboxMails;
+
   const open = mails.find((m) => m.event_id === openId);
   const current = useRef(null);
   useEffect(() => {
@@ -71,38 +99,63 @@ function Mailbox({ mails, params }) {
     if (openId) markMailRead(openId);
   }, [openId]);
 
-  const submit = (report) => { setReports(saveReport(report)); };
+  const submit = (report) => {
+    setReports(saveReport(report));
+    const next = { ...loadUserSpam(), [report.event_id]: true };
+    saveUserSpam(next);
+    setSpamMap(next);
+  };
+
+  const toggleSpam = (eventId, toSpam) => {
+    const next = { ...loadUserSpam(), [eventId]: toSpam };
+    saveUserSpam(next);
+    setSpamMap(next);
+    setFolder(toSpam ? 'spam' : 'inbox');
+  };
 
   return (
     <div className={`mail ${open ? 'mail-reading' : ''}`}>
       <div className="mail-side">
         <div className="mail-folders" role="group" aria-label="Folders">
-          <button type="button" aria-pressed="true">Inbox <span>{mails.length}</span></button>
+          <button type="button" aria-pressed={folder === 'inbox'} onClick={() => setFolder('inbox')}>
+            Inbox <span>{inboxMails.length}</span>
+          </button>
+          <button type="button" aria-pressed={folder === 'spam'} onClick={() => setFolder('spam')}>
+            Spam <span>{spamMails.length}</span>
+          </button>
         </div>
         <div className="mail-list">
-          <ul aria-label="Emails">
-            {mails.map((m) => (
-              <li key={m.event_id}>
-                <button type="button" ref={m.event_id === openId ? current : null} aria-current={m.event_id === openId ? 'true' : undefined} onClick={() => setOpenId(m.event_id)}>
-                  <span className="mail-row"><strong>{m.display_name || m.from_address}</strong><time>{formatMoment(m.timestamp)}</time></span>
-                  <span className="mail-subject">{m.subject || '(no subject)'}</span>
-                  <span className="mail-row"><span className="mail-to">To {m.to_address}</span>{reports[m.event_id] && <span className="chip chip-unknown">Reported</span>}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {visible.length === 0 ? (
+            <Empty>{folder === 'spam' ? 'No spam emails.' : 'Inbox is clear.'}</Empty>
+          ) : (
+            <ul aria-label="Emails">
+              {visible.map((m) => (
+                <li key={m.event_id}>
+                  <button type="button" ref={m.event_id === openId ? current : null} aria-current={m.event_id === openId ? 'true' : undefined} onClick={() => setOpenId(m.event_id)}>
+                    <span className="mail-row"><strong>{m.display_name || m.from_address}</strong><time>{formatMoment(m.timestamp)}</time></span>
+                    <span className="mail-subject">{m.subject || '(no subject)'}</span>
+                    <span className="mail-row">
+                      <span className="mail-to">To {m.to_address}</span>
+                      {reports[m.event_id] && <span className="chip chip-unknown">Reported</span>}
+                      {!reports[m.event_id] && spamMap[m.event_id] && <span className="chip chip-high">Spam</span>}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
       <div className="mail-main">
         {open
-          ? <Reader key={open.event_id} mail={open} report={reports[open.event_id]} onSubmit={submit} onBack={() => setOpenId(null)} />
+          ? <Reader key={open.event_id} mail={open} isSpam={isSpamMail(open)} report={reports[open.event_id]} onToggleSpam={toggleSpam} onSubmit={submit} onBack={() => setOpenId(null)} />
           : <Empty>Pick an email to read it.</Empty>}
       </div>
     </div>
   );
 }
 
-function Reader({ mail: m, report, onSubmit, onBack }) {
+function Reader({ mail: m, isSpam, report, onToggleSpam, onSubmit, onBack }) {
   const os = useOs();
   const isSynthetic = m.event_id === FAKE_INTERN_MAIL.event_id;
   const inspection = useResource((api) => (isSynthetic ? Promise.resolve(null) : api.inspect(m.event_id)), [m.event_id, isSynthetic]);
@@ -127,9 +180,12 @@ function Reader({ mail: m, report, onSubmit, onBack }) {
             <p className="soft">To {m.to_address}</p>
             <p className="soft">{formatMoment(m.timestamp)}</p>
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="button" onClick={() => os?.open?.('thor', { query: m.display_name || m.from_address })}>
               Verify in Thor
+            </button>
+            <button type="button" className="button" onClick={() => onToggleSpam(m.event_id, !isSpam)}>
+              {isSpam ? 'Not Spam' : 'Mark Spam'}
             </button>
             <button type="button" className="button button-main" data-guide="suspect" disabled={Boolean(report)} onClick={() => { setSent(false); setAsking(true); }}>
               {report ? 'Reported' : 'Suspect'}
