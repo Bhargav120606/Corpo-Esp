@@ -57,6 +57,8 @@ export const PLACES = [
   { id: 'computer', name: 'COMPUTER', x: 12, y: 86, draw: art.bossDesk, spot: { x: 43, y: 128 }, tag: 72, depth: 118 },
 ];
 export const START = { x: 122, y: 180 };
+// Where Michael stood when the office was last left, so coming back from the Board puts him in the same place.
+let lastSpot = null;
 
 export const isBlocked = (x, y) => x < 12 || x > ROOM.w - 12 || y < WALL + 10 || y > FRONT - 2
   || SOLID.some((s) => x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
@@ -104,9 +106,15 @@ export default class OfficeScene extends Scene {
     }
 
     this.workers = WORKERS.map((worker) => this.seat(worker));
-    this.hero = makeOfficeSprite(this, 'E001').setPosition(START.x, START.y);
-    this.facing = 'down';
-    idleOffice(this.hero, 'down');
+    const spot = lastSpot ?? { ...START, facing: 'down' };
+    this.hero = makeOfficeSprite(this, 'E001').setPosition(spot.x, spot.y);
+    this.at = { x: spot.x, y: spot.y };
+    this.facing = spot.facing;
+    idleOffice(this.hero, this.facing);
+
+    // A small sign over the player's head for two seconds, so you can find yourself.
+    this.you = label(this, spot.x, spot.y - 50, 'YOU', { fill: P.cream, colour: P.ink }).setDepth(302);
+    this.time.delayedCall(2000, () => { this.you?.destroy(); this.you = null; });
 
     let beat = 0;
     this.time.addEvent({ delay: 180, loop: true, callback: () => { beat += 1; this.busy.forEach((act) => act(beat)); } });
@@ -198,6 +206,8 @@ export default class OfficeScene extends Scene {
       idleOffice(this.hero, this.facing);
     }
     this.hero.setDepth(this.hero.y);
+    lastSpot = { x: this.hero.x, y: this.hero.y, facing: this.facing };
+    if (this.you) this.you.setPosition(Math.round(Math.max(7, this.hero.x - this.you.width / 2)), this.hero.y - 50);
     this.look();
     this.greet();
   }
