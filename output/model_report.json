@@ -1,0 +1,11 @@
+{
+  "backend": "pytorch_cpu",
+  "architecture": "11-16-6-16-11",
+  "epochs": 60,
+  "seed": 42,
+  "total_rows": 892,
+  "train_rows": 802,
+  "final_loss": 0.612665,
+  "threshold": 101.409234,
+  "flagged_rows": 9
+}
