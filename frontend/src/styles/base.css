@@ -93,3 +93,9 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Exit to Homepage */
+.home-link { padding: 5px 14px; white-space: nowrap; }
+.home-float { position: fixed; z-index: 50; top: 12px; right: 14px; }
+.tabs .home-link { margin-left: 8px; }
+.hud .home-link { margin-left: 4px; }

@@ -1,4 +1,5 @@
 import { useData } from '../DataContext.jsx';
+import HomeLink from './HomeLink.jsx';
 
 const TABS = [['overview', 'Overview'], ['cases', 'Cases'], ['alerts', 'Alerts']];
 
@@ -21,6 +22,7 @@ export default function Header({ view }) {
             ))}
             <a href="#/office" className="tab tab-story">Detective office</a>
             <a href="#/os" className="tab tab-story">ShieldOS</a>
+            <HomeLink />
           </nav>
         </div>
       </header>

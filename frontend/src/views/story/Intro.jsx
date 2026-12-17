@@ -1,3 +1,4 @@
+import HomeLink from '../../components/HomeLink.jsx';
 import { useResource } from '../../DataContext.jsx';
 import { Loading } from '../../components/States.jsx';
 import { besideMemo } from '../../story/besideMemo.js';
@@ -22,6 +23,7 @@ export default function Intro() {
   const story = useResource((api) => api.story());
   return (
     <main className="intro">
+      <HomeLink floating />
       <PixelScene make={makePoster} />
       {story.status === 'loading' ? <Loading what="the case" /> : <Briefing story={story.data?.hook ? story.data : FALLBACK} />}
     </main>

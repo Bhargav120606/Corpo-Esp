@@ -1,3 +1,4 @@
+import HomeLink from '../../components/HomeLink.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { createBossRoom, SHOT } from '../../story/pixel/bossRoom.js';
 import PixelScene from '../../story/PixelScene.jsx';
@@ -61,6 +62,7 @@ export default function Cutscene() {
   return (
     <main className={`cut ${last ? 'cut-end' : ''}`} onClick={next}>
       <PixelScene make={make} />
+      <HomeLink floating />
       <a className="button cut-back" href="#/start" aria-label="Back to all problem statements" onClick={(e) => e.stopPropagation()}>&lt; Back</a>
       {act.stock && <Stock fallen={act.stock === 'after'} />}
       {last && <p className="cut-bang" aria-hidden="true">BANG!</p>}
