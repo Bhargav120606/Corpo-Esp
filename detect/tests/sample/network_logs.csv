@@ -1,0 +1,6 @@
+event_id,timestamp,device_id,src_ip,dst_ip,dst_domain,bytes_out,protocol,port
+n-00001,2026-12-01T01:10:00+05:30,D001,10.20.1.11,10.20.99.5,backup.dundermifflin.example,150000000,SFTP,22
+n-00002,2026-12-01T14:00:00+05:30,D002,10.20.1.12,140.82.121.4,github.com,5200000,HTTPS,443
+n-00003,2026-12-02T01:10:00+05:30,D004,10.20.1.14,10.20.99.5,backup.dundermifflin.example,120000000,SFTP,22
+n-00004,2026-12-02T16:00:00+05:30,D005,10.20.1.15,172.217.16.14,google.com,2400000,HTTPS,443
+n-00020,2026-12-03T03:05:00+05:30,D003,10.20.1.13,198.51.100.77,drop.paperplex.example,681574400,HTTPS,443

@@ -1,0 +1,4 @@
+event_id,timestamp,employee_id,document_name,pages,sensitivity
+p-00001,2026-12-01T10:15:00+05:30,E001,Weekly report.pdf,5,public
+p-00002,2026-12-02T14:20:00+05:30,E002,Lunch menu.pdf,4,public
+p-00003,2026-12-03T21:15:00+05:30,E003,Client_List_2026.pdf,35,confidential

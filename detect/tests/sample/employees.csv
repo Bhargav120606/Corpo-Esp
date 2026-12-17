@@ -1,0 +1,6 @@
+employee_id,name,department,role,device_id,personal_email,status,resignation_date
+E001,Michael Scott,Sales,Sales Manager,D001,michael.scott@mailbox.example,active,
+E002,Dwight Schrute,Sales,Sales Representative,D002,dwight.schrute@mailbox.example,active,
+E003,Jim Halpert,Sales,Sales Representative,D003,jim.halpert@mailbox.example,resigned,2026-12-06
+E004,Pam Beesly,Operations,Receptionist,D004,pam.beesly@mailbox.example,active,
+E005,Oscar Martinez,Finance,Senior Accountant,D005,oscar.martinez@mailbox.example,active,

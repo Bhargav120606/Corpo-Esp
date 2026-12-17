@@ -1,0 +1,29 @@
+[
+  {
+    "case_id": "GT-1",
+    "is_decoy": false,
+    "culprit_employee_id": "E003",
+    "method": "multi_channel_exfil",
+    "event_ids": [
+      "l-00014",
+      "f-00100",
+      "e-00020",
+      "u-00004",
+      "p-00003",
+      "n-00020"
+    ],
+    "description": "Sample leak by E003"
+  },
+  {
+    "case_id": "GT-DEC-1",
+    "is_decoy": true,
+    "culprit_employee_id": null,
+    "method": "benign_registered_usb",
+    "event_ids": [
+      "u-00001",
+      "u-00002",
+      "p-00001"
+    ],
+    "description": "Normal registered USB copy by manager E001"
+  }
+]

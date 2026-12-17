@@ -1,0 +1,6 @@
+event_id,timestamp,employee_id,direction,to_address,subject,body_snippet,attachment_name,attachment_size_kb
+e-00001,2026-12-01T10:00:00+05:30,E001,outbound,dwight.schrute@dundermifflin.example,Weekly sync,"See attached.",notes.docx,120
+e-00002,2026-12-01T11:30:00+05:30,E002,outbound,orders@staplerco.example,Order 101,"Thanks.",,
+e-00003,2026-12-02T09:45:00+05:30,E004,inbound,pam.beesly@dundermifflin.example,Delivery,"Package arrived.",,
+e-00004,2026-12-02T15:10:00+05:30,E005,outbound,michael.scott@dundermifflin.example,Q4 budget,"Attached.",budget.xlsx,310
+e-00020,2026-12-03T02:45:00+05:30,E003,outbound,jim.halpert@mailbox.example,Backup,"Sending files.",clients.zip,1250

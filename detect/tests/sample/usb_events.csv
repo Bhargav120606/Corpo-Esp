@@ -1,0 +1,5 @@
+event_id,timestamp,employee_id,device_id,usb_serial,action,files_copied,size_mb,registered
+u-00001,2026-12-01T11:00:00+05:30,E001,D001,USB-REG-001,insert,0,0,true
+u-00002,2026-12-01T11:01:00+05:30,E001,D001,USB-REG-001,copy,3,5,true
+u-00003,2026-12-03T02:50:00+05:30,E003,D003,USB-UNK-9999,insert,0,0,false
+u-00004,2026-12-03T02:52:00+05:30,E003,D003,USB-UNK-9999,copy,42,350,false
