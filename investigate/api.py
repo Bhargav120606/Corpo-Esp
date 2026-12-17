@@ -64,6 +64,12 @@ def _find_case(case_id: str) -> Dict[str, Any]:
     for case in cases:
         if case.get("case_id") == case_id:
             return case
+    if case_id == "CASE-MYSTERY":
+        try:
+            from agents.mystery import get_mystery_case
+        except ImportError as exc:
+            raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
+        return get_mystery_case(_data_dir())
     raise HTTPException(status_code=404, detail=f"Case '{case_id}' not found")
 
 
@@ -99,6 +105,14 @@ class AccuseRequest(BaseModel):
 
 class WarnRequest(BaseModel):
     employee_ids: List[str] = []
+
+
+class ConverseRequest(BaseModel):
+    case_id: str = "default"
+    speaker_id: str = ""
+    listener_id: str = ""
+    topic: str = ""
+    use_llm: bool = False
 
 
 def _extract_bearer(authorization: Optional[str]) -> str:
@@ -174,6 +188,12 @@ def get_case_report(case_id: str) -> Response:
 @app.get("/api/cases/{case_id}/verify")
 def verify_case_evidence(case_id: str) -> Dict[str, Any]:
     """Recompute the SHA-256 evidence chain from raw CSVs and return validity."""
+    if case_id == "CASE-MYSTERY":
+        try:
+            from agents.mystery import verify_mystery_chain
+        except ImportError as exc:
+            raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
+        return verify_mystery_chain(_data_dir())
     case = _find_case(case_id)
     return verify_chain(case, _data_dir())
 
@@ -430,6 +450,86 @@ def get_agent_thoughts(case_id: str = "default") -> List[Dict[str, Any]]:
     return getter(data_dir=_data_dir(), session_id=case_id)
 
 
+@app.get("/api/agents/conversations")
+def get_agent_conversations(case_id: str = "default", employee_id: str = "") -> List[Dict[str, Any]]:
+    """Return overheard peer-to-peer conversations between Office agents (never leaks stance/secret)."""
+    try:
+        from agents.world import get_world
+    except ImportError:
+        return []
+    if case_id == "CASE-MYSTERY":
+        try:
+            from agents.mystery import get_mystery_case
+
+            get_mystery_case(_data_dir())
+        except Exception:
+            pass
+    world = get_world(data_dir=_data_dir(), session_id=case_id)
+    return world.get_conversations(employee_id=employee_id or None)
+
+
+@app.post("/api/agents/converse")
+def trigger_agent_conversation(payload: ConverseRequest) -> Dict[str, Any]:
+    """Trigger pairwise conversation turns between Office agents and return updated transcripts."""
+    try:
+        from agents.world import get_world, run_inter_agent_chatter
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Agents module not available") from exc
+
+    pairs = None
+    if payload.speaker_id.strip() and payload.listener_id.strip():
+        topic = payload.topic.strip() or "Scranton branch pricing and server logs"
+        pairs = [(payload.speaker_id.strip(), payload.listener_id.strip(), topic)]
+    turns = run_inter_agent_chatter(
+        data_dir=_data_dir(),
+        session_id=payload.case_id or "default",
+        pairs=pairs,
+        use_llm=bool(payload.use_llm),
+    )
+    world = get_world(data_dir=_data_dir(), session_id=payload.case_id or "default")
+    return {"turns": turns, "conversations": world.get_conversations()}
+
+
+@app.get("/api/agents/{employee_id}/profile")
+def get_agent_dossier(employee_id: str, case_id: str = "default") -> Dict[str, Any]:
+    """Return deep public dossier for an employee (never exposes secret or stance)."""
+    data_dir = _data_dir()
+    if employee_id not in _known_employee_ids(data_dir):
+        raise HTTPException(status_code=404, detail=f"Employee '{employee_id}' not found")
+    try:
+        from agents import suspect as suspect_agent
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Agents module not available") from exc
+    if case_id == "CASE-MYSTERY":
+        try:
+            from agents.mystery import get_mystery_case
+
+            get_mystery_case(data_dir)
+        except Exception:
+            pass
+    return suspect_agent.get_agent_profile(employee_id, data_dir=data_dir, session_id=case_id)
+
+
+@app.get("/api/mystery")
+def get_mystery() -> Dict[str, Any]:
+    """Return the active Mystery Spy case."""
+    try:
+        from agents.mystery import get_mystery_case
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
+    return get_mystery_case(_data_dir())
+
+
+@app.post("/api/mystery/reshuffle")
+def reshuffle_mystery() -> Dict[str, Any]:
+    """Assign a fresh random Office employee as the undercover Mystery Spy."""
+    try:
+        from agents.mystery import reshuffle_mystery_case
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
+    return reshuffle_mystery_case(_data_dir())
+
+
 @app.post("/api/cases/{case_id}/accuse")
 def accuse_suspect(case_id: str, payload: AccuseRequest) -> Dict[str, Any]:
     """Score the investigator's final accusation call from case data only."""
@@ -439,6 +539,19 @@ def accuse_suspect(case_id: str, payload: AccuseRequest) -> Dict[str, Any]:
         raise HTTPException(
             status_code=400,
             detail=f"Invalid verdict '{payload.verdict}'. Expected one of: accuse, clear, need_more",
+        )
+    if case_id == "CASE-MYSTERY":
+        try:
+            from agents.mystery import evaluate_mystery_accusation
+        except ImportError as exc:
+            raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
+        return evaluate_mystery_accusation(
+            employee_id=payload.employee_id,
+            verdict=verdict,
+            evidence_ids=payload.evidence_ids,
+            verified_chain=payload.verified_chain,
+            interviewed=payload.interviewed,
+            data_dir=_data_dir(),
         )
     return evaluate_accusation(
         case=case,
