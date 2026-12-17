@@ -39,7 +39,7 @@ export default function Desktop({ route }) {
     if (target) open(target.app, target.params);
   }, [id, sub, open]);
 
-  useNews({ active: !booting && !route.id, open, toast });
+  useNews({ active: !booting && !guide && !route.id, open, toast });
 
   const os = useMemo(() => ({ open, toast }), [open, toast]);
 
