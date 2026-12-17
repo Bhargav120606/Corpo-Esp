@@ -10,6 +10,7 @@ from detect.base import Alert, Detector
 from detect.evaluate import evaluate_alerts
 from detect.features import build_daily_features
 from detect.loader import load_logs
+from detect.mail_shield import score_emails
 from detect.ml_autoencoder import AutoencoderDetector
 from detect.ml_isolation import IsolationForestDetector
 from detect.rules import get_rule_detectors
@@ -41,7 +42,7 @@ def merge_and_rank_alerts(raw_alerts: list[Alert]) -> list[Alert]:
 
     # 2. Check rule <-> ML agreement (same employee + overlapping event_ids).
     rule_alerts = [a for a in alerts if a.detector_type == "rule"]
-    ml_alerts = [a for a in alerts if a.detector_type != "rule"]
+    ml_alerts = [a for a in alerts if a.detector_type in {"isolation_forest", "autoencoder"}]
 
     agreed_ids: set[int] = set()
     for r in rule_alerts:
@@ -76,8 +77,9 @@ def run_detection(
     eval_out_path: str | Path | None = None,
     seed: int = 42,
     model_report_path: str | Path | None = "output/model_report.json",
+    mail_out_path: str | Path | None = None,
 ) -> tuple[list[dict], dict | None]:
-    """Run all rule and ML detectors and write alerts.json (and eval.json if requested)."""
+    """Run all rule, ML, and email detectors and write alerts, mail_scores, and eval."""
     dataset = load_logs(data_dir)
     features = build_daily_features(dataset)
 
@@ -91,12 +93,20 @@ def run_detection(
     for detector in detectors:
         raw_alerts.extend(detector.detect(dataset, features=features))
 
+    mail_scores, mail_alerts = score_emails(dataset, seed=seed)
+    raw_alerts.extend(mail_alerts)
+
     ranked = merge_and_rank_alerts(raw_alerts)
     alert_dicts = [a.to_dict() for a in ranked]
 
     out_file = Path(out_path)
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(json.dumps(alert_dicts, indent=2), encoding="utf-8")
+
+    if mail_out_path is not None:
+        mail_file = Path(mail_out_path)
+        mail_file.parent.mkdir(parents=True, exist_ok=True)
+        mail_file.write_text(json.dumps(mail_scores, indent=2), encoding="utf-8")
 
     eval_result: dict | None = None
     gt_file = Path(data_dir) / "ground_truth.json"
@@ -114,6 +124,11 @@ def main() -> None:
     parser.add_argument("--data", required=True, help="Directory containing generated CSVs")
     parser.add_argument("--out", required=True, help="Output path for alerts.json")
     parser.add_argument("--eval-out", default=None, help="Output path for eval.json")
+    parser.add_argument(
+        "--mail-out",
+        default="output/mail_scores.json",
+        help="Output path for mail_scores.json",
+    )
     parser.add_argument("--seed", type=int, default=42, help="Random seed for ML detectors")
     args = parser.parse_args()
 
@@ -122,6 +137,7 @@ def main() -> None:
         out_path=args.out,
         eval_out_path=args.eval_out,
         seed=args.seed,
+        mail_out_path=args.mail_out,
     )
     print(f"Generated {len(alerts)} alerts -> {args.out}")
     if eval_res is not None:

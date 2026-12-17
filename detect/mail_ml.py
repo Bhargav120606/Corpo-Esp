@@ -21,7 +21,7 @@ class MailTextClassifier:
                 ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), lowercase=True, min_df=1)),
             ]
         )
-        self._model = LogisticRegression(random_state=seed, max_iter=1000, C=1.5)
+        self._model = LogisticRegression(random_state=seed, max_iter=1000)
         self._fit_corpus()
 
     def _fit_corpus(self) -> None:

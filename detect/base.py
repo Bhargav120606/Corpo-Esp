@@ -15,7 +15,7 @@ class Alert:
     """Normalized alert matching the shared Section 5.2 contract."""
 
     detector: str
-    detector_type: str  # "rule" | "isolation_forest" | "autoencoder"
+    detector_type: str  # "rule" | "isolation_forest" | "autoencoder" | "email_shield"
     severity: str  # "low" | "medium" | "high" | "critical"
     score: float
     employee_id: str
@@ -25,10 +25,12 @@ class Alert:
     title: str
     explanation: str
     alert_id: str = field(default="")
+    category: str | None = field(default=None)
+    signals: list[dict[str, Any]] | None = field(default=None)
 
     def to_dict(self) -> dict[str, Any]:
-        """Serialize alert to the exact JSON schema in Section 5.2."""
-        return {
+        """Serialize alert to the exact JSON schema in Section 5.2 (plus optional CP2 fields)."""
+        payload: dict[str, Any] = {
             "alert_id": self.alert_id,
             "detector": self.detector,
             "detector_type": self.detector_type,
@@ -41,6 +43,11 @@ class Alert:
             "title": self.title,
             "explanation": self.explanation,
         }
+        if self.category is not None:
+            payload["category"] = self.category
+        if self.signals is not None:
+            payload["signals"] = list(self.signals)
+        return payload
 
 
 class Detector(Protocol):
