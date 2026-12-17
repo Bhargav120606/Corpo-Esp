@@ -183,9 +183,21 @@ function Taskbar({ desk }) {
   );
 }
 
-/** The Dunder Mifflin intranet hub picture, centred on the desktop. */
+/** Full-screen wallpaper: the Dunder Mifflin intra-office digital hub, drawn in CSS so it fits any screen. */
+const HUB_LINKS = ['Email', 'Business', 'Productivity', 'Reference'];
 const Wallpaper = () => (
   <div className="os-wall" aria-hidden="true">
-    <img src="/wallpaper.jpg" alt="" />
+    <div className="hub">
+      <div className="hub-banner">
+        <p className="hub-tag">Intra-Office Digital Hub</p>
+        <div className="hub-brand">
+          <p className="hub-name"><span>Dunder<br />Mifflin</span><i>Inc.,</i></p>
+          <p className="hub-sub">Paper Company</p>
+        </div>
+      </div>
+      <ul className="hub-links">
+        {HUB_LINKS.map((l) => <li key={l}><b /> {l}</li>)}
+      </ul>
+    </div>
   </div>
 );
