@@ -3,9 +3,10 @@ import Header from './components/Header.jsx';
 import { Empty } from './components/States.jsx';
 import Window from './components/Window.jsx';
 import { useRoute } from './useRoute.js';
+import Overview from './views/Overview.jsx';
 
 // Add a screen: import its view and give it a route name here.
-const VIEWS = {};
+const VIEWS = { overview: Overview };
 
 export default function App() {
   const route = useRoute();
