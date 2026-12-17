@@ -77,3 +77,32 @@
   .replay .stage { height: 56vw; }
   .replay-list { max-height: 260px; }
 }
+
+/* Office */
+.office { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; height: max(540px, calc(100vh - 104px)); }
+.office-side { display: flex; flex-direction: column; gap: 11px; min-height: 0; overflow-y: auto; }
+.brief { display: grid; gap: 8px; }
+.brief-title { color: var(--yellow); font-weight: 600; font-size: 19px; }
+.brief a { color: #fff; }
+.brief-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.todo { display: grid; gap: 7px; }
+.todo button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 12px; text-align: left; color: var(--paper); background: #2a2d52; border: 2px solid #4a4e7d; }
+.todo button:hover { background: #3a3e70; }
+.todo button.is-next { color: var(--ink); background: var(--yellow); border-color: var(--yellow); font-weight: 600; }
+.todo i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid currentColor; font-style: normal; font-size: 15px; line-height: 1; }
+.office-help { color: #b9bad0; font-size: 16px; }
+.pad { display: none; grid-template: 'a up b' 52px 'left use right' 52px 'c down d' 52px / 52px 52px 52px; gap: 4px; }
+.pad button { color: var(--ink); background: var(--paper); border: 2px solid #000; touch-action: none; user-select: none; }
+.pad-up { grid-area: up; } .pad-left { grid-area: left; } .pad-right { grid-area: right; } .pad-down { grid-area: down; }
+.pad .pad-use { grid-area: use; background: var(--yellow); font-weight: 600; }
+@media (any-pointer: coarse) { .pad { display: grid; } }
+@media (max-width: 1000px) {
+  .office { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .office .stage { height: 56vw; }
+}
+
+.dialog { width: min(1100px, calc(100vw - 48px)); max-width: none; max-height: calc(100vh - 40px); padding: 0 6px 6px 0; border: 0; background: none; color: var(--ink); }
+.dialog::backdrop { background: rgb(10 11 28 / 78%); }
+.picker { display: grid; }
+.picker li { display: grid; grid-template-columns: minmax(0, 1fr) auto 210px; align-items: center; gap: 10px 20px; padding: 14px 0; border-top: 2px solid var(--line); }
+.picker-title { font-size: 19px; font-weight: 600; }
