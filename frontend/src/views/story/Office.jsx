@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import EvidenceChain from '../../components/EvidenceChain.jsx';
 import { Resource } from '../../components/States.jsx';
 import { useResource } from '../../DataContext.jsx';
 import { headline } from '../../format.js';
 import CasePicker from '../../story/CasePicker.jsx';
 import Dialog from '../../story/Dialog.jsx';
+import Locker from '../../story/Locker.jsx';
 import PhaserStage from '../../story/PhaserStage.jsx';
 import OfficeScene from '../../story/scenes/OfficeScene.js';
 import { useStory } from '../../story/StoryContext.jsx';
@@ -110,11 +110,7 @@ export default function Office() {
           <CasePicker onPick={(id) => { setCurrentCase(id); setPanel(null); }} />
         </Dialog>
       )}
-      {panel === 'locker' && (
-        <Dialog file="evidence-locker.sha256" title={`Evidence for ${currentCase}`} onClose={() => setPanel(null)}>
-          <Locker id={currentCase} />
-        </Dialog>
-      )}
+      {panel === 'locker' && <Locker id={currentCase} onClose={() => setPanel(null)} />}
     </StoryShell>
   );
 }
@@ -130,16 +126,6 @@ function CurrentCase({ id }) {
           <a href={`#/cases/${encodeURIComponent(id)}`}>Read the full case file</a>
         </div>
       )}
-    </Resource>
-  );
-}
-
-function Locker({ id }) {
-  const { update } = useStory();
-  const found = useResource((api) => api.caseById(id), [id]);
-  return (
-    <Resource from={found} what="the evidence">
-      {(c) => <EvidenceChain caseId={id} evidence={c.evidence} onVerified={() => update(id, { verified: true })} />}
     </Resource>
   );
 }
