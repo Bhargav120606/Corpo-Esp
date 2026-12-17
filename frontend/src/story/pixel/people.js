@@ -169,7 +169,7 @@ export function portrait(id, mood = 'calm', looks = looksOf(id)) {
 /**
  * Detailed 72x92 Office-style confessional pixel portrait matching suspiciousFace.js proportions.
  */
-export function detailedPortrait(id, mood = 'calm', spec = {}) {
+export function detailedPortrait(id, mood = 'calm', spec = {}, { backdrop = true } = {}) {
   const looks = { ...looksOf(id), ...spec };
   const ov = PORTRAIT_OVERRIDES[id] ?? {};
   const skin = ov.skin ?? looks.skin ?? '#e8bd98';
@@ -190,11 +190,13 @@ export function detailedPortrait(id, mood = 'calm', spec = {}) {
   const g = createGrid(72, 92);
   const row = (y, half, colour, h = 1) => g.rect(36 - half, y, half * 2, h, colour);
 
-  // Warm Office background + Venetian window blinds
-  g.rect(0, 0, 72, 92, '#fdeeb0');
-  for (const wx of [3, 45]) {
-    g.rect(wx, 4, 24, 52, '#c9a046').rect(wx + 2, 6, 20, 48, '#f3dd8e');
-    for (let y = 7; y < 53; y += 3) g.rect(wx + 2, y, 20, 2, '#fff9e0');
+  // Warm Office background + Venetian window blinds; left out when the person stands in a scene
+  if (backdrop) {
+    g.rect(0, 0, 72, 92, '#fdeeb0');
+    for (const wx of [3, 45]) {
+      g.rect(wx, 4, 24, 52, '#c9a046').rect(wx + 2, 6, 20, 48, '#f3dd8e');
+      for (let y = 7; y < 53; y += 3) g.rect(wx + 2, y, 20, 2, '#fff9e0');
+    }
   }
 
   // Long hair behind shoulders

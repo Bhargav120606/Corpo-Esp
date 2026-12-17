@@ -10,7 +10,9 @@ const PAPER_CUT = ['E007', 'E008', 'E002', 'E003'].map((id) => ({ employee_id: i
  * The Door and the Corkboard both use this list, so they always show the same people.
  */
 export function doorCast(c) {
-  const leads = c.persons_of_interest.filter((p) => p.employee_id !== INVESTIGATOR).map((p) => ({ ...p, isLead: true, role: p.role || 'Case Lead' }));
+  const leads = c.persons_of_interest
+    .filter((p) => p.employee_id !== INVESTIGATOR)
+    .map((p) => ({ ...p, isLead: true, role: EMPLOYEE_DIRECTORY[p.employee_id]?.role || p.role || 'Staff' }));
   const known = new Set([INVESTIGATOR, ...leads.map((p) => p.employee_id)]);
   const office = c.case_id === 'CASE-001' ? PAPER_CUT : OFFICE_COWORKERS;
   const coworkers = office.filter((w) => !known.has(w.employee_id)).map((w) => ({ ...w, isLead: false }));

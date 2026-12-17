@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { Empty, Resource } from '../../components/States.jsx';
 import { useData, useResource } from '../../DataContext.jsx';
-import { defaultThought, getCharacterProfile, getEmployeeBadge, inferAnswerCheck } from '../../demo/suspects.js';
+import {
+  defaultThought, getCharacterProfile, getEmployeeBadge, greetingLine, inferAnswerCheck,
+} from '../../demo/suspects.js';
 import { formatTime, headline } from '../../format.js';
 import { doorCast } from '../../story/doorCast.js';
 import { getProblem } from '../../story/problem.js';
@@ -12,21 +14,22 @@ import { useCase } from '../../story/useCase.js';
 import { useTypewriter } from '../../story/useTypewriter.js';
 
 const TURNS_SENT = 6;
+const INVESTIGATOR = { id: 'E001', name: 'Michael' };
 
 const CHECK_STYLES = {
-  Consistent: { cls: 'check-consistent', label: 'Consistent', glyph: '✓' },
-  'Nervous partial': { cls: 'check-partial', label: 'Nervous partial', glyph: '~' },
-  Evasive: { cls: 'check-evasive', label: 'Evasive', glyph: '?' },
-  Defensive: { cls: 'check-defensive', label: 'Defensive', glyph: '!' },
+  Consistent: { cls: 'check-consistent', label: 'Consistent' },
+  'Nervous partial': { cls: 'check-partial', label: 'Nervous' },
+  Evasive: { cls: 'check-evasive', label: 'Evasive' },
+  Defensive: { cls: 'check-defensive', label: 'Defensive' },
 };
 
-const MOOD_GLYPHS = {
-  calm: '●',
-  nervous: '~',
-  angry: '!',
-  cooperative: '✓',
-};
+const caseLink = (c, id) => `#/interview/${encodeURIComponent(c.case_id)}${id ? `/${encodeURIComponent(id)}` : ''}`;
 
+/**
+ * The office door. Three steps:
+ * #/interview/CASE        everyone you can talk to
+ * #/interview/CASE/E007   a short scene as they walk in, then the questions
+ */
 export default function Interview({ route }) {
   const { currentCase } = useStory();
   const targetId = route.id || currentCase || '';
@@ -34,27 +37,160 @@ export default function Interview({ route }) {
   const activeId = found.data?.c?.case_id ?? targetId;
 
   return (
-    <StoryShell caseId={activeId} title={found.data ? `Office Check-In (Door): ${headline(found.data.c)}` : 'The Office Check-In (Door)'}>
+    <StoryShell caseId={activeId} title={found.data ? `The Door: ${headline(found.data.c)}` : 'The Door'}>
       <Resource from={found} what="the office door">
         {(payload) => {
           if (!payload) return <Empty>No cases yet. Pick or generate a case first.</Empty>;
           const { c, flagged } = payload;
           const cast = doorCast(c);
-          const person = cast.find((p) => p.employee_id === route.sub) ?? cast[0];
+          const person = cast.find((p) => p.employee_id === route.sub);
+          if (!cast.length) return <Empty>Nobody is at the office door right now.</Empty>;
           return person
-            ? <Room key={`${c.case_id}:${person.employee_id}`} c={c} person={person} cast={cast} flagged={flagged} />
-            : <Empty>Nobody is at the office door right now.</Empty>;
+            ? <Visit key={`${c.case_id}:${person.employee_id}`} c={c} person={person} flagged={flagged} />
+            : <Lineup c={c} cast={cast} />;
         }}
       </Resource>
     </StoryShell>
   );
 }
 
-function Room({ c, person, cast, flagged }) {
+/** Step 1: everyone on the case, side by side. */
+function Lineup({ c, cast }) {
+  const { progress } = useStory();
+  const chats = progress(c.case_id).chats;
+  return (
+    <section className="lineup" aria-labelledby="lineup-title">
+      <header className="lineup-head">
+        <div>
+          <h2 id="lineup-title">Who do you want to talk to?</h2>
+          <p>Pick someone and they will come to the door.</p>
+        </div>
+        <a className="button" href="#/office">Back to office</a>
+      </header>
+      <ul className="lineup-grid">
+        {cast.map((p) => {
+          const badge = getEmployeeBadge(p.employee_id, p);
+          const talked = (chats[p.employee_id] ?? []).length > 0;
+          return (
+            <li key={p.employee_id}>
+              <a className={`lineup-card ${p.isLead ? 'is-lead' : ''}`} href={caseLink(c, p.employee_id)}>
+                <span className="lineup-tag">{p.isLead ? 'Person of interest' : 'Coworker'}</span>
+                <Avatar id={p.employee_id} size={140} detailed className="lineup-photo" />
+                <strong>{badge.name}</strong>
+                <span className="lineup-role">{badge.role}</span>
+                <span className="lineup-meta">{p.employee_id} · {badge.department}</span>
+                {talked && <span className="lineup-done">Talked</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Step 2 then 3: the walk-in scene the first time, then the room. */
+function Visit({ c, person, flagged }) {
+  const { progress } = useStory();
+  const talked = (progress(c.case_id).chats[person.employee_id] ?? []).length > 0;
+  const [scene, setScene] = useState(!talked);
+  return scene
+    ? <Cutscene c={c} person={person} onDone={() => setScene(false)} />
+    : <Room c={c} person={person} flagged={flagged} />;
+}
+
+function Cutscene({ c, person, onDone }) {
+  const story = useResource((api) => api.story());
+  const id = person.employee_id;
+  const badge = getEmployeeBadge(id, person);
+  const profile = getCharacterProfile(id, story.data?.characters ?? []);
+  const first = badge.name.split(' ')[0];
+  const hello = greetingLine(id);
+
+  const beats = useMemo(() => [
+    { who: null, text: `${badge.name}, ${badge.role.toLowerCase()} in ${badge.department}, steps through the door.` },
+    {
+      who: INVESTIGATOR.name,
+      text: person.isLead
+        ? `Close the door, ${first}. We need to talk about ${c.case_id}.`
+        : `Come on in, ${first}. Quick chat about ${c.case_id}. You are not in trouble.`,
+    },
+    { who: first, text: hello.text, mood: hello.mood },
+    ...(profile.bio ? [{ who: null, text: profile.bio }] : []),
+    { who: first, text: profile.openingThought, thought: true },
+  ], [badge, person.isLead, first, c.case_id, hello, profile]);
+
+  const [step, setStep] = useState(0);
+  const beat = beats[step];
+  const [text, done, skipTyping] = useTypewriter(beat.text, { speed: 24 });
+  const last = step === beats.length - 1;
+
+  function next() {
+    if (!done) skipTyping();
+    else if (last) onDone();
+    else setStep(step + 1);
+  }
+  const nextLatest = useRef(next);
+  nextLatest.current = next;
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest?.('button, a, input')) return;
+        e.preventDefault();
+        nextLatest.current();
+      } else if (e.key === 'Escape') onDone();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onDone]);
+
+  const speaking = beat.who === INVESTIGATOR.name ? 'investigator' : beat.who ? 'guest' : 'none';
+
+  return (
+    <section className="cutscene" aria-label={`${badge.name} arrives at the door`}>
+      <div className="cut-stage" onClick={next}>
+        <div className="cut-wall" aria-hidden="true" />
+        <div className="cut-door" aria-hidden="true"><span className="cut-door-panel" /></div>
+        <div className={`cut-actor cut-host ${speaking === 'investigator' ? 'is-speaking' : ''}`}>
+          <Avatar id={INVESTIGATOR.id} size={170} detailed bare />
+          <span className="cut-plate">Michael Scott</span>
+        </div>
+        <div className={`cut-actor cut-guest ${speaking === 'guest' ? 'is-speaking' : ''}`}>
+          <Avatar id={id} mood={beat.mood} size={170} detailed bare />
+          <span className="cut-plate">{badge.name}</span>
+        </div>
+        <div className="cut-caption">
+          <span className="cut-case">{c.case_id}</span>
+          <strong>{badge.name}</strong>
+          <span>{badge.role}</span>
+        </div>
+      </div>
+
+      <div className="cut-dialog" onClick={next} role="group" aria-live="polite">
+        {beat.who && <span className="cut-speaker">{beat.who}{beat.thought ? ' (thinking)' : ''}</span>}
+        <p className={beat.who ? (beat.thought ? 'cut-thought' : '') : 'cut-narration'}>
+          {text}{!done && <span className="cursor" aria-hidden="true" />}
+        </p>
+        <div className="cut-controls">
+          <span className="cut-progress" aria-hidden="true">
+            {beats.map((b, i) => <i key={i} className={i <= step ? 'is-on' : ''} />)}
+          </span>
+          <button type="button" className="link-button" onClick={(e) => { e.stopPropagation(); onDone(); }}>Skip</button>
+          <button type="button" className="button button-main" onClick={(e) => { e.stopPropagation(); next(); }}>
+            {last && done ? 'Start questions' : 'Next'}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Step 3: questions on one side, who they are on the other. */
+function Room({ c, person, flagged }) {
   const { client } = useData();
   const { progress, update } = useStory();
   const story = useResource((api) => api.story());
-  const thoughtsFeed = useResource((api) => api.officeThoughts(c.case_id), [c.case_id]);
   const mine = progress(c.case_id);
   const id = person.employee_id;
   const lines = mine.chats[id] ?? [];
@@ -64,18 +200,11 @@ function Room({ c, person, cast, flagged }) {
   const [fresh, setFresh] = useState(-1); // index of the line that types itself out
   const log = useRef(null);
 
-  const profile = useMemo(
-    () => getCharacterProfile(id, story.data?.characters ?? []),
-    [id, story.data],
-  );
+  const profile = useMemo(() => getCharacterProfile(id, story.data?.characters ?? []), [id, story.data]);
   const badge = useMemo(() => getEmployeeBadge(id, person), [id, person]);
-  const visibleThoughts = useMemo(
-    () => (thoughtsFeed.data ?? []).filter((t) => t.employee_id !== 'E001').slice(0, 4),
-    [thoughtsFeed.data],
-  );
   const lastReply = lines.findLast((l) => l.role === 'suspect');
   const mood = lastReply?.mood ?? 'calm';
-  const liveThought = lastReply?.thought ?? profile.openingThought;
+  const thought = lastReply?.thought ?? profile.openingThought;
   const firstFlagged = c.timeline.find((t) => flagged.has(t.event_id) && t.employee_id === id);
 
   const ideas = person.isLead
@@ -87,7 +216,7 @@ function Room({ c, person, cast, flagged }) {
       ]
     : [
         'Did you notice anything odd about PaperPlex?',
-        'Who was using the floor printer or USB drives?',
+        'Who was using the printer or USB drives?',
         'Did you see that IT helpdesk email?',
         'Where were you when the files moved?',
       ];
@@ -109,8 +238,6 @@ function Room({ c, person, cast, flagged }) {
         history: lines.slice(-TURNS_SENT).map(({ role, text: said }) => ({ role, text: said })),
       });
       const replyMood = reply.mood ?? 'calm';
-      const answerCheck = reply.answer_check || inferAnswerCheck(replyMood, reply.answer);
-      const thought = reply.thought || defaultThought(id, replyMood);
       setFresh(lines.length + 1);
       update(c.case_id, (old) => ({
         interviewed: true,
@@ -124,8 +251,8 @@ function Room({ c, person, cast, flagged }) {
               text: reply.answer,
               mood: replyMood,
               source: reply.source,
-              answer_check: answerCheck,
-              thought,
+              answer_check: reply.answer_check || inferAnswerCheck(replyMood, reply.answer),
+              thought: reply.thought || defaultThought(id, replyMood),
             },
           ],
         },
@@ -140,56 +267,31 @@ function Room({ c, person, cast, flagged }) {
 
   const quoteId = (i) => `${id}-${i}`;
   const pin = (i, text) => update(c.case_id, (old) => (old.quotes.some((q) => q.id === quoteId(i))
-    ? {} : { quotes: [...old.quotes, { id: quoteId(i), employee_id: id, name: person.name, text }] }));
+    ? {} : { quotes: [...old.quotes, { id: quoteId(i), employee_id: id, name: badge.name, text }] }));
 
   return (
-    <div className="room door-room">
-      <section className="door-left" aria-label={`Check-in chat with ${person.name}`}>
-        <div className="door-banner">
-          <div>
-            <h2>The Office Check-In (Door)</h2>
-            <p className="door-sub">Talking with <strong>{person.name}</strong> ({id}) about {c.case_id}</p>
-          </div>
-          <div className="door-banner-links">
-            <a className="button" href={getProblem() === 'paper-cut' ? '#/pinboard' : `#/board/${encodeURIComponent(c.case_id)}`}>Open Board</a>
-            <a className="button" href="#/office">Office</a>
-          </div>
+    <div className="door-room">
+      <aside className="door-profile" aria-label={`About ${badge.name}`}>
+        <div className="door-photo-wrap">
+          <Avatar id={id} mood={mood} size={200} detailed className="door-portrait" />
+          <span className={`mood mood-${mood}`}>{mood}</span>
         </div>
+        <IdCard badge={badge} isLead={person.isLead} />
+        <p className="door-thought"><span>Thinking</span>“{thought}”</p>
+      </aside>
 
-        <div className="thoughts-strip" aria-label="Office Thoughts feed">
-          <div className="thoughts-head">
-            <span>Office Thoughts</span>
-            <span className="thoughts-hint">Click a coworker to check in</span>
-          </div>
-          {thoughtsFeed.status === 'loading' && <p className="thoughts-loading">Listening to the bullpen...</p>}
-          {thoughtsFeed.status === 'ready' && (
-            <ul className="thoughts-list">
-              {visibleThoughts.map((t) => {
-                const active = t.employee_id === id;
-                return (
-                  <li key={`${t.employee_id}-${t.tag}`}>
-                    <a
-                      href={`#/interview/${encodeURIComponent(c.case_id)}/${encodeURIComponent(t.employee_id)}`}
-                      className={`thought-chip ${active ? 'is-active' : ''}`}
-                      aria-current={active ? 'true' : undefined}
-                    >
-                      <Avatar id={t.employee_id} size={28} />
-                      <span className="thought-body">
-                        <span className="thought-who"><strong>{t.name}</strong> <small>{t.tag}</small></span>
-                        <span className="thought-text">{t.thought}</span>
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+      <section className="door-chat" aria-label={`Questions for ${badge.name}`}>
+        <header className="door-bar">
+          <a className="button" href={caseLink(c)}>← Everyone</a>
+          <h2>{badge.name}</h2>
+          <span className="door-bar-links">
+            <a className="button" href={getProblem() === 'paper-cut' ? '#/pinboard' : `#/board/${encodeURIComponent(c.case_id)}`}>Board</a>
+            <a className="button" href="#/office">Office</a>
+          </span>
+        </header>
 
         <div className="chat-log" ref={log} role="log" aria-live="polite">
-          {!lines.length && !waiting && (
-            <p className="door-intro">{person.name} steps up to the office door. Start a quick check-in below.</p>
-          )}
+          {!lines.length && !waiting && <p className="door-intro">Ask {badge.name.split(' ')[0]} anything, or pick a question below.</p>}
           {lines.map((line, i) => (line.role === 'investigator'
             ? <p key={i} className="line line-investigator">{line.text}</p>
             : (
@@ -204,7 +306,7 @@ function Room({ c, person, cast, flagged }) {
             )
           ))}
           {waiting && <p className="line line-investigator">{waiting}</p>}
-          {waiting && <p className="door-thinking" role="status">{person.name} is thinking<span className="cursor" aria-hidden="true" /></p>}
+          {waiting && <p className="door-thinking" role="status">{badge.name} is thinking<span className="cursor" aria-hidden="true" /></p>}
           {error && (
             <p className="chat-error" role="alert">
               No reply yet. {[404, 405, 501].includes(error.status) ? 'Door chat is not set up on this server.' : error.message}
@@ -223,94 +325,40 @@ function Room({ c, person, cast, flagged }) {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               maxLength={300}
-              aria-label={`Message ${person.name}`}
-              placeholder={`Ask ${person.name} a question...`}
+              aria-label={`Message ${badge.name}`}
+              placeholder={`Ask ${badge.name.split(' ')[0]} a question...`}
             />
             <button type="submit" className="button button-main" disabled={!question.trim() || Boolean(waiting)}>Send</button>
           </div>
         </form>
       </section>
-
-      <aside className="door-right" aria-label="Character confessional stage and cast switcher">
-        <div className="confessional-stage">
-          <div className="confessional-actors">
-            <Avatar id={id} mood={mood} size={216} detailed className="door-portrait" />
-
-            <article className="id-card" aria-label={`Employee ID card for ${badge.name}`}>
-              <div className="id-card-lanyard" aria-hidden="true">
-                <span className="id-card-slot" />
-              </div>
-              <header className="id-card-head">
-                <div className="id-card-brand">
-                  <strong>DUNDER MIFFLIN</strong>
-                  <small>PAPER COMPANY INC.</small>
-                </div>
-                <span className={`id-card-status ${badge.resigned ? 'is-resigned' : ''}`}>{badge.status}</span>
-              </header>
-              <div className="id-card-body">
-                <Avatar id={id} size={56} className="id-card-photo" />
-                <div className="id-card-title">
-                  <strong>{badge.name}</strong>
-                  <span className="id-card-num">BADGE {badge.badgeNo}</span>
-                  <span className="id-card-email">{badge.email}</span>
-                </div>
-              </div>
-              <dl className="id-card-grid">
-                <div className="id-span-2"><dt>Title</dt><dd>{badge.role}</dd></div>
-                <div><dt>Department</dt><dd>{badge.department}</dd></div>
-                <div><dt>Workstation</dt><dd>{badge.device_id}</dd></div>
-                <div><dt>Clearance</dt><dd>{badge.clearance}</dd></div>
-                <div><dt>Supervisor</dt><dd>{badge.supervisor}</dd></div>
-              </dl>
-              <footer className="id-card-foot">
-                <span className="id-barcode" aria-hidden="true" />
-                <small>{badge.resigned ? `LEFT ${badge.resignation_date}` : 'SCRANTON, PA'}</small>
-              </footer>
-            </article>
-          </div>
-
-          <div className="confessional-meta">
-            <div className="confessional-name">
-              <h2>{person.name}</h2>
-              <span className="confessional-id">{id}{person.role ? `, ${person.role}` : ''}</span>
-              <span className={`mood mood-${mood}`}>
-                <i aria-hidden="true">{MOOD_GLYPHS[mood] ?? '●'}</i>
-                <span>Mood: {mood}</span>
-              </span>
-            </div>
-            {profile.bio && <p className="confessional-bio">{profile.bio}</p>}
-          </div>
-
-          <div className="thought-bubble" role="region" aria-label="Confessional thought bubble">
-            <span className="thought-bubble-label">Confessional Thought</span>
-            <p>"{liveThought}"</p>
-          </div>
-        </div>
-
-        <nav className="cast-switcher" aria-label="Coworkers and Case Cast">
-          <h3>Coworkers &amp; Case Cast</h3>
-          <div className="cast-grid">
-            {cast.map((p) => {
-              const selected = p.employee_id === id;
-              return (
-                <a
-                  key={p.employee_id}
-                  href={`#/interview/${encodeURIComponent(c.case_id)}/${encodeURIComponent(p.employee_id)}`}
-                  className={`cast-pill ${selected ? 'is-selected' : ''} ${p.isLead ? 'is-lead' : ''}`}
-                  aria-current={selected ? 'page' : undefined}
-                >
-                  <Avatar id={p.employee_id} size={40} />
-                  <span className="cast-pill-info">
-                    <strong>{p.name}</strong>
-                    <small>{p.isLead ? 'Case Lead' : p.role}</small>
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-        </nav>
-      </aside>
     </div>
+  );
+}
+
+function IdCard({ badge, isLead }) {
+  return (
+    <article className="id-card" aria-label={`Employee ID card for ${badge.name}`}>
+      <header className="id-card-head">
+        <strong>DUNDER MIFFLIN</strong>
+        <span className={`id-card-status ${badge.resigned ? 'is-resigned' : ''}`}>{badge.resigned ? 'Resigned' : 'Active'}</span>
+      </header>
+      <div className="id-card-name">
+        <strong>{badge.name}</strong>
+        <span>{badge.role}</span>
+        {isLead && <span className="id-card-lead">Person of interest</span>}
+      </div>
+      <dl className="id-card-grid">
+        <div><dt>Employee ID</dt><dd>{badge.employee_id}</dd></div>
+        <div><dt>Department</dt><dd>{badge.department}</dd></div>
+        <div><dt>Workstation</dt><dd>{badge.device_id}</dd></div>
+        {badge.resigned && <div><dt>Resigned on</dt><dd>{badge.resignation_date}</dd></div>}
+        <div className="id-span-2"><dt>Work email</dt><dd title={badge.email}>{badge.email}</dd></div>
+        {badge.personal_email && (
+          <div className="id-span-2"><dt>Personal email</dt><dd title={badge.personal_email}>{badge.personal_email}</dd></div>
+        )}
+      </dl>
+    </article>
   );
 }
 
@@ -324,12 +372,9 @@ function SuspectLine({ line, typing, log, pinned, onPin }) {
       <p aria-hidden={!done} onClick={skip}>{text}{!done && <span className="cursor" />}</p>
       {!done && <p className="sr-only">{line.text}</p>}
       <div className="line-foot">
-        <span className={`answer-check ${check.cls}`}>
-          <i aria-hidden="true">{check.glyph}</i>
-          <span>{check.label}</span>
-        </span>
+        <span className={`answer-check ${check.cls}`}>{check.label}</span>
         <button type="button" className="link-button" onClick={onPin} disabled={pinned}>
-          {pinned ? 'Added to board tray' : 'Pin to board'}
+          {pinned ? 'Pinned' : 'Pin to board'}
         </button>
         {line.source === 'scripted' && <span className="badge-scripted">Scripted</span>}
       </div>

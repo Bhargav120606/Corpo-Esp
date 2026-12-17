@@ -18,19 +18,38 @@ export const OFFICE_COWORKERS = [
   { employee_id: 'E016', name: 'Pam Beesly', role: 'IT Administrator', department: 'IT', device_id: 'D016', status: 'active' },
 ];
 
+// Every employee, as in data/generated/employees.csv. The ID card and the cast read from here.
 export const EMPLOYEE_DIRECTORY = {
-  E001: { name: 'Michael Scott', role: 'Sales Manager', department: 'Sales', device_id: 'D001', status: 'active' },
-  E002: { name: 'Dwight Schrute', role: 'Sales Representative', department: 'Sales', device_id: 'D002', status: 'active' },
-  E003: { name: 'Jim Halpert', role: 'Sales Representative', department: 'Sales', device_id: 'D003', status: 'active' },
-  E007: { name: 'Ryan Howard', role: 'Sales Representative', department: 'Sales', device_id: 'D007', status: 'resigned', resignation_date: '2026-12-06' },
-  E008: { name: 'Karen Filippelli', role: 'Sales Representative', department: 'Sales', device_id: 'D008', status: 'active' },
-  E011: { name: 'Creed Bratton', role: 'Finance Analyst', department: 'Finance', device_id: 'D011', status: 'active' },
-  E013: { name: 'Erin Hannon', role: 'Finance Analyst', department: 'Finance', device_id: 'D013', status: 'active' },
-  E014: { name: 'Gabe Lewis', role: 'Accountant', department: 'Finance', device_id: 'D014', status: 'active' },
-  E016: { name: 'Pam Beesly', role: 'IT Administrator', department: 'IT', device_id: 'D016', status: 'active' },
-  E018: { name: 'Clark Green', role: 'Support Engineer', department: 'IT', device_id: 'D018', status: 'active' },
-  E020: { name: 'Nellie Bertram', role: 'Systems Engineer', department: 'IT', device_id: 'D020', status: 'active' },
-  E027: { name: 'Hank Tate', role: 'Logistics Coordinator', department: 'Operations', device_id: 'D027', status: 'active' },
+  E001: { name: 'Michael Scott', role: 'Sales Manager', department: 'Sales', device_id: 'D001', personal_email: 'michael.scott91@mailbox.example', status: 'active' },
+  E002: { name: 'Dwight Schrute', role: 'Sales Representative', department: 'Sales', device_id: 'D002', personal_email: 'dwight.schrute27@mailbox.example', status: 'active' },
+  E003: { name: 'Jim Halpert', role: 'Sales Representative', department: 'Sales', device_id: 'D003', personal_email: 'jim.halpert21@mailbox.example', status: 'active' },
+  E004: { name: 'Phyllis Vance', role: 'Sales Representative', department: 'Sales', device_id: 'D004', personal_email: 'phyllis.vance39@mailbox.example', status: 'active' },
+  E005: { name: 'Stanley Hudson', role: 'Sales Representative', department: 'Sales', device_id: 'D005', personal_email: 'stanley.hudson93@mailbox.example', status: 'active' },
+  E006: { name: 'Andy Bernard', role: 'Sales Representative', department: 'Sales', device_id: 'D006', personal_email: 'andy.bernard45@mailbox.example', status: 'active' },
+  E007: { name: 'Ryan Howard', role: 'Sales Representative', department: 'Sales', device_id: 'D007', personal_email: 'ryan.howard99@mailbox.example', status: 'resigned', resignation_date: '2026-12-06' },
+  E008: { name: 'Karen Filippelli', role: 'Sales Representative', department: 'Sales', device_id: 'D008', personal_email: 'karen.filippelli53@mailbox.example', status: 'active' },
+  E009: { name: 'Oscar Martinez', role: 'Senior Accountant', department: 'Finance', device_id: 'D009', personal_email: 'oscar.martinez54@mailbox.example', status: 'active' },
+  E010: { name: 'Angela Martin', role: 'Finance Manager', department: 'Finance', device_id: 'D010', personal_email: 'angela.martin78@mailbox.example', status: 'active' },
+  E011: { name: 'Creed Bratton', role: 'Finance Analyst', department: 'Finance', device_id: 'D011', personal_email: 'creed.bratton47@mailbox.example', status: 'active' },
+  E012: { name: 'Kevin Malone', role: 'Accountant', department: 'Finance', device_id: 'D012', personal_email: 'kevin.malone83@mailbox.example', status: 'active' },
+  E013: { name: 'Erin Hannon', role: 'Finance Analyst', department: 'Finance', device_id: 'D013', personal_email: 'erin.hannon47@mailbox.example', status: 'active' },
+  E014: { name: 'Gabe Lewis', role: 'Accountant', department: 'Finance', device_id: 'D014', personal_email: 'gabe.lewis58@mailbox.example', status: 'active' },
+  E015: { name: 'Nick Figuero', role: 'IT Administrator', department: 'IT', device_id: 'D015', personal_email: 'nick.figuero57@mailbox.example', status: 'active' },
+  E016: { name: 'Pam Beesly', role: 'IT Administrator', department: 'IT', device_id: 'D016', personal_email: 'pam.beesly97@mailbox.example', status: 'active' },
+  E017: { name: 'Kelly Kapoor', role: 'Systems Engineer', department: 'IT', device_id: 'D017', personal_email: 'kelly.kapoor41@mailbox.example', status: 'active' },
+  E018: { name: 'Clark Green', role: 'Support Engineer', department: 'IT', device_id: 'D018', personal_email: 'clark.green91@mailbox.example', status: 'active' },
+  E019: { name: 'Pete Miller', role: 'Support Engineer', department: 'IT', device_id: 'D019', personal_email: 'pete.miller17@mailbox.example', status: 'active' },
+  E020: { name: 'Nellie Bertram', role: 'Systems Engineer', department: 'IT', device_id: 'D020', personal_email: 'nellie.bertram44@mailbox.example', status: 'active' },
+  E021: { name: 'Toby Flenderson', role: 'HR Manager', department: 'HR', device_id: 'D021', personal_email: 'toby.flenderson50@mailbox.example', status: 'active' },
+  E022: { name: 'Holly Flax', role: 'HR Executive', department: 'HR', device_id: 'D022', personal_email: 'holly.flax92@mailbox.example', status: 'active' },
+  E023: { name: 'Robert California', role: 'Recruiter', department: 'HR', device_id: 'D023', personal_email: 'robert.california81@mailbox.example', status: 'active' },
+  E024: { name: 'Meredith Palmer', role: 'HR Executive', department: 'HR', device_id: 'D024', personal_email: 'meredith.palmer84@mailbox.example', status: 'active' },
+  E025: { name: 'Darryl Philbin', role: 'Operations Manager', department: 'Operations', device_id: 'D025', personal_email: 'darryl.philbin75@mailbox.example', status: 'active' },
+  E026: { name: 'Nate Nickerson', role: 'Operations Executive', department: 'Operations', device_id: 'D026', personal_email: 'nate.nickerson29@mailbox.example', status: 'active' },
+  E027: { name: 'Hank Tate', role: 'Logistics Coordinator', department: 'Operations', device_id: 'D027', personal_email: 'hank.tate18@mailbox.example', status: 'active' },
+  E028: { name: 'Roy Anderson', role: 'Warehouse Lead', department: 'Operations', device_id: 'D028', personal_email: 'roy.anderson42@mailbox.example', status: 'active' },
+  E029: { name: 'Val Johnson', role: 'Operations Executive', department: 'Operations', device_id: 'D029', personal_email: 'val.johnson24@mailbox.example', status: 'active' },
+  E030: { name: 'Mose Schrute', role: 'Logistics Coordinator', department: 'Operations', device_id: 'D030', personal_email: 'mose.schrute92@mailbox.example', status: 'active' },
 };
 
 export const CHARACTER_QUIRKS = {
@@ -95,39 +114,44 @@ export const CHARACTER_QUIRKS = {
 export function getCharacterProfile(employeeId, storyCharacters = []) {
   const fromStory = storyCharacters.find((x) => x.employee_id === employeeId);
   const quirk = CHARACTER_QUIRKS[employeeId];
-  const meta = EMPLOYEE_DIRECTORY[employeeId] ?? OFFICE_COWORKERS.find((x) => x.employee_id === employeeId);
+  const meta = EMPLOYEE_DIRECTORY[employeeId];
   return {
     name: meta?.name ?? employeeId,
     role: meta?.role ?? '',
     department: meta?.department ?? '',
-    device_id: meta?.device_id ?? `D${employeeId.slice(1)}`,
-    status: meta?.status ?? 'active',
     bio: quirk?.bio ?? fromStory?.bio ?? '',
-    speakingStyle: fromStory?.speaking_style ?? '',
     openingThought: quirk?.openingThought ?? 'Just trying to get through the shift without another IT ticket.',
   };
 }
 
+/** The work address, as it appears in the mail logs: first.last@dundermifflin.example */
+export function workEmail(name) {
+  const parts = name.toLowerCase().trim().split(/\s+/);
+  return `${parts.length >= 2 ? `${parts[0]}.${parts[parts.length - 1]}` : parts[0]}@dundermifflin.example`;
+}
+
+/** The facts on an employee ID card, all taken from the employee records. */
 export function getEmployeeBadge(employeeId, person = {}) {
-  const meta = EMPLOYEE_DIRECTORY[employeeId] ?? OFFICE_COWORKERS.find((x) => x.employee_id === employeeId) ?? {};
-  const status = meta.status ?? 'active';
-  const fullName = person.name || meta.name || employeeId;
-  const parts = fullName.toLowerCase().trim().split(/\s+/);
-  const emailLocal = parts.length >= 2 ? `${parts[0]}.${parts[parts.length - 1]}` : parts[0];
+  const meta = EMPLOYEE_DIRECTORY[employeeId] ?? {};
+  const name = meta.name || person.name || employeeId;
   return {
     employee_id: employeeId,
-    badgeNo: `DM-${employeeId}`,
-    name: fullName,
-    email: `${emailLocal}@dundermifflin.example`,
-    department: meta.department || 'Scranton Branch',
-    role: (person.isLead && meta.role) ? meta.role : (person.role || meta.role || 'Staff'),
-    device_id: meta.device_id || `D${employeeId.slice(1)}`,
-    supervisor: 'Michael Scott',
-    status: status === 'resigned' ? 'RESIGNED' : 'ACTIVE',
-    resigned: status === 'resigned',
+    name,
+    role: meta.role || '',
+    department: meta.department || '',
+    device_id: meta.device_id || '',
+    email: workEmail(name),
+    personal_email: meta.personal_email || '',
+    resigned: meta.status === 'resigned',
     resignation_date: meta.resignation_date || '',
-    clearance: meta.department === 'IT' ? 'SYS-ADMIN' : (meta.department === 'Finance' ? 'LEDGER-L2' : 'FLOOR-L1'),
   };
+}
+
+/** What a person says when they step through the door, before any question. */
+export function greetingLine(employeeId) {
+  const said = SUSPECTS[employeeId]?.other;
+  if (said) return { text: said[1], mood: said[0] };
+  return { text: 'You wanted to see me? Sure, I have a few minutes.', mood: 'calm' };
 }
 
 // Each entry: [mood, answer, answer_check, thought]

@@ -5,8 +5,8 @@ import { detailedPortrait, portrait } from '../story/pixel/people.js';
 
 const HEAD = { x: 12, y: 2, w: 48, h: 54 }; // the part of the 72x92 portrait that shows the face
 
-/** Pixel confessional portrait. Uses crisp 72x92 Office-style portrait when `detailed` or large. `head` shows only the face of that portrait, dot for dot. */
-export default function Avatar({ id, mood, size = 72, detailed = false, head = false, className = '' }) {
+/** Pixel confessional portrait. Uses crisp 72x92 Office-style portrait when `detailed` or large. `head` shows only the face of that portrait, dot for dot. `bare` leaves out the window backdrop. */
+export default function Avatar({ id, mood, size = 72, detailed = false, head = false, bare = false, className = '' }) {
   const ref = useRef(null);
   const useHiRes = head || detailed || size >= 96;
   const w = head ? HEAD.w : useHiRes ? 72 : 32;
@@ -18,10 +18,10 @@ export default function Avatar({ id, mood, size = 72, detailed = false, head = f
     const ctx = ref.current.getContext('2d');
     ctx.clearRect(0, 0, w, h);
     const grid = useHiRes
-      ? detailedPortrait(id, mood, castSpec(id))
+      ? detailedPortrait(id, mood, castSpec(id), { backdrop: !bare })
       : portrait(id, mood, castSpec(id));
     ctx.drawImage(toCanvas(grid), head ? -HEAD.x : 0, head ? -HEAD.y : 0);
-  }, [id, mood, head, useHiRes, w, h]);
+  }, [id, mood, head, bare, useHiRes, w, h]);
 
   return (
     <canvas
