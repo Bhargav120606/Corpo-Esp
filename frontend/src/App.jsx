@@ -12,7 +12,6 @@ import Cutscene from './views/story/Cutscene.jsx';
 import Helpdesk from './views/story/Helpdesk.jsx';
 import Intro from './views/story/Intro.jsx';
 import Logs from './views/story/Logs.jsx';
-import Pinboard from './views/story/Pinboard.jsx';
 import Start from './views/story/Start.jsx';
 
 // Add a screen: import its view and give it a route name here.
@@ -29,10 +28,8 @@ const STORY_VIEWS = {
   start: Start,
   cutscene: Cutscene,
   intro: Intro,
-  pinboard: Pinboard,
   logs: Logs,
   helpdesk: Helpdesk,
-  board: lazy(() => import('./views/story/Board.jsx')),
   interview: lazy(() => import('./views/story/Interview.jsx')),
   office: lazy(() => import('./views/story/Office.jsx')),
   os: lazy(() => import('./os/Desktop.jsx')),

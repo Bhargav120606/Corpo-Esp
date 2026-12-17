@@ -60,7 +60,7 @@ export default function CallPanel({ caseId, people, evidenceIds, verified, inter
       {state.status === 'error' && (
         <div role="alert" className="call-error">
           {state.missing
-            ? <p>This server cannot score calls yet. Your board is saved. <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Play the demo cases</button></p>
+            ? <p>This server cannot score calls yet. Your notes are saved. <button type="button" className="link-button" onClick={() => setForceDemo(true)}>Play the demo cases</button></p>
             : <p>Your call was not filed. {state.error.message}</p>}
         </div>
       )}

@@ -1,4 +1,4 @@
-// Checks the demo scoring, the scripted suspects and the corkboard layout.
+// Checks the demo scoring and the scripted suspects.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -6,7 +6,6 @@ import { createClient } from '../src/api.js';
 import { scoreCall } from '../src/demo/scoring.js';
 import { demoOfficeThoughts, EMPLOYEE_DIRECTORY, getEmployeeBadge, inferAnswerCheck, OFFICE_COWORKERS, scriptedAnswer } from '../src/demo/suspects.js';
 import { doorCast } from '../src/story/doorCast.js';
-import { CARD, clampTo, freeSpot, toggleString } from '../src/story/boardLayout.js';
 import { OFFICE_FACINGS, OFFICE_FRAME, officeActorFrame } from '../src/story/pixel/officeActors.js';
 import { detailedPortrait, portrait } from '../src/story/pixel/people.js';
 
@@ -41,16 +40,6 @@ test('every mock person of interest answers, with a known mood', () => {
 test('the story file holds no secrets', () => {
   assert.ok(read('story').characters.length >= 8);
   assert.ok(!/"(stance|secret)"/.test(JSON.stringify(read('story'))));
-});
-
-test('cards fill free places and stay on the board', () => {
-  const size = { w: 740, h: 520 };
-  const pins = [];
-  for (let i = 0; i < 12; i += 1) pins.push(freeSpot(size, pins));
-  const clash = pins.some((a, i) => pins.some((b, j) => j > i && Math.abs(a.x - b.x) < CARD.w && Math.abs(a.y - b.y) < CARD.h));
-  assert.equal(clash, false);
-  assert.ok(clampTo(size, { x: 9999, y: -50 }).x + CARD.w <= size.w);
-  assert.deepEqual(toggleString(toggleString([], 'a', 'b'), 'b', 'a'), []);
 });
 
 test('office coworkers answer at the door with answer_check and confessional thoughts', async () => {

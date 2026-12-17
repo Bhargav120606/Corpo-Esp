@@ -2,8 +2,11 @@ import HomeLink from '../../components/HomeLink.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { createBossRoom, SHOT } from '../../story/pixel/bossRoom.js';
 import PixelScene from '../../story/PixelScene.jsx';
+import { useData } from '../../DataContext.jsx';
 import { setProblem } from '../../story/problem.js';
+import { useStory } from '../../story/StoryContext.jsx';
 import { useTypewriter } from '../../story/useTypewriter.js';
+import { CASE_ID } from '../../story/whoDidIt.js';
 import '../../styles/papercut.css';
 
 const LETTER_MS = 34;
@@ -31,6 +34,13 @@ export default function Cutscene() {
     if (last) window.location.replace('#/office'); // so Back goes to the first page
     else setStep((n) => Math.min(n + 1, ACTS.length - 1));
   }, [last]);
+
+  // Every play starts fresh. Only the first score stays.
+  const { mode } = useData();
+  const { update } = useStory();
+  useEffect(() => {
+    if (mode !== 'checking') update(CASE_ID, { chats: {}, interviewed: false, missed: false, result: null });
+  }, [mode]);
 
   useEffect(() => {
     setProblem('paper-cut');

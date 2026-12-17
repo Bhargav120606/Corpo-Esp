@@ -11,7 +11,7 @@ registerHooks({
 const { isBlocked, placeOf, PLACES, START, WORKERS } = await import('../src/story/scenes/OfficeScene.js');
 const { officeActorFrame } = await import('../src/story/pixel/officeActors.js');
 
-test('Michael can walk from his start to the board, the door and the computer', () => {
+test('Michael can walk from his start to the door and the computer', () => {
   const key = (x, y) => `${x},${y}`;
   const seen = new Set([key(START.x, START.y)]);
   const queue = [[START.x, START.y]];

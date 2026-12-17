@@ -3,14 +3,11 @@ import { usePaged } from '../../components/ShowMore.jsx';
 import { Resource } from '../../components/States.jsx';
 import { useResource } from '../../DataContext.jsx';
 import { headline, sourceLabel } from '../../format.js';
-import { freeSpot } from '../../story/boardLayout.js';
 import CallPanel from '../../story/CallPanel.jsx';
 import CallResult from '../../story/CallResult.jsx';
 import { useStory } from '../../story/StoryContext.jsx';
 import { useOs } from '../OsContext.js';
 import { WithCase } from './wrappers.jsx';
-
-const BOARD = { w: 740, h: 520 };
 
 /** The final call as a short note: what you rely on, then your verdict. */
 export default function Notepad({ params }) {
@@ -31,10 +28,9 @@ function Draft({ c }) {
   const keyOf = (e) => `evidence:${e.evidence_id}`;
   const pinned = new Set(mine.pins.map((p) => p.key));
 
-  // The same pins as on the corkboard, so both apps always agree.
   const toggle = (key) => update(c.case_id, (old) => (old.pins.some((p) => p.key === key)
-    ? { pins: old.pins.filter((p) => p.key !== key), strings: old.strings.filter((s) => !s.includes(key)) }
-    : { pins: [...old.pins, { key, ...freeSpot(BOARD, old.pins) }] }));
+    ? { pins: old.pins.filter((p) => p.key !== key) }
+    : { pins: [...old.pins, { key }] }));
 
   function onResult(result) {
     setShown({ result, counted: mine.firstScore === null });

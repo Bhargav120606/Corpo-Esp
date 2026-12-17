@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNav } from '../../nav.js';
 import PhaserStage from '../../story/PhaserStage.jsx';
+import BossGuide from '../../story/BossGuide.jsx';
+import { officeGuide } from '../../story/guide.js';
+import PEOPLE from '../../story/paperCut.json';
 import OfficeScene from '../../story/scenes/OfficeScene.js';
-import { getProblem } from '../../story/problem.js';
+import { getChecked, getProblem } from '../../story/problem.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
+import { CASE_ID } from '../../story/whoDidIt.js';
+import WhoDidIt from '../../story/WhoDidIt.jsx';
+import '../../styles/papercut.css';
 
 const KEYS = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
@@ -12,15 +18,30 @@ const KEYS = {
 };
 
 export default function Office() {
-  const { currentCase } = useStory();
+  const { currentCase, progress } = useStory();
   const [doorPrompt, setDoorPrompt] = useState(false);
+  const [asking, setAsking] = useState(false);
   const scene = useRef(null);
-  const { go, active } = useNav();
+  const { go, active, embedded } = useNav();
+
+  // Problem statement 1: the boss says what comes next, and an arrow shows where.
+  const mine = progress(CASE_ID);
+  const guide = getProblem() === 'paper-cut' && !embedded ? officeGuide({
+    total: PEOPLE.length,
+    checked: getChecked().length,
+    talked: PEOPLE.filter((p) => mine.chats[p.id]?.length).length,
+    solved: Boolean(mine.result),
+  }) : null;
+  const goal = guide?.goal ?? null;
+  const goalLatest = useRef(goal);
+  goalLatest.current = goal;
+  useEffect(() => { scene.current?.setGoal(goal); }, [goal]);
+  useEffect(() => { scene.current?.setLocked(asking); }, [asking]);
 
   function open(place) {
     if (getProblem() === 'paper-cut') {
-      // Problem statement 1 is short: emails on the board, logs on the computer, people at the door.
-      go({ board: '#/pinboard', computer: '#/logs', door: '#/interview/CASE-001' }[place]);
+      // Problem statement 1 is short: logs and emails on the computer, people at the door.
+      go(place === 'computer' ? '#/logs' : `#/interview/${CASE_ID}`);
       return;
     }
     if (place === 'computer') {
@@ -28,12 +49,7 @@ export default function Office() {
       go('#/os'); // the desktop, after its start-up screen
       return;
     }
-    if (place === 'board') {
-      setDoorPrompt(false);
-      go(currentCase ? `#/board/${encodeURIComponent(currentCase)}` : '#/board');
-      return;
-    }
-    if (place === 'door' || place === 'interview') {
+    if (place === 'door') {
       if (!currentCase) {
         setDoorPrompt(true);
         return;
@@ -48,6 +64,7 @@ export default function Office() {
   const onReady = useCallback((s) => {
     scene.current = s;
     s.events.on('open', (id) => openLatest.current(id));
+    s.setGoal(goalLatest.current);
   }, []);
 
   useEffect(() => {
@@ -84,13 +101,20 @@ export default function Office() {
   return (
     <StoryShell title="The night shift">
       <div className="office">
-        <PhaserStage stretch scene={OfficeScene} onReady={onReady} label="The office from above. Everyone works at their desk. Walk with WASD or arrow keys and press E at the Board, Computer, or Door, or click on them." />
+        <PhaserStage stretch scene={OfficeScene} onReady={onReady} label="The office from above. Everyone works at their desk. Walk with WASD or arrow keys and press E at the Computer or the Door, or click on them." />
         {doorPrompt && (
           <div className="office-prompt" role="status">
-            <p>Pick a case on the Board first before stepping through the Door.</p>
-            <button type="button" className="button button-main" onClick={() => open('board')}>Go to Board</button>
+            <p>Open a case on the computer first. Then come back to the door.</p>
+            <button type="button" className="button button-main" onClick={() => go('#/os/cases')}>Open the cases</button>
           </div>
         )}
+
+        {guide && (
+          <BossGuide text={guide.text} mood={guide.mood}>
+            {guide.ask && <button type="button" className="button button-main" onClick={() => setAsking(true)}>Who did it?</button>}
+          </BossGuide>
+        )}
+        {asking && <WhoDidIt people={PEOPLE} onClose={() => setAsking(false)} />}
 
         <div className="pad" aria-hidden="true">
           <button type="button" tabIndex={-1} className="pad-up" {...hold('up')}>▲</button>

@@ -1,4 +1,4 @@
-/* Problem statement 1: the cutscene, the corkboard and the computer logs */
+/* Problem statement 1: the cutscene, the computer and the boss who guides the player */
 .cut { position: relative; height: 100vh; min-height: 420px; overflow: hidden; color: var(--ink); background: #e6e2d3; cursor: pointer; }
 .cut-back { position: absolute; top: 16px; left: 16px; box-shadow: 3px 3px 0 var(--ink); }
 .cut-line { position: absolute; left: 50%; bottom: 18px; width: min(820px, calc(100% - 32px)); min-height: 92px; padding: 12px 20px 14px; transform: translateX(-50%); background: var(--panel); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
@@ -32,25 +32,11 @@
 .pick .avatar { flex: none; background: #c5daf8; border: 2px solid var(--ink); box-sizing: content-box; }
 .pick span { font-size: 14px; }
 .pick strong { display: block; font-size: 17px; }
-.pick:hover, .pin-mail:hover { background: #fff0b8; }
-.pick[aria-pressed=true], .pin-mail[aria-pressed=true] { background: var(--yellow); }
+.pick:hover { background: #fff0b8; }
+.pick[aria-pressed=true] { background: var(--yellow); }
 
-.pin { position: relative; display: grid; grid-template-columns: 280px minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px 56px; min-height: max(460px, calc(100vh - 170px)); padding: 28px; background: #c88c5b radial-gradient(#b2774a 1.5px, transparent 2px) 0 0 / 13px 13px; border: 8px solid #7a4b28; outline: 3px solid var(--ink); }
-.pin-mails { display: grid; align-content: start; gap: 22px; }
-.pin-mail { display: grid; gap: 6px; padding: 26px 16px 16px; text-align: left; color: var(--ink); background: #fffdf6; border: 2px solid var(--ink); box-shadow: 4px 4px 0 rgb(27 29 58 / 45%); cursor: pointer; }
-.pin-mail span { font-size: 14px; }
-.pin-mail strong { font-size: 17px; }
-.pin-open { padding: 30px 22px 24px; background: #fffdf6; border: 2px solid var(--ink); box-shadow: 4px 4px 0 rgb(27 29 58 / 45%); }
-.pin-open h2 { margin-bottom: 14px; font-size: 16px; line-height: 1.5; }
-.pin-open dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
-.pin-open dt { color: var(--ink-soft); }
-.pin-open dd { font-weight: 600; overflow-wrap: anywhere; }
-.pin-open > p { margin-top: 16px; font-size: 18px; line-height: 1.6; }
-.pin-string { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.pin-string polyline { fill: none; stroke: #c4232e; stroke-width: 3; }
-.pin-string circle { fill: #c4232e; stroke: var(--ink); stroke-width: 2; }
 
-.logs { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; }
+.logs { display: grid; grid-template-columns: 230px minmax(0, 1fr) 300px; gap: 24px; }
 .logs-screen { min-height: 420px; padding: 20px 24px; color: #d9f7e1; background: #14202b; border: 10px solid #d5d0bf; outline: 3px solid var(--ink); box-shadow: 8px 8px 0 4px var(--ink); }
 .logs-screen table { width: 100%; border-collapse: collapse; font-size: 18px; }
 .logs-screen th { padding: 6px 12px 10px 0; text-align: left; color: #8fd0ff; background: none; border-bottom: 2px solid #43607a; }
@@ -58,11 +44,48 @@
 .logs-screen td:first-child { color: #ffd24a; font-weight: 700; }
 .logs-screen td:not(:last-child), .logs-screen th { white-space: nowrap; }
 
+.logs-tabs { display: flex; gap: 12px; margin-bottom: 14px; }
+.logs-tabs button { padding: 8px 20px; font-size: 17px; font-weight: 700; color: #d9f7e1; background: #21384a; border: 2px solid #6d8ea6; cursor: pointer; }
+.logs-tabs button[aria-pressed=true] { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
+.logs-mail { margin-bottom: 14px; padding: 12px 16px; color: var(--ink); background: #fffdf6; border-left: 6px solid #3a6fc4; }
+.logs-mail h2 { font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.logs-mail p { margin-top: 5px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.logs-mail .logs-mail-who { font-size: 14px; color: var(--ink-soft); }
+.logs-mail-who span { font-weight: 700; color: #9a3d0c; }
+.logs-mail .logs-mail-file { font-weight: 700; }
+.pick em { display: block; font-style: normal; font-weight: 700; color: #17693a; }
+.pc-next { outline: 4px solid #e0461f; outline-offset: 4px; animation: pc-next 900ms steps(2) infinite; }
+@keyframes pc-next { 50% { outline-color: #ffd24a; } }
+
+/* The boss: his words on top, himself below, always on the right */
+.boss { display: grid; justify-items: center; align-self: start; gap: 14px; width: 300px; animation: boss-in 500ms steps(10) both; }
+.boss canvas { display: block; width: 300px; height: 280px; image-rendering: pixelated; }
+.boss-says { position: relative; display: grid; gap: 8px; width: 100%; padding: 12px 14px 14px; color: var(--ink); background: var(--panel); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.boss-says::after { content: ''; position: absolute; left: 50%; top: 100%; width: 14px; height: 14px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.boss-says strong { color: #9a3d0c; font-size: 14px; }
+.boss-text { display: grid; }
+.boss-text p { grid-area: 1 / 1; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.boss-text .boss-size { visibility: hidden; }
+.office .boss { position: absolute; right: 12px; bottom: 0; z-index: 3; pointer-events: none; }
+.office .boss .button { pointer-events: auto; }
+.lineup-guided { grid-template-columns: minmax(0, 1fr) 300px; max-width: 1340px; }
+.lineup-guided .lineup-head { grid-column: 1 / -1; }
+@keyframes boss-in { from { transform: translateX(320px); } to { transform: none; } }
+
 @media (max-width: 1000px) {
-  .pin, .logs { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .pin { min-height: 0; padding: 18px; }
-  .pin-string { display: none; }
+  .logs { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .logs { margin-right: 8px; }
+  .lineup-guided { grid-template-columns: minmax(0, 1fr); }
+  .lineup-guided .lineup-head { grid-column: auto; }
+  /* Small screens: he stands beside his words, above the list and below the room */
+  .boss, .office .boss { position: static; grid-template-columns: 150px minmax(0, 1fr); align-items: end; gap: 12px; width: 100%; }
+  .boss canvas { width: 150px; height: 140px; grid-area: 1 / 1; }
+  .boss-says { align-self: center; grid-area: 1 / 2; }
+  .boss-says::after { display: none; }
+  .boss-text p { font-size: 15px; }
+  .logs .boss, .lineup-guided .boss { order: -1; }
+  .lineup-guided .lineup-head { order: -2; }
+  .office .boss { padding: 12px 14px 0 0; }
   .logs-screen { min-height: 0; padding: 14px; }
   .logs-screen table { font-size: 15px; }
 }

@@ -28,7 +28,8 @@ export function room() {
   // Back wall
   g.rect(0, 0, ROOM.w, WALL, C.wall).rect(0, 0, ROOM.w, 4, C.frame).rect(0, WALL - 5, ROOM.w, 4, C.wallShade).rect(0, WALL - 1, ROOM.w, 1, C.frame).rect(0, WALL, ROOM.w, 3, C.dark);
   blinds(g, 8, 10, 42, 36);
-  blinds(g, 190, 10, 44, 38);
+  blinds(g, 118, 10, 56, 38);
+  blinds(g, 182, 10, 52, 38);
   blinds(g, 414, 10, 44, 34);
   for (const y of [10, 26]) g.box(57, y, 14, 12, C.white, C.edge).rect(60, y + 4, 8, 1, C.steel).rect(60, y + 7, 6, 1, C.steel); // certificates
 
@@ -54,13 +55,8 @@ export function room() {
   return g;
 }
 
-/** Corkboard with photos, notes and red string. */
-export function corkBoard() {
-  const g = createGrid(64, 42).box(0, 0, 64, 42, '#7a4b28', C.frame).rect(3, 3, 58, 36, '#c88c5b');
-  for (let i = 0; i < 34; i += 1) g.rect(13 + i, 11 + Math.round(i / 4), 1, 1, P.red).rect(48 - i, 18 + Math.round(i / 3), 1, 1, P.red);
-  for (const [x, y, shirt] of [[6, 6, P.blue], [44, 8, P.green]]) g.box(x, y, 13, 14, C.white, C.frame).rect(x + 4, y + 3, 5, 5, P.tan).rect(x + 4, y + 2, 5, 2, P.umber).rect(x + 3, y + 8, 7, 4, shirt);
-  return g.box(22, 23, 19, 12, P.yellow, C.frame).rect(25, 27, 12, 1, C.frame).rect(25, 30, 9, 1, C.frame).box(8, 25, 10, 10, P.sky, C.frame).box(47, 26, 10, 9, C.white, C.frame).rect(11, 5, 3, 3, P.red).rect(49, 7, 3, 3, P.red).rect(30, 22, 3, 3, P.red);
-}
+/** Points up at the place to go to. */
+export const arrow = () => createGrid(22, 22).poly([[11, 0], [22, 12], [15, 12], [15, 22], [7, 22], [7, 12], [0, 12]], C.frame).poly([[11, 2], [19, 11], [14, 11], [14, 20], [8, 20], [8, 11], [3, 11]], P.yellow);
 
 export const door = () => createGrid(34, 50).box(0, 0, 34, 50, C.frame, C.frame).rect(3, 3, 28, 47, '#b06a2c').rect(5, 5, 24, 45, '#c47a36').box(9, 10, 16, 13, C.white, C.edge).rect(12, 13, 10, 1, C.steel).rect(12, 16, 8, 1, C.steel).rect(25, 28, 3, 4, P.yellow);
 

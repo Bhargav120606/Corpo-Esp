@@ -7,11 +7,16 @@ import {
 } from '../../demo/suspects.js';
 import { formatTime, headline } from '../../format.js';
 import { doorCast } from '../../story/doorCast.js';
+import BossGuide from '../../story/BossGuide.jsx';
+import PEOPLE from '../../story/paperCut.json';
 import { getProblem } from '../../story/problem.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import { useCase } from '../../story/useCase.js';
 import { useTypewriter } from '../../story/useTypewriter.js';
+import { CASE_ID } from '../../story/whoDidIt.js';
+import WhoDidIt from '../../story/WhoDidIt.jsx';
+import '../../styles/papercut.css';
 
 const TURNS_SENT = 6;
 const INVESTIGATOR = { id: 'E001', name: 'Michael' };
@@ -58,8 +63,9 @@ export default function Interview({ route }) {
 function Lineup({ c, cast }) {
   const { progress } = useStory();
   const chats = progress(c.case_id).chats;
+  const guided = c.case_id === CASE_ID && getProblem() === 'paper-cut';
   return (
-    <section className="lineup" aria-labelledby="lineup-title">
+    <section className={`lineup ${guided ? 'lineup-guided' : ''}`} aria-labelledby="lineup-title">
       <header className="lineup-head">
         <div>
           <h2 id="lineup-title">Who do you want to talk to?</h2>
@@ -85,7 +91,24 @@ function Lineup({ c, cast }) {
           );
         })}
       </ul>
+      {guided && <LineupGuide talked={cast.filter((p) => chats[p.employee_id]?.length).length} total={cast.length} />}
     </section>
+  );
+}
+
+/** Problem statement 1: the boss says what to do at the door. */
+function LineupGuide({ talked, total }) {
+  const [asking, setAsking] = useState(false);
+  const text = !talked ? 'One at a time. Pick a person and ask them about that night.'
+    : talked < total ? 'Good. Pick the next person, or tell me who did it.'
+      : 'I talked to everyone. Now tell me who did it.';
+  return (
+    <>
+      <BossGuide text={text}>
+        {talked > 0 && <button type="button" className="button button-main" onClick={() => setAsking(true)}>Who did it?</button>}
+      </BossGuide>
+      {asking && <WhoDidIt people={PEOPLE} onClose={() => setAsking(false)} />}
+    </>
   );
 }
 
@@ -265,10 +288,6 @@ function Room({ c, person, flagged }) {
     }
   }
 
-  const quoteId = (i) => `${id}-${i}`;
-  const pin = (i, text) => update(c.case_id, (old) => (old.quotes.some((q) => q.id === quoteId(i))
-    ? {} : { quotes: [...old.quotes, { id: quoteId(i), employee_id: id, name: badge.name, text }] }));
-
   return (
     <div className="door-room">
       <aside className="door-profile" aria-label={`About ${badge.name}`}>
@@ -285,7 +304,6 @@ function Room({ c, person, flagged }) {
           <a className="button" href={caseLink(c)}>← Everyone</a>
           <h2>{badge.name}</h2>
           <span className="door-bar-links">
-            <a className="button" href={getProblem() === 'paper-cut' ? '#/pinboard' : `#/board/${encodeURIComponent(c.case_id)}`}>Board</a>
             <a className="button" href="#/office">Office</a>
           </span>
         </header>
@@ -300,8 +318,6 @@ function Room({ c, person, flagged }) {
                 line={line}
                 typing={i === fresh}
                 log={log}
-                pinned={mine.quotes.some((q) => q.id === quoteId(i))}
-                onPin={() => pin(i, line.text)}
               />
             )
           ))}
@@ -362,7 +378,7 @@ function IdCard({ badge, isLead }) {
   );
 }
 
-function SuspectLine({ line, typing, log, pinned, onPin }) {
+function SuspectLine({ line, typing, log }) {
   const [text, done, skip] = useTypewriter(line.text, { active: typing, speed: 22 });
   useEffect(() => { if (typing && log.current) log.current.scrollTop = log.current.scrollHeight; }, [text, typing, log]);
   const check = CHECK_STYLES[line.answer_check || inferAnswerCheck(line.mood, line.text)] ?? CHECK_STYLES.Consistent;
@@ -373,9 +389,6 @@ function SuspectLine({ line, typing, log, pinned, onPin }) {
       {!done && <p className="sr-only">{line.text}</p>}
       <div className="line-foot">
         <span className={`answer-check ${check.cls}`}>{check.label}</span>
-        <button type="button" className="link-button" onClick={onPin} disabled={pinned}>
-          {pinned ? 'Pinned' : 'Pin to board'}
-        </button>
         {line.source === 'scripted' && <span className="badge-scripted">Scripted</span>}
       </div>
     </div>

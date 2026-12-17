@@ -52,18 +52,17 @@ export const SOLID = [
 ];
 
 export const PLACES = [
-  { id: 'board', name: 'BOARD', x: 116, y: 9, draw: art.corkBoard, spot: { x: 148, y: 76 }, tag: 0, depth: 2 },
   { id: 'door', name: 'DOOR', x: 245, y: 9, draw: art.door, spot: { x: 262, y: 76 }, tag: 0, depth: 2 },
   { id: 'computer', name: 'COMPUTER', x: 12, y: 86, draw: art.bossDesk, spot: { x: 43, y: 128 }, tag: 72, depth: 118 },
 ];
 export const START = { x: 122, y: 180 };
-// Where Michael stood when the office was last left, so coming back from the Board puts him in the same place.
+// Where Michael stood when the office was last left, so coming back from the computer puts him in the same place.
 let lastSpot = null;
 
 export const isBlocked = (x, y) => x < 12 || x > ROOM.w - 12 || y < WALL + 10 || y > FRONT - 2
   || SOLID.some((s) => x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
 
-/** The office from above. Everyone works at their place. Michael walks to the board, the computer or the door. */
+/** The office from above. Everyone works at their place. Michael walks to the computer or the door. */
 export default class OfficeScene extends Scene {
   static SIZE = ROOM;
 
@@ -98,12 +97,15 @@ export default class OfficeScene extends Scene {
 
     this.glow = this.add.rectangle(0, 0, 10, 10).setOrigin(0).setStrokeStyle(2, hex(P.yellow)).setDepth(400).setVisible(false);
     for (const place of PLACES) {
-      if (place.id !== 'door') label(this, place.x + (place.id === 'board' ? 32 : 31), place.tag, place.name).setDepth(5);
+      if (place.id !== 'door') label(this, place.x + 31, place.tag, place.name).setDepth(5);
       const image = add(place.id, place.draw(), place.x, place.y, place.depth);
       place.size = { w: image.width, h: image.height };
       image.setInteractive({ useHandCursor: true });
       image.on('pointerup', () => !this.locked && this.events.emit('open', place.id));
     }
+
+    this.arrow = this.add.image(0, 0, addTexture(this, 'pen-arrow', art.arrow())).setOrigin(0.5, 0).setDepth(403).setVisible(false);
+    this.busy.push((beat) => { if (this.goal) this.arrow.y = this.goal.spot.y - 8 + (beat % 4 < 2 ? 0 : 3); });
 
     this.workers = WORKERS.map((worker) => this.seat(worker));
     const spot = lastSpot ?? { ...START, facing: 'down' };
@@ -175,6 +177,13 @@ export default class OfficeScene extends Scene {
     return { ...worker, x, y };
   }
 
+  /** Puts a moving arrow at the place where the player should go. null takes it away. */
+  setGoal(id) {
+    this.goal = PLACES.find((p) => p.id === id) ?? null;
+    if (this.goal) this.arrow.setPosition(this.goal.spot.x, this.goal.spot.y - 8);
+    this.arrow.setVisible(Boolean(this.goal) && this.near !== this.goal);
+  }
+
   hold(direction, on) {
     if (on) this.held.add(direction);
     else this.held.delete(direction);
@@ -234,6 +243,7 @@ export default class OfficeScene extends Scene {
     }
     if (best === this.near) return;
     this.near = best;
+    this.arrow.setVisible(Boolean(this.goal) && best !== this.goal);
     this.tag?.destroy();
     this.tag = null;
     this.glow.setVisible(Boolean(best));

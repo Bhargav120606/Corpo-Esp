@@ -15,7 +15,7 @@ export default function Replay({ route }) {
           <>
             <CaseReplay events={c.timeline} evidence={c.evidence} flagged={flagged} names={names} onFinish={() => update(c.case_id, { replayed: true })} />
             <p className="story-next">
-              <a className="button button-main" href={`#/board/${encodeURIComponent(c.case_id)}`}>Go to the corkboard</a>
+              <a className="button button-main" href={`#/os/notepad/${encodeURIComponent(c.case_id)}`}>Make the final call</a>
               <span>The replay shows what each account did. It cannot show whose hands were on the keyboard.</span>
             </p>
           </>

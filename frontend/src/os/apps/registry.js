@@ -5,7 +5,6 @@ export const APPS = [
   { id: 'campaigns', name: 'Campaigns', file: 'campaigns.db', size: { w: 980, h: 580 } },
   { id: 'cases', name: 'Case Files', file: 'cases/', size: { w: 1080, h: 590 } },
   { id: 'locker', name: 'Evidence Locker', file: 'chain.sha256', size: { w: 980, h: 560 } },
-  { id: 'board', name: 'Corkboard', file: 'board.pin', size: { w: 1200, h: 600 } },
   { id: 'replay', name: 'Replay', file: 'replay.avi', size: { w: 1060, h: 590 } },
   { id: 'office', name: 'Pixel Office', file: 'office.exe', size: { w: 1060, h: 590 } },
   { id: 'interview', name: 'Video Call', file: 'interview.call', size: { w: 960, h: 590 } },

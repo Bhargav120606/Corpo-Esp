@@ -6,9 +6,7 @@ export const useStory = () => useContext(StoryContext);
 
 const STORAGE_KEY = 'branch_shield_story';
 const EMPTY_CASE = {
-  pins: [], // { key, type: 'evidence'|'person'|'quote', ref, text?, x, y }
-  strings: [], // [key, key]
-  quotes: [], // { id, employee_id, text }
+  pins: [], // { key }, the evidence that the player relies on
   chats: {}, // employee_id -> [{ role, text, mood, source }]
   replayed: false,
   verified: false,

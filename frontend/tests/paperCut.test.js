@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { arms, boss, createBossRoom, mug, SHOT, toy } from '../src/story/pixel/bossRoom.js';
 
+import { computerGuide, officeGuide } from '../src/story/guide.js';
 import { doorCast } from '../src/story/doorCast.js';
 import { CASE_ID, checkPick } from '../src/story/whoDidIt.js';
 
@@ -10,7 +11,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const people = JSON.parse(read('../src/story/paperCut.json'));
 const logFiles = ['emails', 'logins', 'file_access', 'print_logs'].map((name) => read(`../../data/generated/${name}.csv`)).join('\n');
 
-test('the board and the logs stay small', () => {
+test('the logs and emails stay small', () => {
   assert.equal(people.length, 4);
   for (const p of people) {
     assert.ok(p.emails.length <= 3, p.name);
@@ -46,4 +47,15 @@ test('the door shows the same four people, with live and with demo data', () => 
     const c = JSON.parse(read(path)).find((x) => x.case_id === CASE_ID);
     assert.deepEqual(doorCast(c).map((p) => p.employee_id), ids);
   }
+});
+
+test('the boss leads from the computer to the door and then to the answer', () => {
+  const at = (state) => officeGuide({ total: 4, checked: 0, talked: 0, solved: false, ...state });
+  assert.equal(at({}).goal, 'computer');
+  assert.equal(at({ checked: 2 }).goal, 'computer');
+  assert.equal(at({ checked: 4 }).goal, 'door');
+  assert.ok(!at({ checked: 4 }).ask && at({ checked: 4, talked: 1 }).ask && at({ checked: 4, talked: 4 }).ask);
+  assert.ok(!at({ checked: 4, talked: 4, solved: true }).ask);
+  const pc = (state) => computerGuide({ total: 4, checked: 0, ...state }).point;
+  assert.deepEqual([pc({}), pc({ name: 'Jim' }), pc({ name: 'Jim', emailsOpen: true, checked: 1, isChecked: true }), pc({ checked: 4 })], ['people', 'emails', 'people', 'back']);
 });

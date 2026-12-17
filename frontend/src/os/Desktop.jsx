@@ -70,7 +70,7 @@ export default function Desktop({ route }) {
 }
 
 // These apps stay in the Start menu but are not on the desktop.
-const NOT_ON_DESKTOP = new Set(['html', 'interview', 'locker', 'board', 'campaigns']);
+const NOT_ON_DESKTOP = new Set(['html', 'interview', 'locker', 'campaigns']);
 
 function IconGrid({ open }) {
   const [picked, setPicked] = useState(null);

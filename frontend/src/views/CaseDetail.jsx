@@ -58,7 +58,7 @@ function CaseBody({ c }) {
         <p className="summary">{c.summary}</p>
         <nav className="story-links" aria-label="Story view of this case">
           <a className="button button-main" href={`#/replay/${encodeURIComponent(c.case_id)}`}>Watch the replay</a>
-          <a className="button" href={`#/board/${encodeURIComponent(c.case_id)}`}>Open the corkboard</a>
+          <a className="button" href={`#/os/notepad/${encodeURIComponent(c.case_id)}`}>Make the final call</a>
           {(c.campaign_ids ?? []).map((id) => <a key={id} className="button" href={`#/os/campaigns/${encodeURIComponent(id)}`}>Open campaign {id}</a>)}
         </nav>
       </Window>

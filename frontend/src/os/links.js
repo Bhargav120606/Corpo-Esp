@@ -7,7 +7,6 @@ export function appForHash(hash) {
     case 'alerts': return { app: 'security', params: { view: 'alerts', query } };
     case 'cases': return { app: 'cases', params: { id: a } };
     case 'office': return { app: 'office' };
-    case 'board': return { app: 'board', params: { id: a } };
     case 'replay': return { app: 'replay', params: { id: a } };
     case 'interview': return { app: 'interview', params: { id: a, person: b } };
     case 'os': return a ? { app: a, params: b ? { id: b } : undefined } : null;

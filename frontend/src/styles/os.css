@@ -73,19 +73,16 @@
 .os-body .story.embedded { display: flex; flex-direction: column; height: 100%; }
 .embedded .story-main { flex: 1; min-height: 0; padding: 14px 16px; overflow: auto; }
 .embedded .replay { height: max(380px, calc(100% - 62px)); }
-.embedded .office, .embedded .desk, .embedded .room, .embedded .door-room { height: max(420px, 100%); }
+.embedded .office, .embedded .room, .embedded .door-room { height: max(420px, 100%); }
 .app-strip { position: sticky; top: 0; z-index: 8; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px 18px; padding: 7px 16px; color: var(--ink); background: var(--panel-alt); border-bottom: var(--border); }
 .app-strip p { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .app-strip .button { flex: none; padding: 3px 12px; box-shadow: none; }
 .app-tabs { display: flex; gap: 8px; }
-.embedded .desk { grid-template-columns: 222px minmax(0, 1fr) 262px; gap: 14px; }
 
 /* Windows can be narrow while the screen is wide, so these rules look at the window. */
 @container app (max-width: 880px) {
-  .embedded .desk, .embedded .room, .embedded .door-room, .embedded .board-top, .embedded .replay, .embedded .office { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .embedded .room, .embedded .door-room, .embedded .replay, .embedded .office { grid-template-columns: minmax(0, 1fr); height: auto; }
   .embedded .replay .stage, .embedded .office .stage { height: 56cqw; }
-  .embedded .cork { height: 480px; }
-  .embedded .tray { max-height: 260px; }
   .embedded .chat-log { height: 340px; }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); row-gap: 18px; }

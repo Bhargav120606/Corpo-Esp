@@ -11,7 +11,6 @@ import CaseDetail from '../../views/CaseDetail.jsx';
 import Cases from '../../views/Cases.jsx';
 import Overview from '../../views/Overview.jsx';
 
-const Board = lazy(() => import('../../views/story/Board.jsx'));
 const Interview = lazy(() => import('../../views/story/Interview.jsx'));
 const Office = lazy(() => import('../../views/story/Office.jsx'));
 const Replay = lazy(() => import('../../views/story/Replay.jsx'));
@@ -46,7 +45,6 @@ function CaseFrame({ id, onChange, children }) {
 const inCase = (View) => function CaseApp({ params }) {
   return <WithCase params={params}>{(id) => <View key={id} route={{ id, sub: params.person ?? '' }} />}</WithCase>;
 };
-export const BoardApp = inCase(Board);
 export const ReplayApp = inCase(Replay);
 export const InterviewApp = inCase(Interview);
 export const OfficeApp = () => <Office />;
