@@ -169,6 +169,8 @@ class AgentWorld:
         self._pending_rumors: Dict[str, List[str]] = {}
         self._phishing_by_emp, self._phishing_rumors = _load_phishing_context(self.data_dir)
         self._chatter_seeded = False
+        self._conversations: List[Dict[str, str]] = []
+        self._mystery_culprit_id: str = ""
 
     def get_agent(self, employee_id: str) -> CharacterAgent:
         """Return cached ``CharacterAgent`` for ``employee_id``, creating it lazily."""
@@ -260,6 +262,94 @@ class AgentWorld:
         """Return the sorted employee IDs currently materialized in this world."""
         return sorted(self._agents.keys())
 
+    def run_agent_chatter(
+        self,
+        pairs: Optional[List[Tuple[str, str, str]]] = None,
+        use_llm: bool = False,
+    ) -> List[Dict[str, str]]:
+        """Run 2-turn peer conversations across Office agents and store public transcripts."""
+        self.seed_office_chatter()
+        directory = {row["employee_id"] for row in _load_public_directory(self.data_dir) if row["employee_id"]}
+        candidate_pairs = list(
+            pairs
+            or [
+                ("E002", "E007", "after-hours server logs and the Scranton bid"),
+                ("E003", "E004", "PaperPlex pricing leaks and office copier patrols"),
+                ("E009", "E016", "the fake IT Helpdesk password link and Security alerts"),
+            ]
+        )
+        if self._mystery_culprit_id and all(self._mystery_culprit_id not in (a, b) for a, b, _ in candidate_pairs):
+            candidate_pairs.insert(0, ("E002", self._mystery_culprit_id, "late-night confidential file exports"))
+
+        new_turns: List[Dict[str, str]] = []
+        valid_pairs = [
+            (a, b, topic)
+            for a, b, topic in candidate_pairs
+            if not directory or (a in directory and b in directory)
+        ]
+        if not valid_pairs and len(directory) >= 2:
+            pool = sorted(eid for eid in directory if eid != "E001") or sorted(directory)
+            if len(pool) >= 2:
+                valid_pairs = [(pool[0], pool[1], "office activity logs and client pricing rumors")]
+
+        for speaker_id, listener_id, topic in valid_pairs:
+            speaker = self.get_agent(speaker_id)
+            listener = self.get_agent(listener_id)
+            speaker_name = speaker.employee_info.get("name") or speaker_id
+            listener_name = listener.employee_info.get("name") or listener_id
+            speaker_role = speaker.employee_info.get("role") or "Employee"
+            listener_role = listener.employee_info.get("role") or "Employee"
+
+            res_a = speaker.speak_to_peer(
+                peer_name=listener_name,
+                peer_role=listener_role,
+                prompt_line=f"Ask {listener_name} about {topic}.",
+                scripted_only=not use_llm,
+            )
+            turn_a = {
+                "speaker_id": speaker_id,
+                "speaker_name": speaker_name,
+                "listener_id": listener_id,
+                "listener_name": listener_name,
+                "topic": topic,
+                "line": res_a["line"],
+                "mood": res_a["mood"],
+                "source": res_a["source"],
+            }
+            res_b = listener.speak_to_peer(
+                peer_name=speaker_name,
+                peer_role=speaker_role,
+                prompt_line=res_a["line"],
+                scripted_only=not use_llm,
+            )
+            turn_b = {
+                "speaker_id": listener_id,
+                "speaker_name": listener_name,
+                "listener_id": speaker_id,
+                "listener_name": speaker_name,
+                "topic": topic,
+                "line": res_b["line"],
+                "mood": res_b["mood"],
+                "source": res_b["source"],
+            }
+            new_turns.extend([turn_a, turn_b])
+            speaker.observe_rumor(f"{listener_name} said: {res_b['line'][:90]}")
+            listener.observe_rumor(f"{speaker_name} said: {res_a['line'][:90]}")
+
+        self._conversations.extend(new_turns)
+        if len(self._conversations) > 30:
+            self._conversations = self._conversations[-30:]
+        return new_turns
+
+    def get_conversations(self, employee_id: Optional[str] = None) -> List[Dict[str, str]]:
+        """Return recorded peer conversations, lazily running scripted office chatter once if empty."""
+        if not self._conversations:
+            self.run_agent_chatter(use_llm=False)
+        if not employee_id:
+            return list(self._conversations)
+        emp = employee_id.strip()
+        return [c for c in self._conversations if c.get("speaker_id") == emp or c.get("listener_id") == emp]
+
 
 def _world_key(data_dir: str | Path, session_id: str) -> Tuple[str, str]:
     return (str(Path(data_dir).resolve()), session_id)
@@ -314,3 +404,28 @@ def get_office_thoughts(
             }
         )
     return cards
+
+
+def get_agent_profile(
+    employee_id: str,
+    data_dir: str | Path = "data/generated",
+    session_id: str = "default",
+) -> Dict[str, Any]:
+    """Return an employee's deep public profile plus overheard conversations (never stance/secret)."""
+    world = get_world(data_dir=data_dir, session_id=session_id)
+    world.seed_office_chatter()
+    agent = world.get_agent(employee_id)
+    profile = agent.public_profile()
+    profile["conversations"] = world.get_conversations(employee_id)
+    return profile
+
+
+def run_inter_agent_chatter(
+    data_dir: str | Path = "data/generated",
+    session_id: str = "default",
+    pairs: Optional[List[Tuple[str, str, str]]] = None,
+    use_llm: bool = False,
+) -> List[Dict[str, str]]:
+    """Run pairwise agent-to-agent dialogue in the session world and return the generated turns."""
+    world = get_world(data_dir=data_dir, session_id=session_id)
+    return world.run_agent_chatter(pairs=pairs, use_llm=use_llm)

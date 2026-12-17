@@ -17,7 +17,12 @@ from agents.llm import generate_llm_reply
 from agents.logs import EmployeeEvent
 from agents.office_personas import get_office_profile
 from agents.scripted import generate_scripted_reply
-from agents.world import get_office_thoughts, get_world
+from agents.world import (
+    get_agent_profile,
+    get_office_thoughts,
+    get_world,
+    run_inter_agent_chatter,
+)
 
 
 def _load_character(employee_id: str, data_dir: Path) -> Dict[str, Any]:
@@ -95,5 +100,7 @@ __all__ = [
     "build_persona_prompt",
     "evaluate_answer_consistency",
     "explain_email",
+    "get_agent_profile",
     "get_office_thoughts",
+    "run_inter_agent_chatter",
 ]

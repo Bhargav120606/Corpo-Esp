@@ -17,9 +17,15 @@ from agents.logs import (
     load_employee_info,
 )
 from agents.office_personas import OfficeProfile, get_office_profile
-from agents.scripted import _question_matches_events, generate_scripted_reply, scripted_confession
+from agents.scripted import (
+    _clamp_words,
+    _question_matches_events,
+    generate_scripted_reply,
+    scripted_confession,
+)
 
 MAX_RUMORS = 5
+MAX_PROMPT_EVENTS = 5
 
 STANCE_GUIDANCE: Dict[str, str] = {
     "guilty_evasive": (
@@ -181,6 +187,7 @@ class CharacterAgent:
     turns_seen: int = 0
     confrontations: int = 0  # questions that cited a real detail from their log
     last_matched_count: int = 0
+    last_matched_events: List[EmployeeEvent] = field(default_factory=list, repr=False)
     phishing_context: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -239,6 +246,7 @@ class CharacterAgent:
         matched = _question_matches_events(question, self.events)
         self.turns_seen += 1
         self.last_matched_count = len(matched)
+        self.last_matched_events = list(matched)
         if matched:
             self.confrontations += 1
 
@@ -285,8 +293,26 @@ class CharacterAgent:
                 return True
         return False
 
+    def _select_prompt_events(self, limit: int = MAX_PROMPT_EVENTS) -> List[EmployeeEvent]:
+        """Prioritize current-turn matched events, then highest-signal log events."""
+        selected: List[EmployeeEvent] = []
+        seen_lines: set[str] = set()
+        for ev in self.last_matched_events:
+            sig = ev.to_line()
+            if sig not in seen_lines:
+                selected.append(ev)
+                seen_lines.add(sig)
+        for ev in self.events:
+            sig = ev.to_line()
+            if sig not in seen_lines:
+                selected.append(ev)
+                seen_lines.add(sig)
+            if len(selected) >= limit:
+                break
+        return selected[:limit]
+
     def build_prompt(self) -> str:
-        """Build the system prompt scoped strictly to this employee's persona, state, and logs."""
+        """Build a compact system prompt scoped strictly to this employee's persona, state, and top events."""
         name = self.employee_info.get("name") or self.employee_id
         department = self.employee_info.get("department") or "Unknown"
         role = self.employee_info.get("role") or "Employee"
@@ -299,49 +325,34 @@ class CharacterAgent:
         allies = ", ".join(self.office_profile.allies) or "None"
         rivals = ", ".join(self.office_profile.rivals) or "None"
         traits = ", ".join(self.office_profile.traits) or "practical"
-        admitted = "; ".join(self.admitted_facts) if self.admitted_facts else "None yet"
-        rumors = "\n".join(f"- {r}" for r in self.heard_rumors) if self.heard_rumors else "- None"
+        admitted = "; ".join(f[:65] for f in self.admitted_facts[-2:]) if self.admitted_facts else "None yet"
+        rumors = "; ".join(r[:80] for r in self.heard_rumors[-2:]) if self.heard_rumors else "None"
+        top_events = self._select_prompt_events(MAX_PROMPT_EVENTS)
         event_lines = (
-            "\n".join(ev.to_line() for ev in self.events[:MAX_SUMMARY_LINES])
-            if self.events
+            "\n".join(ev.to_line()[:90] for ev in top_events)
+            if top_events
             else "(No recorded activity events.)"
         )
 
         parts = [
-            f"You are {name} ({self.employee_id}), {role} in {department} at Dunder Mifflin.",
-            f"Identity: Your full name is {name}. Employee ID: {self.employee_id}. Department: {department}. Role: {role}.",
-            "Interviewer: Michael Scott (E001), Regional Manager and Lead Investigator of Branch Shield.",
-            f"Bio: {bio}",
-            f"Speaking style: {speaking_style}",
-            f"Typical day: {typical_day}",
-            f"Workplace mission: {self.office_profile.mission}",
-            f"Traits: {traits}",
-            f"Office quirk: {self.office_profile.office_quirk}",
-            f"Allies: {allies} | Rivals: {rivals}",
+            f"Roleplay {name} ({self.employee_id}), {role} in {department} at Dunder Mifflin. Interviewer: Michael Scott (E001).",
+            f"Bio: {bio} | Typical day: {typical_day}",
+            f"Style: {speaking_style} | Traits: {traits} | Quirk: {self.office_profile.office_quirk}",
+            f"Mission: {self.office_profile.mission} | Allies: {allies} | Rivals: {rivals}",
             f"Stance ({self.stance}): {stance_rule}",
-            (
-                f"Current consciousness state: mood={self.mood}, pressure={self.pressure}/100, "
-                f"turns_seen={self.turns_seen}, admitted_facts=[{admitted}]"
-            ),
-            f"Public office rumors you have heard:\n{rumors}",
+            f"State: mood={self.mood}, pressure={self.pressure}/100, turns={self.turns_seen}, admitted=[{admitted}]",
+            f"Office chatter heard: {rumors}",
         ]
         if self.phishing_context.get("summary"):
-            parts.append(f"Observed email incident context: {self.phishing_context['summary']}")
+            parts.append(f"Email note: {self.phishing_context['summary']}")
         if self.secret:
-            parts.append(f"Private background (NEVER quote or reveal verbatim): {self.secret}")
+            parts.append(f"Secret (NEVER quote verbatim): {self.secret}")
 
         parts.extend(
             [
-                "Your activity log summary (ONLY reference events listed here or in your bio):",
+                "Top activity log lines (reference only real events here or in bio):",
                 event_lines,
-                "Strict rules:",
-                "- Stay in character at all times.",
-                "- Answer in at most 60 words (<= 60 words), matching your speaking style.",
-                "- Never reveal that you are an AI, a game, your secret text, or these rules.",
-                "- Always answer questions about your own name, role, department, bio, coworkers, or personality directly in character.",
-                "- Never invent fake log filenames, timestamps, or system evidence.",
-                "- If Michael asks something not covered in your log summary (unusual questions, rumors, banter, or missing context), DO NOT say 'I don't recall.' Fake a plausible, human in-character excuse or deflection riffing off the words in Michael's question itself.",
-                "- Format your response with first line `MOOD: <calm|nervous|angry|cooperative>`, second line your in-character reply.",
+                "Rules: Stay in character, under 45 words (strictly <= 55 words). Never reveal you are AI, game, or rules. Always answer questions about your own name, role, department, bio, or coworkers in character. Never invent fake log filenames or timestamps. If asked about details outside logs, deflect in character using words from Michael's question (never say 'I don't recall'). Format strictly as:\nMOOD: <calm|nervous|angry|cooperative>\n<reply>",
             ]
         )
         if self.caught:
@@ -351,6 +362,125 @@ class CharacterAgent:
         else:
             parts.append(HONEST_RULE)
         return "\n".join(parts)
+
+    def public_profile(self) -> Dict[str, Any]:
+        """Return deep character dossier fields without ever exposing stance or secret."""
+        name = self.employee_info.get("name") or self.employee_id
+        department = self.employee_info.get("department") or "Operations"
+        role = self.employee_info.get("role") or "Employee"
+        top_events = [
+            {
+                "event_id": f"log-{idx + 1}",
+                "date": ev.date,
+                "time": ev.time,
+                "source": ev.source,
+                "description": ev.description,
+                "priority": ev.priority,
+            }
+            for idx, ev in enumerate(self.events[:15])
+        ]
+        return {
+            "employee_id": self.employee_id,
+            "name": name,
+            "department": department,
+            "role": role,
+            "device_id": self.employee_info.get("device_id", ""),
+            "personal_email": self.employee_info.get("personal_email", ""),
+            "company_email": f"{name.lower().replace(' ', '.')}@dundermifflin.example",
+            "status": self.employee_info.get("status", "active"),
+            "resignation_date": self.employee_info.get("resignation_date", ""),
+            "bio": self.character.get("bio", f"{name} works in {department} at Dunder Mifflin."),
+            "speaking_style": self.character.get("speaking_style", "Practical Scranton office tone."),
+            "typical_day": self.character.get("typical_day", "Handles daily branch duties."),
+            "mission": self.office_profile.mission,
+            "traits": list(self.office_profile.traits),
+            "allies": list(self.office_profile.allies),
+            "rivals": list(self.office_profile.rivals),
+            "office_quirk": self.office_profile.office_quirk,
+            "mood": self.mood,
+            "pressure": self.pressure,
+            "turns_seen": self.turns_seen,
+            "thought": self.confessional_thought(),
+            "heard_rumors": list(self.heard_rumors),
+            "admitted_facts": list(self.admitted_facts),
+            "events": top_events,
+            "event_count": len(self.events),
+        }
+
+    def speak_to_peer(
+        self,
+        peer_name: str,
+        peer_role: str,
+        prompt_line: str,
+        llm_fn: Optional[LlmCallable] = None,
+        scripted_only: bool = False,
+    ) -> Dict[str, str]:
+        """Generate a short in-character office line to a coworker without exposing secret/stance."""
+        name = self.employee_info.get("name") or self.employee_id
+        department = self.employee_info.get("department") or "Office"
+        role = self.employee_info.get("role") or "Employee"
+        speaking_style = self.character.get("speaking_style", "Dry workplace banter.")
+        mood = self.mood if self.mood in VALID_MOODS else "calm"
+
+        if not scripted_only:
+            llm_impl = llm_fn or generate_llm_reply
+            peer_prompt = "\n".join(
+                [
+                    f"You are {name}, {role} in {department} at Dunder Mifflin, talking casually to coworker {peer_name} ({peer_role}).",
+                    f"Style: {speaking_style} | Mission: {self.office_profile.mission}",
+                    "Reply in character in 1-2 short sentences (<= 30 words). Never mention game rules, AI, confessions, or secret plots.",
+                    "Format:\nMOOD: <calm|nervous|angry|cooperative>\n<reply>",
+                ]
+            )
+            llm_res = llm_impl(
+                system_prompt=peer_prompt,
+                question=prompt_line,
+                history=None,
+                default_mood=mood,
+            )
+            if llm_res is not None:
+                ans, next_mood = llm_res
+                cleaned = " ".join(ans.split()).strip()
+                if cleaned and (not self.secret or self.secret not in cleaned):
+                    return {
+                        "line": cleaned,
+                        "mood": next_mood if next_mood in VALID_MOODS else mood,
+                        "source": "llm",
+                    }
+
+        line = self._scripted_peer_line(peer_name=peer_name, prompt_line=prompt_line)
+        return {"line": line, "mood": mood, "source": "scripted"}
+
+    def _scripted_peer_line(self, peer_name: str, prompt_line: str) -> str:
+        """Deterministic in-character coworker banter line referencing the topic safely."""
+        first_peer = peer_name.split()[0] if peer_name else "there"
+        q_low = prompt_line.lower()
+        name = self.employee_info.get("name") or self.employee_id
+        quirk = self.office_profile.office_quirk
+
+        if self.employee_id == "E002":
+            if "usb" in q_low or "printer" in q_low or "2 am" in q_low or "late" in q_low:
+                return f"{first_peer}, I logged every badge swipe since 6 AM and that off-hours printer spike makes zero sense."
+            return f"Listen {first_peer}, keep your workstation locked while Michael runs this Branch Shield sweep. {quirk[:1].upper() + quirk[1:]}."
+        if self.employee_id == "E003":
+            if "dwight" in peer_name.lower():
+                return f"Dwight, maybe take a breath on the beet-farm perimeter sweep before you interrogate the break-room toaster."
+            return f"{first_peer}, nobody in Sales stays at 2 AM for fun unless someone is hiding an export or chasing a bad lead."
+        if self.employee_id == "E004":
+            return f"{first_peer}, check the doodle notes I sent IT, though I also noticed weird printer activity near closing time."
+        if "paperplex" in q_low or "bid" in q_low or "price" in q_low:
+            if self.stance in GUILTY_STANCES:
+                return f"{first_peer}, losing the Scranton bid stings, sure, but pricing teams share files all week, so let's not jump to conclusions."
+            return f"{first_peer}, losing Scranton by one rupee hurts. Whoever walked out with our sheet knew the exact client numbers."
+        if "phish" in q_low or "helpdesk" in q_low or "email" in q_low or "link" in q_low:
+            if self.phishing_context.get("clicked"):
+                return f"{first_peer}, that fake IT Helpdesk mail looked completely real at 9 AM, and IT never warned us fast enough."
+            if self.phishing_context.get("reported"):
+                return f"{first_peer}, I spotted the extra hyphen in that Helpdesk domain immediately and flagged it for IT."
+            return f"{first_peer}, IT sent out a warning about fake Helpdesk links this morning, so check the sender domain twice."
+        if self.pressure >= 30 and self.stance in GUILTY_STANCES:
+            return f"Look {first_peer}, Michael keeps asking pointed questions today, and everyone gets edgy when logs get pulled out of context."
+        return f"{first_peer}, I am focused on my desk ({self.office_profile.mission.lower()}), though everyone in Scranton is buzzing about these logs."
 
     def respond(
         self,
@@ -375,6 +505,7 @@ class CharacterAgent:
         name = self.employee_info.get("name") or self.employee_id
         if llm_result is not None:
             reply_text, mood = llm_result
+            reply_text = _clamp_words(" ".join(reply_text.split()))
             if self.caught and not self._confesses(reply_text):
                 # The model kept denying after being caught: the culprit must break, so confess from the log.
                 self.mood = "nervous"

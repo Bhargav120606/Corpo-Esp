@@ -30,7 +30,7 @@ DEFAULT_OLLAMA_MODEL = "phi4-mini"
 DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434/v1"
 TIMEOUT_SECONDS = 15.0
 MAX_RETRIES = 1
-MAX_TOKENS = 160
+MAX_TOKENS = 78
 MAX_HISTORY_TURNS = 6
 VALID_MOODS = {"calm", "nervous", "angry", "cooperative"}
 
