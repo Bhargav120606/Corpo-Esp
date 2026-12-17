@@ -1,2 +1,3 @@
 -r detect/requirements.txt
 -r investigate/requirements.txt
+python-dotenv>=1.0.0
