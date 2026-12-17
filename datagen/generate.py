@@ -13,19 +13,20 @@ from .cases import plant_all
 from .events import COLUMNS, FILES, PREFIX, EventLog
 from .noise import simulate_normal
 from .people import Person, build_people
+from .story import build_story
 
 GROUND_TRUTH = [
-    ("GT-1", False, C.E_RESIGNER, "resigning employee bulk download, email to personal address, print",
+    ("GT-1", False, "insider", C.E_RESIGNER, "resigning employee bulk download, email to personal address, print",
      "Sales rep downloads 312 confidential client and pricing files at ~02:10-02:41, emails 3 attachments to their own "
-     "personal address next morning, prints the client list (46 pages) at 19:30, and leaves the company days later."),
-    ("GT-2", False, C.E_FINANCE_THIEF, "unregistered USB copy",
-     "Finance analyst inserts a never-seen, unregistered USB at ~19:40 and copies ~1.2 GB of /finance/bid-2026/ (confidential)."),
-    ("GT-3", False, C.E_ADMIN, "stolen account and network exfiltration",
-     "IT admin's account has 6 failed logins from a foreign IP at 03:00, then a successful login, then ~885 MB leaves the "
+     "personal address next morning, prints the client list (46 pages) at 19:30, and leaves the company on 6 Dec. A PaperPlex recruiter email on 27 Nov and an 'off the record' reply precede it."),
+    ("GT-2", False, "insider", C.E_FINANCE_THIEF, "unregistered USB copy",
+     "Finance analyst inserts a never-seen, unregistered USB at ~19:40 and copies ~1.2 GB of /finance/bid-2026/ (confidential). A friendly PaperPlex email asking for 'the Scranton numbers' arrived 2 days earlier."),
+    ("GT-3", False, "victim", C.E_ADMIN, "stolen account and network exfiltration",
+     "IT admin is a victim: a phishing email on 4 Dec led to account takeover. 6 failed logins from a foreign IP at 03:00, then a successful login, then ~885 MB leaves the "
      "admin's device at ~03:20 to the unknown domain paper-share-drop.example."),
-    ("D-1", True, None, "legitimate bulk download",
+    ("D-1", True, "decoy", None, "legitimate bulk download",
      "Sales manager bulk-downloads 200 files at 11:00 on a weekday for the quarterly review. Business hours, expected role, no exfiltration."),
-    ("D-2", True, None, "oversized approved backup",
+    ("D-2", True, "decoy", None, "oversized approved backup",
      "The nightly approved backup is unusually large one night (1.5 GB) but goes to the approved backup domain."),
 ]
 
@@ -74,10 +75,12 @@ def generate(out: Path, seed: int) -> dict:
         counts[fname] = len(rows)
         write_csv(out / fname, COLUMNS[source], rows)
 
-    truth = [{"case_id": cid, "is_decoy": decoy, "culprit_employee_id": culprit, "method": method,
-              "event_ids": log.ids_for(cid), "description": desc} for cid, decoy, culprit, method, desc in GROUND_TRUTH]
+    truth = [{"case_id": cid, "is_decoy": decoy, "story_role": role, "culprit_employee_id": culprit, "method": method,
+              "event_ids": log.ids_for(cid), "description": desc} for cid, decoy, role, culprit, method, desc in GROUND_TRUTH]
     (out / "ground_truth.json").write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
     counts["ground_truth.json"] = len(truth)
+    (out / "story.json").write_text(json.dumps(build_story(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    counts["story.json"] = len(C.EMPLOYEES)
     return counts
 
 
