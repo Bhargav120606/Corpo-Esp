@@ -66,9 +66,11 @@ function CaseBody({ c }) {
       <CaseFile c={c} />
 
       <div className="cols cols-case">
-        <Window file="timeline.log" title="Timeline" actions={<span>{plural(c.timeline.length, 'event')}</span>}>
-          <Timeline events={c.timeline} flagged={flagged} />
-        </Window>
+        <div data-guide="timeline">
+          <Window file="timeline.log" title="Timeline" actions={<span>{plural(c.timeline.length, 'event')}</span>}>
+            <Timeline events={c.timeline} flagged={flagged} />
+          </Window>
+        </div>
         <div className="stack">
           <Window file="persons-of-interest.txt" title="Persons of interest">
             {people.length ? people.map((p) => <PersonCard key={p.employee_id} person={p} />)
