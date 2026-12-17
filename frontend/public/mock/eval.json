@@ -3,17 +3,17 @@
   "cases_detected": 3,
   "decoys_total": 2,
   "decoys_flagged": 0,
-  "precision": 0.86,
-  "recall": 1,
+  "precision": 1.0,
+  "recall": 1.0,
   "by_detector": {
     "rule": {
-      "alerts": 7
+      "alerts": 6
     },
     "isolation_forest": {
-      "alerts": 4
+      "alerts": 9
     },
     "autoencoder": {
-      "alerts": 3
+      "alerts": 9
     }
   }
 }
