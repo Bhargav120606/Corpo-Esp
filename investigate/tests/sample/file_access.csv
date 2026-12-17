@@ -1,0 +1,8 @@
+event_id,timestamp,employee_id,device_id,file_path,sensitivity,action,size_kb
+f-00001,2026-12-02T14:20:00+05:30,E001,D001,/sales/q4/targets.xlsx,internal,open,420
+f-00101,2026-12-02T18:05:00+05:30,E007,D007,/sales/clients/master_client_list.xlsx,confidential,open,2150
+f-00123,2026-12-03T02:10:00+05:30,E007,D007,/sales/clients/master_client_list.xlsx,confidential,download,2150
+f-00124,2026-12-03T02:14:09+05:30,E007,D007,/sales/pricing/2027_price_plan.pdf,confidential,download,1480
+f-00125,2026-12-03T02:22:30+05:30,E007,D007,/sales/bids/paperplex_bid_comparison.docx,confidential,copy,890
+f-00201,2026-12-05T11:10:00+05:30,E012,D012,/finance/payroll/december_payroll.csv,confidential,download,640
+f-00301,2026-12-10T16:40:00+05:30,E002,D002,/sales/brochures/paper_catalog.pdf,public,download,3200

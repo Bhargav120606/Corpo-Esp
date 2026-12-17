@@ -1,0 +1,4 @@
+event_id,timestamp,employee_id,direction,to_address,subject,body_snippet,attachment_name,attachment_size_kb
+e-00010,2026-12-03T09:15:00+05:30,E007,outbound,ryan.howard.biz@gmail.com,Q1 notes,Sending myself a backup before travel,master_client_list.xlsx,2150
+e-00011,2026-12-03T09:20:00+05:30,E007,outbound,external.contact@paperplex.com,Updated sheets,As discussed,2027_price_plan.pdf,1480
+e-00020,2026-12-05T15:00:00+05:30,E012,outbound,auditor@dundermifflin.com,Audit pack,Attached payroll summary,december_payroll.csv,640
