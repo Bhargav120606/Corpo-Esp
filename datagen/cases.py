@@ -43,6 +43,36 @@ def gt1_resigning_rep(log: EventLog, rng: random.Random, p: Person) -> None:
             pages=46, sensitivity="confidential")
 
 
+def gt1_clues(log: EventLog, p: Person) -> None:
+    tag = "GT-1"
+    log.add("email", at(C.GT1_CLUE_DAY, 10.4), tag, employee_id=p.employee_id, direction="inbound", to_address=p.work_email,
+            subject="An exciting opportunity at PaperPlex",
+            body_snippet="From talent@paperplex.example: We admire your client relationships. Would you be open to a conversation about a senior role?",
+            attachment_name="", attachment_size_kb="")
+    log.add("email", at(C.GT1_CLUE_DAY, 12.1), tag, employee_id=p.employee_id, direction="outbound",
+            to_address=f"talent@{C.PAPERPLEX_DOMAIN}", subject="Re: An exciting opportunity at PaperPlex",
+            body_snippet="Interested. Can we talk off the record? Please use my personal email.",
+            attachment_name="", attachment_size_kb="")
+
+
+def gt2_clue(log: EventLog, p: Person) -> None:
+    log.add("email", at(C.GT2_CLUE_DAY, 11.2), "GT-2", employee_id=p.employee_id, direction="inbound", to_address=p.work_email,
+            subject="Long time no see!",
+            body_snippet=f"From sam.carter@{C.PAPERPLEX_DOMAIN}: Hey, great to catch up last month! Any chance you could share the Scranton numbers? Coffee is on me.",
+            attachment_name="", attachment_size_kb="")
+
+
+def gt3_clues(log: EventLog, rng: random.Random, p: Person) -> None:
+    tag = "GT-3"
+    ts = at(C.GT3_CLUE_DAY, 15.2)
+    log.add("email", ts, tag, employee_id=p.employee_id, direction="inbound", to_address=p.work_email,
+            subject="Your password expires today, verify now",
+            body_snippet=f"From it-support@{C.PHISH_DOMAIN}: Your password expires today. Verify now to keep access.",
+            attachment_name="", attachment_size_kb="")
+    log.add("network", ts + timedelta(minutes=2), tag, device_id=p.device_id, src_ip=p.ip, dst_ip="203.0.113.45",
+            dst_domain=C.PHISH_DOMAIN, bytes_out=18_432, protocol="HTTPS", port=443)
+
+
 def gt2_usb_copy(log: EventLog, rng: random.Random, p: Person) -> None:
     tag, serial = "GT-2", "USB-UNK-7F3A9C21"
     log.add("usb", at(C.GT2_DAY, 19 + 40 / 60), tag, employee_id=p.employee_id, device_id=p.device_id,
@@ -113,6 +143,9 @@ def _internal_pick(rng, p):
 def plant_all(log: EventLog, rng: random.Random, people: list[Person]) -> None:
     by = _by_id(people)
     gt1_resigning_rep(log, rng, by[C.E_RESIGNER])
+    gt1_clues(log, by[C.E_RESIGNER])
+    gt2_clue(log, by[C.E_FINANCE_THIEF])
+    gt3_clues(log, rng, by[C.E_ADMIN])
     gt2_usb_copy(log, rng, by[C.E_FINANCE_THIEF])
     gt3_stolen_account(log, rng, by[C.E_ADMIN])
     d1_manager_bulk_download(log, rng, by[C.E_SALES_MANAGER], by["E010"])
