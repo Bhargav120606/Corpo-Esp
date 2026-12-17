@@ -1,0 +1,2 @@
+event_id,timestamp,device_id,src_ip,dst_ip,dst_domain,bytes_out,protocol,port
+n-00001,2026-12-04T21:20:00+05:30,D008,10.0.0.8,198.51.100.9,upload.paperplex.example,5242880,HTTPS,443
