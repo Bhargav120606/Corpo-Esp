@@ -1,0 +1,272 @@
+[
+ {
+  "id": "E007",
+  "name": "Ryan Howard",
+  "role": "Sales Representative",
+  "emails": [
+   {
+    "id": "e-09246",
+    "time": "2026-11-27T10:24:00+05:30",
+    "sent": false,
+    "address": "talent@paperplex.example",
+    "subject": "An exciting opportunity at PaperPlex",
+    "text": "We admire your client relationships. Would you be open to a conversation about a senior role?",
+    "file": null
+   },
+   {
+    "id": "e-09435",
+    "time": "2026-11-27T12:06:00+05:30",
+    "sent": true,
+    "address": "talent@paperplex.example",
+    "subject": "Re: An exciting opportunity at PaperPlex",
+    "text": "Interested. Can we talk off the record? Please use my personal email.",
+    "file": null
+   },
+   {
+    "id": "e-13863",
+    "time": "2026-12-03T09:15:00+05:30",
+    "sent": true,
+    "address": "ryan.howard99@mailbox.example",
+    "subject": "Price plan",
+    "text": "For my reference.",
+    "file": "price_plan_2027.xlsx"
+   }
+  ],
+  "logs": [
+   {
+    "id": "f-13473",
+    "time": "2026-12-03T02:10:05+05:30",
+    "kind": "File",
+    "text": "Downloaded 312 client and price files"
+   },
+   {
+    "id": "l-13853",
+    "time": "2026-12-03T09:09:47+05:30",
+    "kind": "Login",
+    "text": "Logged in at the office"
+   },
+   {
+    "id": "e-13856",
+    "time": "2026-12-03T09:12:00+05:30",
+    "kind": "Email",
+    "text": "Sent email \"Client list\" to ryan.howard99@mailbox.example"
+   },
+   {
+    "id": "e-13863",
+    "time": "2026-12-03T09:15:00+05:30",
+    "kind": "Email",
+    "text": "Sent email \"Price plan\" to ryan.howard99@mailbox.example"
+   },
+   {
+    "id": "e-13867",
+    "time": "2026-12-03T09:19:00+05:30",
+    "kind": "Email",
+    "text": "Sent email \"Bid proposal\" to ryan.howard99@mailbox.example"
+   },
+   {
+    "id": "p-14734",
+    "time": "2026-12-03T19:30:00+05:30",
+    "kind": "Print",
+    "text": "Printed Client List - Master.xlsx (46 pages)"
+   }
+  ]
+ },
+ {
+  "id": "E008",
+  "name": "Karen Filippelli",
+  "role": "Sales Representative",
+  "emails": [
+   {
+    "id": "e-11826",
+    "time": "2026-12-01T13:36:18+05:30",
+    "sent": true,
+    "address": "accounts@vancepaper.example",
+    "subject": "Quote follow-up",
+    "text": "Hi, sharing the update as discussed. Let me know if anything is unclear.",
+    "file": "notes.docx"
+   },
+   {
+    "id": "e-13914",
+    "time": "2026-12-03T09:53:47+05:30",
+    "sent": false,
+    "address": "orders@scrantonbiz.example",
+    "subject": "Re: Vendor follow-up",
+    "text": "Thanks, please see below.",
+    "file": null
+   },
+   {
+    "id": "e-13966",
+    "time": "2026-12-03T10:34:31+05:30",
+    "sent": true,
+    "address": "orders@staplerco.example",
+    "subject": "Re: Order #4222",
+    "text": "Hi, sharing the update as discussed. Let me know if anything is unclear.",
+    "file": "schedule.xlsx"
+   }
+  ],
+  "logs": [
+   {
+    "id": "l-13874",
+    "time": "2026-12-03T09:22:05+05:30",
+    "kind": "Login",
+    "text": "Logged in at the office"
+   },
+   {
+    "id": "e-13914",
+    "time": "2026-12-03T09:53:47+05:30",
+    "kind": "Email",
+    "text": "Got email \"Re: Vendor follow-up\" from orders@scrantonbiz.example"
+   },
+   {
+    "id": "e-13966",
+    "time": "2026-12-03T10:34:31+05:30",
+    "kind": "Email",
+    "text": "Sent email \"Re: Order #4222\" to orders@staplerco.example"
+   },
+   {
+    "id": "f-14071",
+    "time": "2026-12-03T11:28:20+05:30",
+    "kind": "File",
+    "text": "Downloaded price_sheet_051.xlsx"
+   },
+   {
+    "id": "f-14672",
+    "time": "2026-12-03T16:34:16+05:30",
+    "kind": "File",
+    "text": "Opened weekly_report_028.pdf"
+   }
+  ]
+ },
+ {
+  "id": "E002",
+  "name": "Dwight Schrute",
+  "role": "Sales Representative",
+  "emails": [
+   {
+    "id": "e-11171",
+    "time": "2026-11-30T18:50:48+05:30",
+    "sent": true,
+    "address": "accounts@staplerco.example",
+    "subject": "Quote follow-up",
+    "text": "Hi, sharing the update as discussed. Let me know if anything is unclear.",
+    "file": "schedule.xlsx"
+   },
+   {
+    "id": "e-12753",
+    "time": "2026-12-02T11:39:17+05:30",
+    "sent": false,
+    "address": "orders@scrantonbiz.example",
+    "subject": "Updated numbers",
+    "text": "Thanks, please see below.",
+    "file": null
+   },
+   {
+    "id": "e-14960",
+    "time": "2026-12-04T10:58:02+05:30",
+    "sent": false,
+    "address": "orders@scrantonbiz.example",
+    "subject": "Meeting notes",
+    "text": "Thanks, please see below.",
+    "file": null
+   }
+  ],
+  "logs": [
+   {
+    "id": "l-13879",
+    "time": "2026-12-03T09:24:19+05:30",
+    "kind": "Login",
+    "text": "Logged in at the office"
+   },
+   {
+    "id": "f-13948",
+    "time": "2026-12-03T10:28:25+05:30",
+    "kind": "File",
+    "text": "Opened price_sheet_048.xlsx"
+   },
+   {
+    "id": "f-14088",
+    "time": "2026-12-03T11:39:29+05:30",
+    "kind": "File",
+    "text": "Opened client_037.xlsx"
+   },
+   {
+    "id": "f-14679",
+    "time": "2026-12-03T16:42:03+05:30",
+    "kind": "File",
+    "text": "Deleted template_007.docx"
+   },
+   {
+    "id": "f-14701",
+    "time": "2026-12-03T17:13:40+05:30",
+    "kind": "File",
+    "text": "Opened lead_notes_051.docx"
+   }
+  ]
+ },
+ {
+  "id": "E003",
+  "name": "Jim Halpert",
+  "role": "Sales Representative",
+  "emails": [
+   {
+    "id": "e-13792",
+    "time": "2026-12-03T09:00:00+05:30",
+    "sent": true,
+    "address": "accounts@lackawanna.example",
+    "subject": "Delivery schedule",
+    "text": "Hi, sharing the update as discussed. Let me know if anything is unclear.",
+    "file": null
+   },
+   {
+    "id": "e-22761",
+    "time": "2026-12-04T09:07:56+05:30",
+    "sent": false,
+    "address": "it-support@dundermifflin-helpdesk.example",
+    "subject": "Your password expires today, verify now",
+    "text": "Your password expires today. Verify now to keep access.",
+    "file": null
+   },
+   {
+    "id": "e-17414",
+    "time": "2026-12-08T13:51:18+05:30",
+    "sent": true,
+    "address": "orders@scrantonbiz.example",
+    "subject": "Re: Order #9540",
+    "text": "Hi, sharing the update as discussed. Let me know if anything is unclear.",
+    "file": "summary.pdf"
+   }
+  ],
+  "logs": [
+   {
+    "id": "e-13792",
+    "time": "2026-12-03T09:00:00+05:30",
+    "kind": "Email",
+    "text": "Sent email \"Delivery schedule\" to accounts@lackawanna.example"
+   },
+   {
+    "id": "l-13851",
+    "time": "2026-12-03T09:09:11+05:30",
+    "kind": "Login",
+    "text": "Logged in at the office"
+   },
+   {
+    "id": "f-13941",
+    "time": "2026-12-03T10:20:25+05:30",
+    "kind": "File",
+    "text": "Opened price_sheet_081.xlsx"
+   },
+   {
+    "id": "f-14253",
+    "time": "2026-12-03T12:48:33+05:30",
+    "kind": "File",
+    "text": "Opened weekly_report_002.pdf"
+   },
+   {
+    "id": "f-14619",
+    "time": "2026-12-03T15:45:55+05:30",
+    "kind": "File",
+    "text": "Opened client_234.xlsx"
+   }
+  ]
+ }
+]

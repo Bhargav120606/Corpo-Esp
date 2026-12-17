@@ -1,0 +1,91 @@
+import { useCallback, useEffect, useState } from 'react';
+import { createBossRoom, SHOT } from '../../story/pixel/bossRoom.js';
+import PixelScene from '../../story/PixelScene.jsx';
+import { setProblem } from '../../story/problem.js';
+import { useTypewriter } from '../../story/useTypewriter.js';
+import '../../styles/papercut.css';
+
+const LETTER_MS = 34;
+const TICK_MS = 80;
+const READ_MS = 1500; // time to read a line after it is typed
+
+// Each line is one moment. The last one is the bang, then the office opens.
+const ACTS = [
+  { pose: 'enter', text: '', wait: 1900 },
+  { pose: 'folded', text: 'Last week our stock was at Rs 420.', stock: 'before' },
+  { pose: 'folded', mood: 'worried', text: 'Today it is at Rs 290.', stock: 'after' },
+  { pose: 'folded', mood: 'angry', text: 'PaperPlex knew our price. Someone in this office told them.' },
+  { pose: 'up', mood: 'angry', text: 'And I have to be the one to find out who!' },
+  { pose: 'slam', mood: 'angry', text: '', wait: 1700 },
+];
+
+/** Problem statement 1 opens with the boss at his desk. A click, Space or Enter goes to the next line. */
+export default function Cutscene() {
+  const [step, setStep] = useState(0);
+  const act = ACTS[step];
+  const [text, done] = useTypewriter(act.text, { speed: LETTER_MS });
+  const last = step === ACTS.length - 1;
+
+  const next = useCallback(() => {
+    if (last) window.location.replace('#/office'); // so Back goes to the first page
+    else setStep((n) => Math.min(n + 1, ACTS.length - 1));
+  }, [last]);
+
+  useEffect(() => {
+    setProblem('paper-cut');
+    import('./Office.jsx'); // loads while he talks
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(next, act.wait ?? act.text.length * LETTER_MS + READ_MS);
+    const onKey = (e) => {
+      if (e.repeat || e.target.closest?.('a') || ![' ', 'Enter'].includes(e.key)) return;
+      e.preventDefault();
+      next();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [act, next]);
+
+  const make = useCallback((page) => {
+    const { width, height } = page.getBoundingClientRect();
+    const dot = Math.max(2, Math.floor(Math.min(width / SHOT.w, height / SHOT.h)));
+    const w = Math.ceil(width / dot);
+    const h = Math.ceil(height / dot);
+    return { dot, w, h, ...createBossRoom(w, h, { ...act, talk: Math.round((act.text.length * LETTER_MS) / TICK_MS) }) };
+  }, [act]);
+
+  return (
+    <main className={`cut ${last ? 'cut-end' : ''}`} onClick={next}>
+      <PixelScene make={make} />
+      <a className="button cut-back" href="#/start" aria-label="Back to all problem statements" onClick={(e) => e.stopPropagation()}>&lt; Back</a>
+      {act.stock && <Stock fallen={act.stock === 'after'} />}
+      {last && <p className="cut-bang" aria-hidden="true">BANG!</p>}
+      {act.text && (
+        <div className="cut-line">
+          <strong>Michael Scott</strong>
+          <p aria-hidden="true">{text}{!done && <span className="cursor" />}</p>
+          <p className="sr-only" aria-live="polite">{act.text}</p>
+        </div>
+      )}
+    </main>
+  );
+}
+
+/** The share price as a small chart. It falls when he says the new price. */
+function Stock({ fallen }) {
+  return (
+    <div className={`cut-stock ${fallen ? 'fallen' : ''}`} aria-hidden="true">
+      <span>Dunder Mifflin stock</span>
+      <svg viewBox="0 0 100 44" shapeRendering="crispEdges">
+        <path d="M0 43H100" />
+        <polyline points="2,12 14,9 26,13 38,7 50,10" />
+        {fallen && <polyline className="drop" points="50,10 60,18 68,16 80,31 88,29 98,40" />}
+      </svg>
+      <strong>{fallen ? 'Rs 420 > Rs 290' : 'Rs 420'}</strong>
+    </div>
+  );
+}

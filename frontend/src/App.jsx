@@ -8,8 +8,11 @@ import Alerts from './views/Alerts.jsx';
 import CaseDetail from './views/CaseDetail.jsx';
 import Cases from './views/Cases.jsx';
 import Overview from './views/Overview.jsx';
+import Cutscene from './views/story/Cutscene.jsx';
 import Helpdesk from './views/story/Helpdesk.jsx';
 import Intro from './views/story/Intro.jsx';
+import Logs from './views/story/Logs.jsx';
+import Pinboard from './views/story/Pinboard.jsx';
 import Start from './views/story/Start.jsx';
 
 // Add a screen: import its view and give it a route name here.
@@ -24,7 +27,10 @@ const VIEWS = { overview: Overview, cases: CaseRoute, alerts: AlertsRoute };
 // Phaser is large, so screens that use it load only when opened.
 const STORY_VIEWS = {
   start: Start,
+  cutscene: Cutscene,
   intro: Intro,
+  pinboard: Pinboard,
+  logs: Logs,
   helpdesk: Helpdesk,
   board: lazy(() => import('./views/story/Board.jsx')),
   interview: lazy(() => import('./views/story/Interview.jsx')),

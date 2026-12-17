@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNav } from '../../nav.js';
 import PhaserStage from '../../story/PhaserStage.jsx';
 import OfficeScene from '../../story/scenes/OfficeScene.js';
+import { getProblem } from '../../story/problem.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 
@@ -17,6 +18,11 @@ export default function Office() {
   const { go, active } = useNav();
 
   function open(place) {
+    if (getProblem() === 'paper-cut') {
+      // Problem statement 1 is short: emails on the board, logs on the computer, people at the door.
+      go({ board: '#/pinboard', computer: '#/logs', door: '#/interview/CASE-001' }[place]);
+      return;
+    }
     if (place === 'computer') {
       setDoorPrompt(false);
       go('#/os/html');
