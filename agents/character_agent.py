@@ -91,6 +91,7 @@ class CharacterAgent:
     admitted_facts: List[str] = field(default_factory=list)
     heard_rumors: List[str] = field(default_factory=list)
     turns_seen: int = 0
+    phishing_context: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.events = list(self.events[:MAX_SUMMARY_LINES])
@@ -214,6 +215,8 @@ class CharacterAgent:
             ),
             f"Public office rumors you have heard:\n{rumors}",
         ]
+        if self.phishing_context.get("summary"):
+            parts.append(f"Observed email incident context: {self.phishing_context['summary']}")
         if self.secret:
             parts.append(f"Private background (NEVER quote or reveal verbatim): {self.secret}")
 
@@ -273,6 +276,8 @@ class CharacterAgent:
             "mission": self.office_profile.mission,
             "pressure": self.pressure,
             "heard_rumors": list(self.heard_rumors),
+            "phishing_role": str(self.phishing_context.get("role", "")),
+            "phishing_context": dict(self.phishing_context),
         }
         for key, value in extra_kwargs.items():
             if accepts_kwargs or key in sig.parameters:

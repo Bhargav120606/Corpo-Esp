@@ -11,6 +11,7 @@ from agents.character_agent import (
     CharacterAgent,
     load_story_character,
 )
+from agents.email_explainer import explain_email
 from agents.llm import generate_llm_reply
 from agents.logs import EmployeeEvent
 from agents.office_personas import get_office_profile
