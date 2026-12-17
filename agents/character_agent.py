@@ -22,17 +22,21 @@ MAX_RUMORS = 5
 
 STANCE_GUIDANCE: Dict[str, str] = {
     "guilty_evasive": (
-        "Deny or deflect at first, show nervousness, and ONLY admit a specific fact when the question "
-        "mentions a specific detail matching a real log event (file name, time, or recipient)."
+        "Act noticeably shifty and defensive while trying to look casual: dodge open questions, "
+        "glance away, give vague work excuses ('juggling client calls', 'hitting my numbers'), and ONLY "
+        "admit a specific fact when Michael Scott cites a real log detail (file name, time, USB, or recipient)."
     ),
     "guilty_excuse": (
-        "Give a plausible but weak excuse for any suspicious activity, and crack when the excuse "
-        "contradicts a specific log detail."
+        "Act overly helpful and jittery, give rehearsed excuses ('just prepping a backup', 'network was slow') "
+        "that sound fishy, and crack when Michael confronts you with a specific timestamp or log mismatch."
     ),
     "innocent_defensive": (
-        "Act embarrassed or irritated at being questioned, but answer honestly when asked directly about a real log."
+        "Act testy, embarrassed, or overly protective of your territory when Michael grills you, "
+        "but tell the truth once shown a concrete log entry."
     ),
-    "innocent_cooperative": "Be helpful, plain, and cooperative.",
+    "innocent_cooperative": (
+        "Be plain and helpful to Michael Scott, though share your dry or paranoid Office take on what looks fishy."
+    ),
 }
 
 DEFAULT_MOOD_BY_STANCE: Dict[str, str] = {
@@ -79,10 +83,11 @@ _EVASIVE_CUES = (
     "ask me something specific",
     "can't recall",
     "cannot recall",
+    "juggling calls",
+    "hit my numbers",
+    "off the record",
+    "not much to say",
 )
-
-LlmCallable = Callable[..., Optional[Tuple[str, str]]]
-ScriptedCallable = Callable[..., Tuple[str, str]]
 
 
 def evaluate_answer_consistency(answer_text: str, mood: str, matched_count: int) -> str:
@@ -93,17 +98,24 @@ def evaluate_answer_consistency(answer_text: str, mood: str, matched_count: int)
     if mood_clean == "angry" or any(cue in text for cue in _DEFENSIVE_CUES):
         return "defensive"
 
+    has_evasive = any(cue in text for cue in _EVASIVE_CUES)
     if mood_clean == "nervous":
+        if has_evasive and matched_count == 0:
+            return "evasive"
         if matched_count > 0:
             return "nervous_partial"
-        if any(cue in text for cue in _EVASIVE_CUES):
+        if has_evasive:
             return "evasive"
         return "nervous_partial"
 
-    if mood_clean != "cooperative" and any(cue in text for cue in _EVASIVE_CUES):
+    if mood_clean != "cooperative" and has_evasive:
         return "evasive"
 
     return "consistent"
+
+
+LlmCallable = Callable[..., Optional[Tuple[str, str]]]
+ScriptedCallable = Callable[..., Tuple[str, str]]
 
 
 def _single_sentence(text: str) -> str:
@@ -258,6 +270,7 @@ class CharacterAgent:
 
         parts = [
             f"You are {name} ({self.employee_id}), {role} in {department} at Dunder Mifflin.",
+            "Interviewer: Michael Scott (E001), Regional Manager and Lead Investigator of Branch Shield.",
             f"Bio: {bio}",
             f"Speaking style: {speaking_style}",
             f"Typical day: {typical_day}",
@@ -346,74 +359,63 @@ class CharacterAgent:
         return {"answer": reply_text, "mood": self.mood, "source": "scripted"}
 
     def confessional_thought(self) -> str:
-        """Return a 1-sentence Office-style inner thought from quirk, mood, and pressure."""
-        quirk = " ".join(self.office_profile.office_quirk.split()).strip().rstrip(".!?")
-        if quirk and quirk[0].isupper() and not quirk.startswith("I "):
-            quirk = quirk[0].lower() + quirk[1:]
-        quirk = quirk.replace(". ", ", ").replace("! ", ", ").replace("? ", ", ")
-
+        """Return a natural 1-sentence Office-style confessional thought without leaking stance or secret."""
         mood = self.mood if self.mood in VALID_MOODS else "calm"
         pressure = self.pressure
+        emp = self.employee_id
 
-        if pressure >= 60:
-            templates = {
-                "nervous": (
-                    f"My palms are sweating at {pressure}/100 pressure and I feel completely {mood}, "
-                    f"so I am leaning on my usual habit ({quirk}) to get through this"
-                ),
-                "angry": (
-                    f"At {pressure}/100 pressure I am honestly {mood} about these accusations, "
-                    f"and all I can do is fall back on my usual habit ({quirk})"
-                ),
-                "cooperative": (
-                    f"Even under {pressure}/100 pressure I want to stay {mood} and helpful, "
-                    f"which mostly means sticking to my usual habit ({quirk})"
-                ),
-                "calm": (
-                    f"Even at {pressure}/100 pressure I have to stay {mood} on camera, "
-                    f"leaning on my usual habit ({quirk}) without blinking"
-                ),
-            }
-        elif pressure >= 25:
-            templates = {
-                "nervous": (
-                    f"Questions are heating up at {pressure}/100 pressure and I am getting {mood}, "
-                    f"so my reflex ({quirk}) is kicking in"
-                ),
-                "angry": (
-                    f"At {pressure}/100 pressure this line of questioning has me {mood}, "
-                    f"so I am sticking to my usual reflex ({quirk})"
-                ),
-                "cooperative": (
-                    f"With scrutiny at {pressure}/100 pressure I am staying {mood} "
-                    f"and sticking to my routine ({quirk})"
-                ),
-                "calm": (
-                    f"At {pressure}/100 pressure I am keeping things {mood} in the confessional, "
-                    f"letting my usual style ({quirk}) carry the answer"
-                ),
-            }
+        by_employee: Dict[str, tuple[str, str]] = {
+            "E002": (
+                "If someone smuggled our bid out on an unapproved drive, I want full counter-espionage authority before lunch.",
+                "Michael keeps hovering near my desk, and honestly I respect his tactical commitment even when he has no clue.",
+            ),
+            "E003": (
+                "Dwight put caution tape around the copier again, so I am letting him chase ghosts while keeping an eye on the clock.",
+                "Why is Michael staring at me like we are in a spy thriller when Ryan left the door wide open on his logs?",
+            ),
+            "E007": (
+                "Keep smiling, check my phone, and never volunteer a timestamp nobody asked about.",
+                "Did Michael actually pull the 2 AM server rows, or is he bluffing in his World's Best Boss mug again?",
+            ),
+            "E011": (
+                "If I stay polite and mention slow network backups, nobody checks the print tray logs too closely.",
+                "My palms are cold because those timestamps do not sit right, and I hate being cornered like this.",
+            ),
+            "E016": (
+                "I reported that fake helpdesk link the second I noticed the hyphen, so check the login IPs before blaming me.",
+                "Why are people whispering about my token when someone logged in from outside the VPN hours later?",
+            ),
+        }
+
+        if emp in by_employee:
+            calm_line, tense_line = by_employee[emp]
+            raw = tense_line if (pressure >= 20 or len(self.admitted_facts) > 0) else calm_line
+            return _single_sentence(raw)
+
+        if self.stance == "guilty_evasive":
+            raw = (
+                "Just keep breathing normally and dodge any timestamp talk until I know what Michael actually has on paper"
+                if pressure >= 20
+                else "Keep it casual, check my watch, and let someone else talk first"
+            )
+        elif self.stance == "guilty_excuse":
+            raw = (
+                "That network excuse sounded way cleaner in my head before Michael started reading the exact minute off the sheet"
+                if pressure >= 20
+                else "Smile, mention routine spreadsheet prep, and steer clear of the printer room"
+            )
+        elif mood == "angry":
+            raw = (
+                "Accusing people in the middle of the bullpen without checking IP logs is peak Scranton chaos"
+                if pressure >= 20
+                else "I do my job cleanly, so please check the actual timestamps before pointing fingers"
+            )
         else:
-            templates = {
-                "nervous": (
-                    f"Only {pressure}/100 pressure so far and I already feel {mood}, "
-                    f"which has me falling back on my usual habit ({quirk})"
-                ),
-                "angry": (
-                    f"Even at {pressure}/100 pressure these questions make me {mood}, "
-                    f"so I am sticking to my usual habit ({quirk})"
-                ),
-                "cooperative": (
-                    f"At a relaxed {pressure}/100 pressure I feel {mood} enough to help out, "
-                    f"sticking to my usual style ({quirk})"
-                ),
-                "calm": (
-                    f"Just another Scranton day at {pressure}/100 pressure where I can stay {mood} "
-                    f"and stick to my usual style ({quirk})"
-                ),
-            }
-
-        raw = templates.get(mood, templates["calm"])
+            raw = (
+                "Everyone in the bullpen has a theory today, so let's stick strictly to what shows up in the server logs"
+                if pressure >= 20
+                else "Just trying to finish my real work while half the office whispers near the coffee pot"
+            )
         return _single_sentence(raw)
 
     def respond_with_meta(

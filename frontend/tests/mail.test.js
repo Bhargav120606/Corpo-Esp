@@ -32,7 +32,7 @@ test('finds links that go somewhere else', () => {
 });
 
 test('reads names, domains and the age of a domain', () => {
-  assert.equal(m.nameFromAddress('meera.joshi@dundermifflin.example'), 'Meera Joshi');
+  assert.equal(m.nameFromAddress('pam.beesly@dundermifflin.example'), 'Pam Beesly');
   assert.equal(m.domainOf('IT Support <it@a-b.example>'), 'a-b.example');
   assert.equal(m.domainAge({ registered_date: '2026-12-01' }, '2026-12-04T09:00:00+05:30'), 'Registered 3 days before this email');
   assert.equal(m.domainAge({ registered_date: '2026-12-07' }, '2026-12-04T09:00:00+05:30'), '');
@@ -64,9 +64,9 @@ test('mock emails match contract v3', () => {
   assert.deepEqual(helpdesk.stats, { sent: 8, clicked: 2, reported: 1 });
   assert.equal(ceo.kind, 'impersonation');
   for (const c of campaigns) assert.ok(c.recipients.every((r) => byId.has(r.event_id)));
-  const meera = cases.find((c) => helpdesk.linked_case_ids.includes(c.case_id));
-  assert.equal(meera.persons_of_interest[0].employee_id, 'E016');
-  assert.deepEqual(meera.timeline.map((t) => t.kind).filter(Boolean), ['phishing_email', 'phishing_click', 'report']);
+  const pamCase = cases.find((c) => helpdesk.linked_case_ids.includes(c.case_id));
+  assert.equal(pamCase.persons_of_interest[0].employee_id, 'E016');
+  assert.deepEqual(pamCase.timeline.map((t) => t.kind).filter(Boolean), ['phishing_email', 'phishing_click', 'report']);
   // The harmless look-alikes are not flagged.
   for (const address of ['it-support@dundermifflin.example', 'news@staplerco.example', 'michael.scott@dundermifflin.example']) {
     assert.ok(mails.filter((x) => x.from_address === address).every((x) => x.verdict === 'safe'));

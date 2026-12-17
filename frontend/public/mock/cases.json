@@ -4,7 +4,7 @@
     "title": "After-hours client list download, then email to a personal address",
     "chapter_title": "Case 001: The 2 AM Download",
     "case_type": "insider_exfiltration",
-    "narrative": "The office was dark at 02:04 when Karthik Subramanian's account came in from Mysuru, on the second try. By 02:41 six confidential files had left the sales folders, client list first, price plan close behind. Eleven minutes later a file called photos.zip went to a private mailbox, and 18.4 MB is a lot of photos. At 09:20 a contact list landed at a PaperPlex address with the subject \"As discussed\". Then two local copies vanished, as if they had never been there. Someone was in a hurry, and hurry leaves prints.",
+    "narrative": "The office was dark at 02:04 when Ryan Howard's account came in from Mysuru, on the second try. By 02:41 six confidential files had left the sales folders, client list first, price plan close behind. Eleven minutes later a file called photos.zip went to a private mailbox, and 18.4 MB is a lot of photos. At 09:20 a contact list landed at a PaperPlex address with the subject \"As discussed\". Then two local copies vanished, as if they had never been there. Someone was in a hurry, and hurry leaves prints.",
     "severity": "critical",
     "status": "open",
     "summary": "At 02:04 on 3 December, E007 logged in from outside the office and downloaded six confidential sales files in 31 minutes, including the full client list and the price plan for the upcoming bid. The same files went out in an archive to a personal address at 02:52, and a second message reached a PaperPlex address at 09:20. Two of the local copies were then deleted.",
@@ -13,7 +13,7 @@
     "persons_of_interest": [
       {
         "employee_id": "E007",
-        "name": "Karthik Subramanian",
+        "name": "Ryan Howard",
         "confidence": 0.91,
         "reasons": [
           "Downloaded 6 confidential files between 02:10 and 02:41, with no earlier night-time activity",
@@ -25,7 +25,7 @@
       },
       {
         "employee_id": "E008",
-        "name": "Neha Kulkarni",
+        "name": "Karen Filippelli",
         "confidence": 0.34,
         "reasons": [
           "Shared the client list folder with E007 the day before",
@@ -54,7 +54,7 @@
         "source": "email",
         "event_id": "e-00662",
         "employee_id": "E008",
-        "description": "Sent \"Client folder access for the bid\" to karthik.subramanian@dundermifflin.example"
+        "description": "Sent \"Client folder access for the bid\" to ryan.howard@dundermifflin.example"
       },
       {
         "timestamp": "2026-12-02T16:48:05+05:30",
@@ -124,7 +124,7 @@
         "source": "email",
         "event_id": "e-00695",
         "employee_id": "E007",
-        "description": "Sent \"photos\" to karthik.s.personal@mail.example with photos.zip (18.4 MB)"
+        "description": "Sent \"photos\" to ryan.h.personal@mail.example with photos.zip (18.4 MB)"
       },
       {
         "timestamp": "2026-12-03T02:53:02+05:30",
@@ -257,7 +257,7 @@
     "title": "Price plan copied to an unregistered USB drive before a resignation",
     "chapter_title": "Case 002: The USB in the Drawer",
     "case_type": "insider_exfiltration",
-    "narrative": "It started with a polite question to HR about notice periods. Two days later Vikram Deshpande stayed late, and at 18:44 a drive nobody had approved, K7-99213, clicked into D011. Forty-three files went across in twelve minutes. At 19:22 the printer pushed out 38 pages of supplier costs, and by 19:40 the resignation letter was sent. One loose thread remains: Sneha Reddy had logged in on that same machine at 18:06. A good detective checks whose hands were on the keyboard.",
+    "narrative": "It started with a polite question to HR about notice periods. Two days later Creed Bratton stayed late, and at 18:44 a drive nobody had approved, K7-99213, clicked into D011. Forty-three files went across in twelve minutes. At 19:22 the printer pushed out 38 pages of supplier costs, and by 19:40 the resignation letter was sent. One loose thread remains: Skaren Reddy had logged in on that same machine at 18:06. A good detective checks whose hands were on the keyboard.",
     "severity": "high",
     "status": "open",
     "summary": "Between 8 and 10 December, E011 opened finance files outside their usual area, plugged in a USB drive that the company has not approved, and copied 43 files to it. They printed the supplier cost sheet the same evening. One login on their device came from another employee, so shared use of the machine needs to be ruled out.",
@@ -266,7 +266,7 @@
     "persons_of_interest": [
       {
         "employee_id": "E011",
-        "name": "Vikram Deshpande",
+        "name": "Creed Bratton",
         "confidence": 0.82,
         "reasons": [
           "Copied 43 files (212 MB) to unregistered USB K7-99213",
@@ -278,7 +278,7 @@
       },
       {
         "employee_id": "E013",
-        "name": "Sneha Reddy",
+        "name": "Skaren Reddy",
         "confidence": 0.41,
         "reasons": [
           "Logged in on D011 forty minutes before the USB copy",
@@ -477,7 +477,7 @@
     "title": "Fake helpdesk email, then nightly uploads from an outside login",
     "chapter_title": "Case 003: The Borrowed Name",
     "case_type": "possible_account_takeover",
-    "narrative": "At nine in the morning a helpdesk that does not exist asked Meera Joshi for a password. Meera clicked, felt uneasy, and reported it. Then Meera went home at six, like always. At 23:17 someone started guessing at the lock: four wrong passwords, then the right one, all from an address that no one at Dunder Mifflin had ever used. For five nights the same stranger wore the same name, copied one bid archive, and sent it to a site called dropcrate.example at about 23:40. Each morning Meera signed in from the usual desk and noticed only an odd email about storage space. The logs say Meera did it. The logs only know the name on the account.",
+    "narrative": "At nine in the morning a helpdesk that does not exist asked Pam Beesly for a password. Pam clicked, felt uneasy, and reported it. Then Pam went home at six, like always. At 23:17 someone started guessing at the lock: four wrong passwords, then the right one, all from an address that no one at Dunder Mifflin had ever used. For five nights the same stranger wore the same name, copied one bid archive, and sent it to a site called dropcrate.example at about 23:40. Each morning Pam signed in from the usual desk and noticed only an odd email about storage space. The logs say Pam did it. The logs only know the name on the account.",
     "severity": "medium",
     "status": "open",
     "summary": "On 4 December, E016 clicked a link in a fake helpdesk email. From that night, the account was used for five nights from an outside address, after four failed logins in a row. Each night one bid archive was copied and between 38 and 46 MB went to dropcrate.example at close to 23:40. The account owner kept logging in from the office each morning, so someone else may have had the password.",
@@ -486,7 +486,7 @@
     "persons_of_interest": [
       {
         "employee_id": "E016",
-        "name": "Meera Joshi",
+        "name": "Pam Beesly",
         "confidence": 0.67,
         "reasons": [
           "Clicked a link in a fake helpdesk email on 4 December, and later reported it",

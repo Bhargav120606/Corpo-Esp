@@ -660,9 +660,9 @@
     "risk": 0.02,
     "verdict": "safe",
     "headers": {
-      "from_address": "sanjay.pillai@dundermifflin.example",
-      "display_name": "Sanjay Pillai",
-      "reply_to": "sanjay.pillai@dundermifflin.example",
+      "from_address": "nick.figuero@dundermifflin.example",
+      "display_name": "Nick Figuero",
+      "reply_to": "nick.figuero@dundermifflin.example",
       "spf": "pass",
       "dkim": "pass"
     },

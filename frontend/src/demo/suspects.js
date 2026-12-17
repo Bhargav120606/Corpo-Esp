@@ -12,14 +12,26 @@ const TOPICS = [
 ];
 
 export const OFFICE_COWORKERS = [
-  { employee_id: 'E001', name: 'Michael', role: 'Sales Manager', department: 'Sales' },
-  { employee_id: 'E002', name: 'Dwight', role: 'Sales Representative', department: 'Sales' },
-  { employee_id: 'E003', name: 'Jim', role: 'Sales Representative', department: 'Sales' },
-  { employee_id: 'E009', name: 'Oscar', role: 'Senior Accountant', department: 'Finance' },
-  { employee_id: 'E010', name: 'Angela', role: 'Finance Manager', department: 'Finance' },
-  { employee_id: 'E012', name: 'Kevin', role: 'Accountant', department: 'Finance' },
-  { employee_id: 'E021', name: 'Toby', role: 'HR Manager', department: 'HR' },
+  { employee_id: 'E002', name: 'Dwight Schrute', role: 'Sales Representative', department: 'Sales', device_id: 'D002', status: 'active' },
+  { employee_id: 'E003', name: 'Jim Halpert', role: 'Sales Representative', department: 'Sales', device_id: 'D003', status: 'active' },
+  { employee_id: 'E007', name: 'Ryan Howard', role: 'Sales Representative', department: 'Sales', device_id: 'D007', status: 'resigned' },
+  { employee_id: 'E016', name: 'Pam Beesly', role: 'IT Administrator', department: 'IT', device_id: 'D016', status: 'active' },
 ];
+
+export const EMPLOYEE_DIRECTORY = {
+  E001: { name: 'Michael Scott', role: 'Sales Manager', department: 'Sales', device_id: 'D001', status: 'active' },
+  E002: { name: 'Dwight Schrute', role: 'Sales Representative', department: 'Sales', device_id: 'D002', status: 'active' },
+  E003: { name: 'Jim Halpert', role: 'Sales Representative', department: 'Sales', device_id: 'D003', status: 'active' },
+  E007: { name: 'Ryan Howard', role: 'Sales Representative', department: 'Sales', device_id: 'D007', status: 'resigned', resignation_date: '2026-12-06' },
+  E008: { name: 'Karen Filippelli', role: 'Sales Representative', department: 'Sales', device_id: 'D008', status: 'active' },
+  E011: { name: 'Creed Bratton', role: 'Finance Analyst', department: 'Finance', device_id: 'D011', status: 'active' },
+  E013: { name: 'Erin Hannon', role: 'Finance Analyst', department: 'Finance', device_id: 'D013', status: 'active' },
+  E014: { name: 'Gabe Lewis', role: 'Accountant', department: 'Finance', device_id: 'D014', status: 'active' },
+  E016: { name: 'Pam Beesly', role: 'IT Administrator', department: 'IT', device_id: 'D016', status: 'active' },
+  E018: { name: 'Clark Green', role: 'Support Engineer', department: 'IT', device_id: 'D018', status: 'active' },
+  E020: { name: 'Nellie Bertram', role: 'Systems Engineer', department: 'IT', device_id: 'D020', status: 'active' },
+  E027: { name: 'Hank Tate', role: 'Logistics Coordinator', department: 'Operations', device_id: 'D027', status: 'active' },
+};
 
 export const CHARACTER_QUIRKS = {
   E001: {
@@ -83,14 +95,32 @@ export const CHARACTER_QUIRKS = {
 export function getCharacterProfile(employeeId, storyCharacters = []) {
   const fromStory = storyCharacters.find((x) => x.employee_id === employeeId);
   const quirk = CHARACTER_QUIRKS[employeeId];
-  const coworker = OFFICE_COWORKERS.find((x) => x.employee_id === employeeId);
+  const meta = EMPLOYEE_DIRECTORY[employeeId] ?? OFFICE_COWORKERS.find((x) => x.employee_id === employeeId);
   return {
-    name: coworker?.name ?? employeeId,
-    role: coworker?.role ?? '',
-    department: coworker?.department ?? '',
+    name: meta?.name ?? employeeId,
+    role: meta?.role ?? '',
+    department: meta?.department ?? '',
+    device_id: meta?.device_id ?? `D${employeeId.slice(1)}`,
+    status: meta?.status ?? 'active',
     bio: quirk?.bio ?? fromStory?.bio ?? '',
     speakingStyle: fromStory?.speaking_style ?? '',
     openingThought: quirk?.openingThought ?? 'Just trying to get through the shift without another IT ticket.',
+  };
+}
+
+export function getEmployeeBadge(employeeId, person = {}) {
+  const meta = EMPLOYEE_DIRECTORY[employeeId] ?? OFFICE_COWORKERS.find((x) => x.employee_id === employeeId) ?? {};
+  const status = meta.status ?? 'active';
+  return {
+    employee_id: employeeId,
+    name: person.name || meta.name || employeeId,
+    department: meta.department || 'Scranton Branch',
+    role: (person.isLead && meta.role) ? meta.role : (person.role || meta.role || 'Staff'),
+    device_id: meta.device_id || `D${employeeId.slice(1)}`,
+    status: status === 'resigned' ? 'RESIGNED' : 'ACTIVE',
+    resigned: status === 'resigned',
+    resignation_date: meta.resignation_date || '',
+    clearance: meta.department === 'IT' ? 'SYS-ADMIN' : (meta.department === 'Finance' ? 'LEDGER-L2' : 'FLOOR-L1'),
   };
 }
 
@@ -153,34 +183,34 @@ const SUSPECTS = {
     usb: ['calm', 'That is a company drive. Check the sticker. I even labelled it.', 'Consistent', 'At least I put a label on something this week.'],
     print: ['nervous', 'I print my contacts. I am old school. Is paper a crime at a paper company?', 'Nervous partial', 'Okay, maybe printing the full client sheet looked a bit sketchy.'],
     login: ['nervous', 'I got the password wrong once. It was late. My thumbs are not at their best at 2 AM.', 'Nervous partial', 'Stop talking about 2 AM. Pivot to bad lighting or tired thumbs.'],
-    email: ['nervous', 'Photos.zip? Ha. Team lunch photos. Big ones. Very... high resolution.', 'Evasive', 'Please tell me nobody opens photos.zip and checks the file headers.'],
-    files: ['nervous', 'I had a pitch coming up. I like to read my client list at night. Some people read novels.', 'Evasive', 'Six confidential files in thirty minutes was definitely too fast.'],
-    leaving: ['calm', 'Everyone thinks about leaving. Have you tasted the coffee here?', 'Evasive', 'Change the subject to the break-room coffee. Works every time.'],
-    night: ['nervous', 'At 2 AM? At home. Asleep. Well, mostly asleep. I may have checked one or two things.', 'Nervous partial', 'Why did I say mostly asleep? Just stop talking.'],
-    other: ['calm', 'Ask me anything. I have a client call in ten minutes, but ask away.', 'Evasive', 'Keep checking my watch so they wrap this up fast.'],
+    email: ['nervous', 'Photos.zip? Ha. Team lunch photos. Huge ones. Wait, why are you zooming in on that attachment name?', 'Evasive', 'Please tell me nobody opened photos.zip and checked the file headers.'],
+    files: ['nervous', 'I had a pitch coming up, okay? Wait, nobody said reading client lists at 2 AM is illegal!', 'Evasive', 'Why did I mention 2 AM when he only asked about files?'],
+    leaving: ['nervous', 'I handed in my notice weeks ago, totally unrelated! Have you tasted the breakroom coffee?', 'Evasive', 'Change the subject fast. Check my phone, look busy.'],
+    night: ['nervous', 'At 2 AM? Home asleep. Well, mostly asleep. Look, ask me something specific if you think I logged in!', 'Evasive', 'Stop sweating on camera. Why did I say mostly asleep?'],
+    other: ['nervous', 'Whoa, why are you staring at me like that, Michael? I am just hitting my numbers. Ask something specific!', 'Evasive', 'Act normal, glance at my phone, do not mention photos.zip.'],
   },
   E008: {
     rival: ['calm', 'I only know them from the bid list. Their prices were always higher than ours. Until this time.', 'Consistent', 'Look at who asked me for folder access the day before.'],
-    files: ['cooperative', 'Yes, I shared the client folder with Karthik on the 2nd. It was for the bid. The request is in my mail.', 'Consistent', 'Everything I shared was logged before 5 PM.'],
+    files: ['cooperative', 'Yes, I shared the client folder with Ryan on the 2nd. It was for the bid. The request is in my mail.', 'Consistent', 'Everything I shared was logged before 5 PM.'],
     email: ['cooperative', 'One message, at 11:26, to say the folder was open. You can read it.', 'Consistent', 'My inbox is cleaner than the supply closet.'],
     night: ['calm', 'I was at home. My last file that day was before lunch, I believe.', 'Consistent', 'I never work past six without filing an overtime note.'],
     other: ['cooperative', 'I keep notes on every shared folder. Tell me what you need.', 'Consistent', 'Happy to walk through the bid folder timestamps.'],
   },
   E011: {
     rival: ['calm', 'No. Next question.', 'Evasive', 'Keep answers under five words.'],
-    usb: ['nervous', 'I was saving my own templates. Years of work. I did not know the drive had to be registered.', 'Nervous partial', 'I built those formulas myself. Why should the company keep all of them?'],
-    print: ['nervous', 'Supplier costs. I wanted to check the numbers on paper. All 38 pages, yes.', 'Nervous partial', 'Do not mention the 38 pages again unless they bring up the copier log.'],
-    login: ['calm', 'D011 is my machine. Sneha borrows it at month end. Ask about that too.', 'Consistent', 'Check the exact hour Sneha used my desk versus when the USB was plugged in.'],
-    files: ['nervous', 'I built that price model. Opening my own work is not suspicious.', 'Defensive', 'Still stings that nobody credited my margin model last quarter.'],
-    leaving: ['angry', 'I resigned. People do. Nine years and no one learned how to spell my name.', 'Defensive', 'Nine years and not even a proper goodbye card.'],
+    usb: ['nervous', 'I was saving my own templates. Wait, who even checks if a flash drive is registered around here?', 'Nervous partial', 'If Michael sees the unlabeled drive in my desk, blame quality assurance.'],
+    print: ['nervous', 'Supplier costs. Thirty-eight pages of crisp paper. Nobody tells Creed Bratton not to print.', 'Nervous partial', 'Do not mention the 38 pages again unless they show the copier log.'],
+    login: ['calm', 'D011 is my machine. Erin borrows it at month end when hers updates. Ask her.', 'Consistent', 'Check the exact hour Erin used my desk versus when the USB was plugged in.'],
+    files: ['nervous', 'I built half these cost models when Bob was still in charge. Opening them is not weird.', 'Defensive', 'Nobody notices the annex until files start vanishing.'],
+    leaving: ['angry', 'Resignation? People vanish all the time. Wait, you found an exit email from me?', 'Defensive', 'Play cool and act like HR misfiled the date.'],
     night: ['calm', 'I stayed until about twenty to eight. Then I sent a letter and went home.', 'Consistent', 'Once the resignation email went out, I was done.'],
-    other: ['calm', 'Be specific, please.', 'Evasive', 'Let them ask the exact question before volunteering anything.'],
+    other: ['nervous', 'Be specific, please. Look, I am busy with month-end spreadsheets, not answering vague rumors.', 'Evasive', 'Let Michael ask the exact question before volunteering anything.'],
   },
   E013: {
-    usb: ['nervous', 'I never saw a USB drive. If it was plugged in, it was after I left the desk.', 'Nervous partial', 'Wait, could Vikram have plugged that in right after I logged off?'],
-    login: ['cooperative', 'I logged in there at about six to close one sheet. My own laptop was updating.', 'Consistent', 'Windows updates always pick month-end evening.'],
+    usb: ['nervous', 'I never saw a USB drive. If it was plugged in, it was right after I left Creed\'s desk.', 'Nervous partial', 'Wait, could Creed have plugged that in right after I logged off?'],
+    login: ['cooperative', 'I logged in there at about six to finish one sheet. My own laptop was updating.', 'Consistent', 'Windows updates always pick month-end evening.'],
     files: ['cooperative', 'Only the month-end report. It is an internal file. I can show you.', 'Consistent', 'I hope my timestamps match my story.'],
-    night: ['cooperative', 'I was done in half an hour. Vikram needed the desk back.', 'Consistent', 'I packed up by 6:30 and caught the early train.'],
+    night: ['cooperative', 'I was done in half an hour. Creed needed the desk back.', 'Consistent', 'I packed up by 6:30 and caught the early train.'],
     other: ['cooperative', 'I want to help. Am I in trouble?', 'Nervous partial', 'Deep breath. Just tell the exact truth about borrowing D011.'],
   },
   E016: {
@@ -195,11 +225,14 @@ const SUSPECTS = {
   },
 };
 
-const QUIET = ['calm', 'I do not have much to say about that.', 'Evasive', 'Better to keep quiet until they ask something specific.'];
+const QUIET = ['nervous', 'Wait, why are you asking me that? I do not recall anything like that, ask something specific.', 'Evasive', 'Keep talking about work deadlines until Michael looks elsewhere.'];
 
 export function inferAnswerCheck(mood, answer = '') {
   if (mood === 'cooperative') return 'Consistent';
-  if (mood === 'nervous') return /maybe|mostly|ha|well/i.test(answer) ? 'Evasive' : 'Nervous partial';
+  if (/don't recall|do not recall|ask me something specific|something specific|juggling calls|hit my numbers|wrong tree|proves nothing|not much to say/i.test(answer)) {
+    return 'Evasive';
+  }
+  if (mood === 'nervous') return /maybe|mostly|ha|well|wait/i.test(answer) ? 'Evasive' : 'Nervous partial';
   if (mood === 'angry') return 'Defensive';
   return /no\.|specific|not much/i.test(answer) ? 'Evasive' : 'Consistent';
 }
@@ -227,29 +260,28 @@ export function scriptedAnswer(employeeId, question) {
 export function demoOfficeThoughts(caseId = 'CASE-001') {
   const byCase = {
     'CASE-001': [
-      { employee_id: 'E001', name: 'Michael', role: 'Sales Manager', thought: 'If Karthik really sent lunch photos at 2:52 AM, why was I not invited to lunch?', tag: 'Break Room' },
-      { employee_id: 'E002', name: 'Dwight', role: 'Sales Rep', thought: '18.4 MB of "photos.zip" is clearly a compressed client dossier. I measured the byte count myself.', tag: 'Desk Patrol' },
-      { employee_id: 'E003', name: 'Jim', role: 'Sales Rep', thought: 'Neha labeled her shared folder better than most banks, and Karthik still emailed PaperPlex at 9:20.', tag: 'Bullpen' },
-      { employee_id: 'E009', name: 'Oscar', role: 'Senior Accountant', thought: 'Compare the 02:41 download burst with the 02:52 outbound mail. Eleven minutes apart.', tag: 'Finance' },
-      { employee_id: 'E010', name: 'Angela', role: 'Finance Manager', thought: 'Deleting two local files after sending them is guilty behavior, plain and simple.', tag: 'Finance' },
+      { employee_id: 'E002', name: 'Dwight Schrute', role: 'Sales Representative', thought: '18.4 MB of "photos.zip" is clearly a compressed client dossier. I measured the byte count myself.', tag: 'Desk Patrol' },
+      { employee_id: 'E003', name: 'Jim Halpert', role: 'Sales Representative', thought: 'Ryan checked his phone four times during Michael\'s morning speech, right before resigning.', tag: 'Bullpen' },
+      { employee_id: 'E007', name: 'Ryan Howard', role: 'Sales Representative', thought: 'Keep smiling, check my phone, and never volunteer a timestamp nobody asked about.', tag: 'Sales Desk' },
+      { employee_id: 'E016', name: 'Pam Beesly', role: 'IT Administrator', thought: 'Compare the 02:41 file download burst with the 02:52 outbound mail. Eleven minutes apart.', tag: 'Server Room' },
     ],
     'CASE-002': [
-      { employee_id: 'E002', name: 'Dwight', role: 'Sales Rep', thought: 'An unregistered USB stick on D011? This violates three sections of my security binder.', tag: 'Copier Watch' },
-      { employee_id: 'E021', name: 'Toby', role: 'HR Manager', thought: 'Vikram handed in a resignation notice right after printing 38 supplier cost pages.', tag: 'HR Annex' },
-      { employee_id: 'E009', name: 'Oscar', role: 'Senior Accountant', thought: 'Check the exact clock gap between Sneha logging off D011 and the USB copy starting.', tag: 'Finance' },
-      { employee_id: 'E012', name: 'Kevin', role: 'Accountant', thought: '38 pages is a lot of paper. Wait, did anyone check if the printer is out of yellow toner?', tag: 'Copier' },
+      { employee_id: 'E002', name: 'Dwight Schrute', role: 'Sales Representative', thought: 'An unregistered USB stick on D011? This violates three sections of my security binder.', tag: 'Copier Watch' },
+      { employee_id: 'E003', name: 'Jim Halpert', role: 'Sales Representative', thought: 'Creed printed 38 supplier cost pages at dusk right before an exit email went out.', tag: 'Bullpen' },
+      { employee_id: 'E007', name: 'Ryan Howard', role: 'Sales Representative', thought: 'Why is everyone staring at Finance printer logs when Sales numbers already cleared?', tag: 'Break Room' },
+      { employee_id: 'E016', name: 'Pam Beesly', role: 'IT Administrator', thought: 'Check the exact clock gap between Erin logging off D011 and the USB copy starting.', tag: 'Server Room' },
     ],
     'CASE-003': [
-      { employee_id: 'E003', name: 'Jim', role: 'Sales Rep', thought: 'Everyone got that fake IT helpdesk email. Meera clicked it, caught herself, and actually reported it.', tag: 'Bullpen' },
-      { employee_id: 'E001', name: 'Michael', role: 'Sales Manager', thought: 'Wait, was that IT password reset email fake? Asking for a friend who definitely did not click.', tag: 'Conference Room' },
-      { employee_id: 'E009', name: 'Oscar', role: 'Senior Accountant', thought: 'Look at the source IP after the phishing click. Meera was home asleep; an intruder used her account.', tag: 'Finance' },
-      { employee_id: 'E010', name: 'Angela', role: 'Finance Manager', thought: 'The fake helpdesk sender still has not been quarantined in ShieldOS Mail & Campaigns.', tag: 'Finance' },
+      { employee_id: 'E002', name: 'Dwight Schrute', role: 'Sales Representative', thought: 'A spoofed helpdesk hyphen fooled two staffers. My phishing drills would have prevented this.', tag: 'Security Desk' },
+      { employee_id: 'E003', name: 'Jim Halpert', role: 'Sales Representative', thought: 'Pam clicked that fake helpdesk link, spotted the typo, and reported it immediately.', tag: 'Bullpen' },
+      { employee_id: 'E007', name: 'Ryan Howard', role: 'Sales Representative', thought: 'Glad people are focused on the helpdesk spam today instead of last week\'s late downloads.', tag: 'Sales Desk' },
+      { employee_id: 'E016', name: 'Pam Beesly', role: 'IT Administrator', thought: 'Look at the source IP after my click. I was asleep while an intruder reused my session.', tag: 'Server Room' },
     ],
   };
   return byCase[caseId] ?? [
-    { employee_id: 'E001', name: 'Michael', role: 'Sales Manager', thought: 'I declare an official investigation! Also, has anyone seen my mug?', tag: 'Office' },
-    { employee_id: 'E002', name: 'Dwight', role: 'Sales Rep', thought: 'Trust no one, especially anyone carrying an unlabelled flash drive.', tag: 'Bullpen' },
-    { employee_id: 'E003', name: 'Jim', role: 'Sales Rep', thought: 'Check the HTML computer on the desk if you want the clean timeline.', tag: 'Desk' },
-    { employee_id: 'E009', name: 'Oscar', role: 'Senior Accountant', thought: 'Verify the SHA-256 chain before making your final call.', tag: 'Finance' },
+    { employee_id: 'E002', name: 'Dwight Schrute', role: 'Sales Representative', thought: 'Trust no one, especially anyone carrying an unlabelled flash drive.', tag: 'Bullpen' },
+    { employee_id: 'E003', name: 'Jim Halpert', role: 'Sales Representative', thought: 'Check the HTML computer on Michael\'s desk for the full clean timeline.', tag: 'Desk' },
+    { employee_id: 'E007', name: 'Ryan Howard', role: 'Sales Representative', thought: 'Keep it breezy. Nobody checks metadata on a Tuesday, right?', tag: 'Sales Desk' },
+    { employee_id: 'E016', name: 'Pam Beesly', role: 'IT Administrator', thought: 'Verify the SHA-256 chain before making your final call, Michael.', tag: 'Server Room' },
   ];
 }

@@ -1,5 +1,5 @@
 employee_id,name,department,role,device_id,personal_email,status,resignation_date
 E001,Michael Scott,Sales,Regional Manager,D001,michael@gmail.example,active,
 E002,Dwight Schrute,Sales,Senior Rep,D002,dwight@gmail.example,active,
-E007,Karthik Subramanian,Sales,Account Executive,D007,karthik.personal@gmail.example,resigned,2026-12-07
-E008,Ryan Howard,Finance,Analyst,D008,ryan@gmail.example,active,
+E007,Ryan Howard,Sales,Sales Representative,D007,ryan.personal@gmail.example,resigned,2026-12-07
+E008,Karen Filippelli,Sales,Sales Representative,D008,karen@gmail.example,active,

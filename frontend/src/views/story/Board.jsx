@@ -75,8 +75,8 @@ function BoardTopBar({ cases, activeId, current, onPick }) {
           <div className="cast-card cast-mascot">
             <Mascot size={50} />
             <div className="cast-info">
-              <span className="cast-role">Your Mascot</span>
-              <strong>You (Investigator)</strong>
+              <span className="cast-role">Lead Investigator</span>
+              <strong>Michael Scott (E001)</strong>
             </div>
           </div>
           {current.persons_of_interest.map((p) => (

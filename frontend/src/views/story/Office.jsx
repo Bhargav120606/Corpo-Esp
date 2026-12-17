@@ -95,8 +95,8 @@ export default function Office() {
           <div className="office-head">
             <Mascot size={46} />
             <div>
-              <h2>Your station</h2>
-              <p className="office-sub">{currentCase ? `Active: ${currentCase}` : 'No case selected yet'}</p>
+              <h2>Michael Scott</h2>
+              <p className="office-sub">{currentCase ? `Lead Investigator | ${currentCase}` : 'Lead Investigator | No case selected'}</p>
             </div>
           </div>
 

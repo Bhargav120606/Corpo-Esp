@@ -63,7 +63,7 @@ test('HTML Viewer app is registered and builds escaped HTML for all tabs', () =>
     title: 'Test <script>alert(1)</script>',
     severity: 'critical',
     narrative: 'Leak test & audit',
-    persons_of_interest: [{ employee_id: 'E007', name: 'Karthik', confidence: 0.91 }],
+    persons_of_interest: [{ employee_id: 'E007', name: 'Ryan Howard', confidence: 0.91 }],
     timeline: [{ event_id: 'f-00001', timestamp: '2026-12-03T02:10:00+05:30', source: 'file_access', description: 'Downloaded file' }],
     evidence: [{ evidence_id: 'EV-1', source: 'file_access', summary: 'Log item', sha256: 'a'.repeat(64), prev_hash: '0'.repeat(64) }],
   };

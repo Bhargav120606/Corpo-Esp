@@ -8,7 +8,7 @@ import SuspectDialog from './SuspectDialog.jsx';
 // The mailbox shows five emails. Nothing on screen says which ones are phishing:
 // the person reading has to decide, then use "Suspect" to say why.
 const FIVE = [
-  (m) => m.from_address === 'it-support@dundermifflin-helpdesk.example' && m.to_address?.startsWith('meera.'),
+  (m) => m.from_address === 'it-support@dundermifflin-helpdesk.example' && m.to_address?.startsWith('pam.'),
   (m) => m.from_address === 'michael.scott@dundermifflin-corp.example',
   (m) => m.from_address === 'it-support@dundermifflin.example',
   (m) => m.from_address === 'news@staplerco.example' && /limited time/i.test(m.subject ?? ''),

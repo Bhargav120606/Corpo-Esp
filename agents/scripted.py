@@ -161,7 +161,7 @@ def generate_scripted_reply(
     asking_phishing = any(tok in q for tok in _PHISHING_TOPICS) or ("email" in q and bool(phishing_role))
 
     if asking_phishing and phishing_role:
-        if phishing_role == "meera_clicker":
+        if phishing_role in {"primary_clicker", "meera_clicker"}:
             return (
                 _clamp_words(
                     "I am really embarrassed about it. That email looked just like IT Support saying my password "
@@ -217,8 +217,8 @@ def generate_scripted_reply(
         if asking_why:
             return (
                 _with_quirk(
-                    "Why? Look, I'm just trying to hit my numbers and move on. "
-                    "Ask me something specific if you think I did something.",
+                    "Why? Look, I'm just trying to hit my numbers and move on, okay? "
+                    "Ask me something specific instead of guessing.",
                     office_quirk,
                 ),
                 "nervous",
@@ -226,15 +226,15 @@ def generate_scripted_reply(
         if has_topic:
             return (
                 _with_quirk(
-                    f"Look, I'm {name}, I juggle a lot of client work, but I don't recall doing anything shady like that. "
-                    "You'd have to show me an exact file or timestamp.",
+                    f"Whoa, why are you checking my desk logs? Look, I'm {name}, I don't recall doing anything shady, "
+                    "so ask me something specific with an exact file or timestamp.",
                     office_quirk,
                 ),
                 "calm",
             )
         return (
             _with_quirk(
-                "I don't recall anything like that, honestly, you're barking up the wrong tree.",
+                "Wait, why are you looking at me like that? I don't recall anything shady, ask me something specific.",
                 office_quirk,
             ),
             "calm",
@@ -262,7 +262,7 @@ def generate_scripted_reply(
             )
         return (
             _with_quirk(
-                "Everything I did was routine work prep, sometimes I work odd hours to stay ahead of deadlines.",
+                "I was just doing routine work prep late because my laptop stalled, honestly ask me something specific if you doubt it.",
                 office_quirk,
             ),
             "calm",

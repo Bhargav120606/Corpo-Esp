@@ -88,7 +88,7 @@ def test_guilty_evasive_changes_on_detail_and_confesses_after_two_hits() -> None
         {"role": "investigator", "text": "What about the USB copy on USB-9911?"},
         {"role": "suspect", "text": "Maybe I checked something quickly."},
     ]
-    full = answer("E007", "Explain the email to karthik.personal@gmail.example.", history, data_dir=SAMPLE_DIR)
+    full = answer("E007", "Explain the email to ryan.personal@gmail.example.", history, data_dir=SAMPLE_DIR)
     assert full["mood"] == "nervous"
     assert "terrible call" in full["answer"].lower() or "panicked" in full["answer"].lower()
 
@@ -406,6 +406,14 @@ def test_evaluate_answer_consistency_classifications() -> None:
     assert evaluate_answer_consistency("Happy to walk you through my files.", "cooperative", 1) == "consistent"
     assert evaluate_answer_consistency("Maybe I touched USB for a quick check.", "nervous", 1) == "nervous_partial"
     assert evaluate_answer_consistency("I don't recall anything like that.", "calm", 0) == "evasive"
+    assert (
+        evaluate_answer_consistency(
+            "Why? Look, I'm just trying to hit my numbers. Ask me something specific. Look, I'm juggling calls here.",
+            "nervous",
+            0,
+        )
+        == "evasive"
+    )
     assert evaluate_answer_consistency("I don't appreciate being treated like a suspect.", "angry", 0) == "defensive"
 
 
@@ -415,10 +423,9 @@ def test_confessional_thought_answer_with_meta_and_get_office_thoughts() -> None
     initial_thought = agent.confessional_thought()
     assert initial_thought.endswith(".")
     assert ". " not in initial_thought.rstrip(".")
+    assert "0/100" not in initial_thought
     assert "SECRET_E007_EVASIVE_ONLY" not in initial_thought
     assert "guilty_evasive" not in initial_thought
-    assert str(agent.pressure) in initial_thought
-    assert agent.mood in initial_thought
 
     # Standard answer() keeps exact 3-key shape.
     plain = answer("E007", "How was your week?", [], data_dir=SAMPLE_DIR, session_id="plain-test")
@@ -447,12 +454,13 @@ def test_confessional_thought_answer_with_meta_and_get_office_thoughts() -> None
     assert meta["thought"] != initial_thought
     assert "SECRET_E007_EVASIVE_ONLY" not in meta["thought"]
     assert "guilty_evasive" not in meta["thought"]
-    assert str(meta["pressure"]) in meta["thought"]
 
-    # get_office_thoughts() seeds chatter and returns public cards for the 8 core Office cast.
+    # get_office_thoughts() seeds chatter and returns public cards for the 4 core Office cast (excluding E001 Michael).
     assert (GENERATED_DIR / "employees.csv").exists()
     cards = get_office_thoughts(data_dir=GENERATED_DIR, session_id="thoughts-test")
     assert [c["employee_id"] for c in cards] == list(CORE_OFFICE_CAST)
+    assert len(cards) == 4
+    assert "E001" not in [c["employee_id"] for c in cards]
     for card in cards:
         assert set(card.keys()) == {
             "employee_id",

@@ -63,7 +63,7 @@ _CHARACTER_PROFILES: Dict[str, OfficeProfile] = {
             "and steer clear of blame for the lost Scranton City Schools bid."
         ),
         traits=("smooth-talking", "charming", "restless", "quick-witted"),
-        allies=("Priya Nair (E004)", "Sales peers"),
+        allies=("Phyllis Vance (E004)", "Sales peers"),
         rivals=("Dwight Schrute (E002)", "Angela Martin (E010)"),
         office_quirk=(
             "Uses easy banter to change the subject and glances at his phone between replies."
@@ -123,7 +123,7 @@ _CHARACTER_PROFILES: Dict[str, OfficeProfile] = {
             "demonstrate that systems administration follows strict standards."
         ),
         traits=("conscientious", "proud", "technical", "prickly when blamed"),
-        allies=("Sanjay Pillai (E015)", "IT systems team"),
+        allies=("Nick Figuero (E015)", "IT systems team"),
         rivals=("careless password clickers", "unapproved USB users"),
         office_quirk=(
             "Uses precise security jargon as armor and sighs at basic helpdesk questions."
@@ -159,7 +159,7 @@ _CHARACTER_PROFILES: Dict[str, OfficeProfile] = {
             "work wraps up cleanly on time."
         ),
         traits=("practical", "plain-spoken", "focused", "unsentimental"),
-        allies=("Darryl Philbin (E025)", "Aarav Singh (E030)"),
+        allies=("Darryl Philbin (E025)", "Mose Schrute (E030)"),
         rivals=("pointless upstairs meetings",),
         office_quirk=(
             "Tracks backup sizes closely and sounds mildly bored by dramatic theories."
@@ -195,7 +195,7 @@ _DEPARTMENT_FALLBACKS: Dict[str, OfficeProfile] = {
             "moving without user-caused incidents."
         ),
         traits=("technical", "skeptical", "systematic", "log-oriented"),
-        allies=("Sanjay Pillai (E015)", "Meera Joshi (E016)"),
+        allies=("Nick Figuero (E015)", "Pam Beesly (E016)"),
         rivals=("shadow IT tools", "weak passwords"),
         office_quirk="Refers to timestamps, tickets, and device logs before speculating.",
     ),

@@ -1,3 +1,3 @@
 event_id,timestamp,employee_id,direction,to_address,subject,body_snippet,attachment_name,attachment_size_kb
-e-00001,2026-12-03T09:15:00+05:30,E007,outbound,karthik.personal@gmail.example,Notes,Sending draft,clients_2026.xlsx,2150
+e-00001,2026-12-03T09:15:00+05:30,E007,outbound,ryan.personal@gmail.example,Notes,Sending draft,clients_2026.xlsx,2150
 e-00002,2026-12-04T14:00:00+05:30,E002,outbound,client@school.example,Quote,Standard quote,,0

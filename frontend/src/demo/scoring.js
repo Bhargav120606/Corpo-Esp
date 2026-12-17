@@ -1,8 +1,8 @@
 // Scores a final call in demo mode. In live mode the API does this against its own records.
 const CORRECT = {
-  'CASE-001': { verdict: 'accuse', employee_id: 'E007', why: 'The downloads, the archive and the PaperPlex email all came from one person, in one night.' },
-  'CASE-002': { verdict: 'accuse', employee_id: 'E011', why: 'The USB copy and the print job happened after Sneha Reddy had left the desk.' },
-  'CASE-003': { verdict: 'clear', employee_id: 'E016', why: 'The failed logins and the outside address point to a stolen password, not to the account owner.' },
+  'CASE-001': { verdict: 'accuse', employee_id: 'E007', why: 'The downloads, the archive and the PaperPlex email all came from Ryan Howard, in one night.' },
+  'CASE-002': { verdict: 'accuse', employee_id: 'E011', why: 'The USB copy and the print job happened after Erin Hannon had left the desk.' },
+  'CASE-003': { verdict: 'clear', employee_id: 'E016', why: 'The failed logins and the outside address point to a stolen password, not to Pam Beesly.' },
 };
 
 /**

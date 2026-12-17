@@ -44,7 +44,7 @@ def _write_cp2_agent_dir(base: Path) -> None:
     with (base / "employees.csv").open("a", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
         writer.writerow(["E010", "Angela Martin", "Finance", "Finance Manager", "D010", "angela@gmail.example", "active", ""])
-        writer.writerow(["E016", "Meera Joshi", "IT", "IT Administrator", "D016", "meera@gmail.example", "active", ""])
+        writer.writerow(["E016", "Pam Beesly", "IT", "IT Administrator", "D016", "pam@gmail.example", "active", ""])
 
     story = json.loads((base / "story.json").read_text(encoding="utf-8"))
     story["characters"].extend(
@@ -61,7 +61,7 @@ def _write_cp2_agent_dir(base: Path) -> None:
                 "speaking_style": "Technical and proud.",
                 "typical_day": "Backups and tickets.",
                 "stance": "innocent_defensive",
-                "secret": "SECRET_MEERA_PHISH_TEST",
+                "secret": "SECRET_PAM_PHISH_TEST",
             },
         ]
     )
@@ -69,7 +69,7 @@ def _write_cp2_agent_dir(base: Path) -> None:
 
     emails_rows = [
         ["event_id", "timestamp", "employee_id", "direction", "to_address", "subject", "body_snippet", "attachment_name", "attachment_size_kb"],
-        ["e-70001", "2026-12-04T09:00:00+05:30", "E016", "inbound", "meera.joshi@dundermifflin.example", "Your password expires today, verify now", "Click link to verify password", "", "0"],
+        ["e-70001", "2026-12-04T09:00:00+05:30", "E016", "inbound", "pam.beesly@dundermifflin.example", "Your password expires today, verify now", "Click link to verify password", "", "0"],
         ["e-70002", "2026-12-04T09:00:00+05:30", "E002", "inbound", "dwight.schrute@dundermifflin.example", "Your password expires today, verify now", "Click link to verify password", "", "0"],
         ["e-70003", "2026-12-04T09:00:00+05:30", "E010", "inbound", "angela.martin@dundermifflin.example", "Your password expires today, verify now", "Click link to verify password", "", "0"],
         ["e-70004", "2026-12-08T11:15:00+05:30", "E010", "inbound", "angela.martin@dundermifflin.example", "Urgent: Scranton bid file", "Send bid file right now", "", "0"],
@@ -97,13 +97,13 @@ def test_phishing_dialogue_roles_and_world_chatter(tmp_path: Path) -> None:
     joined = " ".join(rumors.get("E001", []))
     assert "4 Dec" in joined
     assert "8 Dec" in joined
-    assert "SECRET_MEERA_PHISH_TEST" not in joined
+    assert "SECRET_PAM_PHISH_TEST" not in joined
 
-    meera = answer("E016", "Did you click the fake IT password link?", [], data_dir=cp2_dir, session_id="cp2-test")
-    assert meera["source"] == "scripted"
-    assert meera["mood"] == "nervous"
-    assert "embarrassed" in meera["answer"].lower()
-    assert "it support" in meera["answer"].lower()
+    pam = answer("E016", "Did you click the fake IT password link?", [], data_dir=cp2_dir, session_id="cp2-test")
+    assert pam["source"] == "scripted"
+    assert pam["mood"] == "nervous"
+    assert "embarrassed" in pam["answer"].lower()
+    assert "it support" in pam["answer"].lower()
 
     second = answer("E002", "Why did you click that helpdesk phishing link?", [], data_dir=cp2_dir, session_id="cp2-test")
     assert second["source"] == "scripted"

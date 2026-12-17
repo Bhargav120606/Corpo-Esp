@@ -1,15 +1,14 @@
 import { Scene } from 'phaser';
 import { createGrid } from '../pixel/grid.js';
 import { P } from '../pixel/palette.js';
-import { castSpec, firstName, makeSprite, stand, walk } from '../pixel/cast.js';
-import { DETECTIVE } from '../pixel/people.js';
+import { castSpec, makeSprite, stand, walk } from '../pixel/cast.js';
 import { addEmote, addTexture, bubble, HEIGHT, hex, label, WIDTH } from './kit.js';
 
 const WALL = 68;
 const SPEED = 78; // pixels per second
 const REACH = 36;
 const LANE = { y: 112, from: 138, to: 224 };
-const LINES = ['CHECK THE BOARD.', 'NEW DOSSIER ON PC.', 'ANYONE AT THE DOOR?', 'WHO LEAKED IT?'];
+const LINES = ['PHOTO.ZIP AT 2 AM?!', 'CHECK THE PHISHING LINK.', 'NOBODY MOVE A USB!', 'WHO TOLD PAPERPLEX?'];
 
 // Exact palette from brawl.js / Start.jsx: pale yellow panelled wall, Venetian blinds, warm wood plank floor.
 const ROOM = { wall: '#fdeeb0', line: '#f3dd8e', trim: '#c9a046', floor: '#f2cf6f', plank: '#e6bd57', blind: '#fff9e0' };
@@ -108,29 +107,33 @@ export default class OfficeScene extends Scene {
     monitor.setInteractive({ useHandCursor: true });
     monitor.on('pointerup', () => !this.locked && this.events.emit('open', 'computer'));
 
-    label(this, 64, 80, 'INVESTIGATOR').setDepth(122);
+    label(this, 64, 80, 'MICHAEL').setDepth(122);
 
-    this.hero = makeSprite(this, { id: 'detective', ...DETECTIVE }).setPosition(136, 136);
+    // Main Investigator: Michael Scott (E001)
+    this.hero = makeSprite(this, castSpec('E001')).setPosition(136, 136);
     this.cast();
     this.facing = 'down';
     this.whenReady?.();
   }
 
-  /** Outlined Office coworkers bring the room to life without blocking the 3 stations. */
+  /** Four Office characters in the bullpen around Investigator Michael Scott. */
   cast() {
-    this.boss = makeSprite(this, castSpec('E001')).setPosition(LANE.to, LANE.y).setDepth(LANE.y);
-    this.boss.way = -1;
-    this.boss.rest = 1500;
-    this.bossPlate = label(this, 0, 0, firstName('E001').toUpperCase()).setDepth(LANE.y - 1);
-
-    // Background coworkers standing cleanly in the bullpen area
-    this.dwight = makeSprite(this, castSpec('E002')).setPosition(264, 146).setDepth(146);
-    stand(this.dwight, 'left');
-    label(this, 264, 148, 'DWIGHT').setDepth(145);
+    this.dwight = makeSprite(this, castSpec('E002')).setPosition(LANE.to, LANE.y).setDepth(LANE.y);
+    this.dwight.way = -1;
+    this.dwight.rest = 1500;
+    this.dwightPlate = label(this, 0, 0, 'DWIGHT').setDepth(LANE.y - 1);
 
     this.jim = makeSprite(this, castSpec('E003')).setPosition(222, 162).setDepth(162);
     stand(this.jim, 'right');
     label(this, 222, 164, 'JIM').setDepth(161);
+
+    this.ryan = makeSprite(this, castSpec('E007')).setPosition(264, 146).setDepth(146);
+    stand(this.ryan, 'left');
+    label(this, 264, 148, 'RYAN').setDepth(145);
+
+    this.pam = makeSprite(this, castSpec('E016')).setPosition(188, 138).setDepth(138);
+    stand(this.pam, 'down');
+    label(this, 188, 140, 'PAM').setDepth(137);
 
     let turn = 0;
     this.time.addEvent({
@@ -138,7 +141,7 @@ export default class OfficeScene extends Scene {
       loop: true,
       callback: () => {
         if (this.locked) return;
-        const words = bubble(this, Math.min(230, Math.max(120, this.boss.x)), LANE.y - 36, LINES[turn % LINES.length]);
+        const words = bubble(this, Math.min(230, Math.max(120, this.dwight.x)), LANE.y - 36, LINES[turn % LINES.length]);
         turn += 1;
         this.time.delayedCall(3400, () => words.destroy());
       },
@@ -146,26 +149,26 @@ export default class OfficeScene extends Scene {
   }
 
   stroll(delta) {
-    const { boss } = this;
-    this.bossPlate.setPosition(Math.round(boss.x - this.bossPlate.width / 2), LANE.y + 2);
-    const gap = this.hero.x - boss.x;
+    const { dwight } = this;
+    this.dwightPlate.setPosition(Math.round(dwight.x - this.dwightPlate.width / 2), LANE.y + 2);
+    const gap = this.hero.x - dwight.x;
     const meeting = Math.abs(this.hero.y - LANE.y) < 36 && Math.abs(gap) < 42;
-    if (meeting !== Boolean(this.bossSign)) {
-      this.bossSign?.destroy();
-      this.bossSign = meeting ? addEmote(this, 0, 0, 'confused') : null;
+    if (meeting !== Boolean(this.dwightSign)) {
+      this.dwightSign?.destroy();
+      this.dwightSign = meeting ? addEmote(this, 0, 0, 'confused') : null;
     }
-    this.bossSign?.setPosition(Math.round(boss.x) + 15, LANE.y - 18);
-    if (meeting || boss.rest > 0) {
-      if (!meeting) boss.rest -= delta;
-      stand(boss, meeting ? (gap < 0 ? 'left' : 'right') : 'down');
+    this.dwightSign?.setPosition(Math.round(dwight.x) + 15, LANE.y - 18);
+    if (meeting || dwight.rest > 0) {
+      if (!meeting) dwight.rest -= delta;
+      stand(dwight, meeting ? (gap < 0 ? 'left' : 'right') : 'down');
       return;
     }
-    this.bossX = (this.bossX ?? boss.x) + (boss.way * 26 * Math.min(delta, 50)) / 1000;
-    boss.x = Math.round(this.bossX);
-    walk(boss, boss.way < 0 ? 'left' : 'right');
-    if (boss.way < 0 ? boss.x <= LANE.from : boss.x >= LANE.to) {
-      boss.way = -boss.way;
-      boss.rest = 2600;
+    this.dwightX = (this.dwightX ?? dwight.x) + (dwight.way * 26 * Math.min(delta, 50)) / 1000;
+    dwight.x = Math.round(this.dwightX);
+    walk(dwight, dwight.way < 0 ? 'left' : 'right');
+    if (dwight.way < 0 ? dwight.x <= LANE.from : dwight.x >= LANE.to) {
+      dwight.way = -dwight.way;
+      dwight.rest = 2600;
     }
   }
 
@@ -185,8 +188,8 @@ export default class OfficeScene extends Scene {
 
   blocked(x, y) {
     if (x < 10 || x > WIDTH - 10 || y < WALL + 6 || y > HEIGHT - 4) return true;
-    if (Math.abs(y - this.boss.y) < 8 && Math.abs(x - this.boss.x) < 16 && Math.abs(x - this.boss.x) < Math.abs(this.hero.x - this.boss.x)) return true;
-    if (Math.hypot(x - 264, y - 146) < 14 || Math.hypot(x - 222, y - 162) < 14) return true;
+    if (Math.abs(y - this.dwight.y) < 8 && Math.abs(x - this.dwight.x) < 16 && Math.abs(x - this.dwight.x) < Math.abs(this.hero.x - this.dwight.x)) return true;
+    if (Math.hypot(x - 264, y - 146) < 14 || Math.hypot(x - 222, y - 162) < 14 || Math.hypot(x - 188, y - 138) < 14) return true;
     return PLACES.some(({ solid: s }) => s && x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
   }
 

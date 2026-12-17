@@ -3,7 +3,7 @@ import Avatar from '../../components/Avatar.jsx';
 import { Mascot, StandingSprite } from '../../components/Mascot.jsx';
 import { Empty, Resource } from '../../components/States.jsx';
 import { useData, useResource } from '../../DataContext.jsx';
-import { defaultThought, getCharacterProfile, inferAnswerCheck, OFFICE_COWORKERS } from '../../demo/suspects.js';
+import { defaultThought, getCharacterProfile, getEmployeeBadge, inferAnswerCheck, OFFICE_COWORKERS } from '../../demo/suspects.js';
 import { formatTime, headline } from '../../format.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
@@ -38,11 +38,15 @@ export default function Interview({ route }) {
         {(payload) => {
           if (!payload) return <Empty>No cases yet. Pick or generate a case first.</Empty>;
           const { c, flagged } = payload;
-          const leadIds = new Set(c.persons_of_interest.map((p) => p.employee_id));
+          const leadIds = new Set(c.persons_of_interest.map((p) => p.employee_id).filter((eid) => eid !== 'E001'));
           const cast = [
-            ...c.persons_of_interest.map((p) => ({ ...p, isLead: true, role: 'Case Lead' })),
-            ...OFFICE_COWORKERS.filter((w) => !leadIds.has(w.employee_id)).map((w) => ({ ...w, isLead: false })),
-          ];
+            ...c.persons_of_interest
+              .filter((p) => p.employee_id !== 'E001')
+              .map((p) => ({ ...p, isLead: true, role: p.role || 'Case Lead' })),
+            ...OFFICE_COWORKERS
+              .filter((w) => !leadIds.has(w.employee_id) && w.employee_id !== 'E001')
+              .map((w) => ({ ...w, isLead: false })),
+          ].slice(0, 4);
           const person = cast.find((p) => p.employee_id === route.sub) ?? cast[0];
           return person
             ? <Room key={`${c.case_id}:${person.employee_id}`} c={c} person={person} cast={cast} flagged={flagged} />
@@ -70,6 +74,11 @@ function Room({ c, person, cast, flagged }) {
   const profile = useMemo(
     () => getCharacterProfile(id, story.data?.characters ?? []),
     [id, story.data],
+  );
+  const badge = useMemo(() => getEmployeeBadge(id, person), [id, person]);
+  const visibleThoughts = useMemo(
+    () => (thoughtsFeed.data ?? []).filter((t) => t.employee_id !== 'E001').slice(0, 4),
+    [thoughtsFeed.data],
   );
   const lastReply = lines.findLast((l) => l.role === 'suspect');
   const mood = lastReply?.mood ?? 'calm';
@@ -162,7 +171,7 @@ function Room({ c, person, cast, flagged }) {
           {thoughtsFeed.status === 'loading' && <p className="thoughts-loading">Listening to the bullpen...</p>}
           {thoughtsFeed.status === 'ready' && (
             <ul className="thoughts-list">
-              {thoughtsFeed.data.map((t) => {
+              {visibleThoughts.map((t) => {
                 const active = t.employee_id === id;
                 return (
                   <li key={`${t.employee_id}-${t.tag}`}>
@@ -242,11 +251,36 @@ function Room({ c, person, cast, flagged }) {
                   <span>Mood: {mood}</span>
                 </span>
                 <div className="mascot-badge">
-                  <Mascot size={52} facing="side" />
-                  <span>You</span>
+                  <Mascot size={50} facing="side" />
+                  <span>Michael</span>
+                  <small>Lead</small>
                 </div>
               </div>
             </div>
+
+            <article className="id-card" aria-label={`Employee ID card for ${badge.name}`}>
+              <header className="id-card-head">
+                <span className="id-card-org">DUNDER MIFFLIN</span>
+                <span className={`id-card-status ${badge.resigned ? 'is-resigned' : ''}`}>{badge.status}</span>
+              </header>
+              <div className="id-card-body">
+                <Avatar id={id} size={52} className="id-card-photo" />
+                <div className="id-card-title">
+                  <strong>{badge.name}</strong>
+                  <span>ID: {badge.employee_id}</span>
+                </div>
+              </div>
+              <dl className="id-card-grid">
+                <div><dt>Dept</dt><dd>{badge.department}</dd></div>
+                <div><dt>Desk</dt><dd>{badge.device_id}</dd></div>
+                <div><dt>Role</dt><dd>{badge.role}</dd></div>
+                <div><dt>Access</dt><dd>{badge.clearance}</dd></div>
+              </dl>
+              <footer className="id-card-foot">
+                <span className="id-barcode" aria-hidden="true" />
+                <small>SCRANTON {badge.resigned ? `LEFT ${badge.resignation_date}` : 'STAFF'}</small>
+              </footer>
+            </article>
           </div>
 
           <div className="confessional-meta">

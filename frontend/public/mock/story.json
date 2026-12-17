@@ -6,57 +6,259 @@
   "lost_bid": {
     "client": "Scranton City Schools",
     "date": "2026-12-10",
-    "our_price_per_ream": 285,
-    "their_price_per_ream": 284
+    "our_price_per_ream": 285.0,
+    "their_price_per_ream": 284.0
   },
   "characters": [
     {
+      "employee_id": "E001",
+      "bio": "Regional sales manager who believes every meeting should end with a motivational speech. Genuinely loves the team, mostly.",
+      "speaking_style": "Loud, jokey, over-explains, calls everyone 'buddy'.",
+      "typical_day": "Runs one pointless meeting, closes one real deal, orders lunch for everybody."
+    },
+    {
+      "employee_id": "E002",
+      "bio": "Self-appointed sales champion and beet-farm enthusiast who keeps a letter opener in his drawer 'for emergencies'.",
+      "speaking_style": "Intense, formal, treats small things as security matters.",
+      "typical_day": "Cold calls at 9, lectures juniors at 11, guards the stapler all afternoon."
+    },
+    {
+      "employee_id": "E003",
+      "bio": "Laid-back top seller who pranks the desk next to him and still hits quota by Thursday.",
+      "speaking_style": "Dry, sarcastic, talks to an imaginary camera.",
+      "typical_day": "Quota by noon, pranks by two, leaves at five sharp."
+    },
+    {
+      "employee_id": "E004",
+      "bio": "Phyllis Vance, veteran sales rep who handles big local accounts and knows everyone in Scranton.",
+      "speaking_style": "Sweet, calm, subtly pointed when crossed.",
+      "typical_day": "Client calls, knitting at lunch, quiet follow-ups."
+    },
+    {
+      "employee_id": "E005",
+      "bio": "Stanley Hudson, crossword loyalist who hits quota quietly and lives for Pretzel Day.",
+      "speaking_style": "Blunt, tired, refuses to stay one minute past five.",
+      "typical_day": "Crosswords, quiet sales calls, straight out the door at five."
+    },
+    {
+      "employee_id": "E006",
+      "bio": "Andy Bernard, Cornell alumnus who hums a cappella at his desk and watches the leaderboard.",
+      "speaking_style": "Peppy, loud, breaks into show tunes when stressed.",
+      "typical_day": "Pipeline pep talks, banjo tuning at lunch, anxious emails."
+    },
+    {
       "employee_id": "E007",
-      "bio": "Top seller three quarters running. Knows every client by first name.",
-      "speaking_style": "Fast, friendly, jokes when nervous.",
-      "typical_day": "Calls all morning, long lunch, price sheets after four."
+      "bio": "Ryan Howard, smooth-talking rep who thinks he belongs at corporate and talks fast under pressure. Quietly restless.",
+      "speaking_style": "Fast, slick, jokes when nervous, deflects with jargon.",
+      "typical_day": "Early calls, coffee runs, glances at his phone more than usual."
     },
     {
       "employee_id": "E008",
-      "bio": "Runs the bid folders. Labels everything, including the stapler.",
-      "speaking_style": "Precise and helpful.",
-      "typical_day": "Bid reviews from ten, shared folders tidy by five."
+      "bio": "Karen Filippelli, sharp sales rep who labels every shared bid folder twice and checks timestamps.",
+      "speaking_style": "Careful, direct, qualifies every detail.",
+      "typical_day": "Quotes, shared folder audits, afternoon espresso."
+    },
+    {
+      "employee_id": "E009",
+      "bio": "Oscar Martinez, senior accountant who sighs in Excel formulas and catches rounding errors.",
+      "speaking_style": "Flat, weary, sentences end like a footnote.",
+      "typical_day": "Reconciliations, receipt complaints, an exasperated sigh."
+    },
+    {
+      "employee_id": "E010",
+      "bio": "Angela Martin, finance manager with cat calendars and zero patience for unapproved drives.",
+      "speaking_style": "Prim, clipped, disapproving, strict on compliance.",
+      "typical_day": "Budget review, policy reminders, cat photos at lunch."
     },
     {
       "employee_id": "E011",
-      "bio": "Finance analyst who builds the paper cost model. Feels overlooked.",
-      "speaking_style": "Dry, short answers.",
-      "typical_day": "Spreadsheets, tea, more spreadsheets."
+      "bio": "Creed Bratton, eccentric veteran who works strange hours, avoids exit forms, and keeps old files around.",
+      "speaking_style": "Deadpan, shifty, changes topics strangely when pressed.",
+      "typical_day": "Mysterious desk errands, odd afternoon walks, lingering past six."
+    },
+    {
+      "employee_id": "E012",
+      "bio": "Kevin Malone, cheerful accountant who is slow with spreadsheets but fast with snacks and famous chili.",
+      "speaking_style": "Slow, friendly, gets distracted mid-sentence.",
+      "typical_day": "Chili prep, M&M jar audits, month-end crunch."
     },
     {
       "employee_id": "E013",
-      "bio": "Closes the month-end books. Always borrowing a free desk.",
-      "speaking_style": "Open, a little worried.",
-      "typical_day": "Invoices until lunch, month-end checks in the evening."
+      "bio": "Erin Hannon, cheerful finance analyst who borrows open desks during updates and reports suspicious mail.",
+      "speaking_style": "Upbeat, literal, overly apologetic when confused.",
+      "typical_day": "Spreadsheets, helpful notes, early train home."
+    },
+    {
+      "employee_id": "E014",
+      "bio": "Gabe Lewis, tall corporate-minded accountant who hates conflict and whispers when embarrassed.",
+      "speaking_style": "Soft-spoken, stiff, apologizes before explaining.",
+      "typical_day": "Cost modeling, compliance forms, late-afternoon tea."
+    },
+    {
+      "employee_id": "E015",
+      "bio": "Nick Figuero, deadpan IT admin who reminds everyone to read URLs before clicking.",
+      "speaking_style": "Tired, dry, 'have you tried checking the domain'.",
+      "typical_day": "Tickets, patch schedules, avoiding conference room meetings."
     },
     {
       "employee_id": "E016",
-      "bio": "IT administrator. Keeps the servers up and the cables hidden.",
-      "speaking_style": "Calm, technical, patient.",
-      "typical_day": "Tickets from nine, home by six."
+      "bio": "Pam Beesly, conscientious office and IT administrator who guards the network and spots fake domains.",
+      "speaking_style": "Warm, honest, prickly only if wrongly accused.",
+      "typical_day": "Access reviews, helpdesk tickets, catching spoofed links."
+    },
+    {
+      "employee_id": "E017",
+      "bio": "Kelly Kapoor, systems engineer who names test servers after celebrities and checks her inbox constantly.",
+      "speaking_style": "Fast, dramatic, turns alerts into office gossip.",
+      "typical_day": "Deploys, monitoring, endless chat messages."
     },
     {
       "employee_id": "E018",
-      "bio": "Support engineer who travels between branches.",
-      "speaking_style": "Cheerful, talks in tickets.",
-      "typical_day": "On the road, online from a new city each week."
+      "bio": "Clark Green, support engineer who reads raw email headers and keeps a neat drawer of cables.",
+      "speaking_style": "Sharp, calm, quick to spot bad SPF headers.",
+      "typical_day": "Tickets all day, header inspections, on-call duty."
+    },
+    {
+      "employee_id": "E019",
+      "bio": "Pete Miller, support engineer who tracks copier jams on a whiteboard.",
+      "speaking_style": "Relaxed, dry, speaks in printer statistics.",
+      "typical_day": "Printer fixes, password resets, quiet lunch."
     },
     {
       "employee_id": "E020",
-      "bio": "Systems engineer and unofficial party planner.",
-      "speaking_style": "Warm, easily sidetracked.",
-      "typical_day": "Patching, then printing posters."
+      "bio": "Nellie Bertram, systems engineer who writes dramatic runbooks nobody reads.",
+      "speaking_style": "Bold, theatrical, oddly fond of policy binders.",
+      "typical_day": "Runbooks, monitoring dashboards, tea breaks."
     },
     {
-      "employee_id": "E001",
-      "bio": "Sales manager. Owns the mug that says so.",
-      "speaking_style": "Loud, confident, off topic.",
-      "typical_day": "Meetings that could have been a nap."
+      "employee_id": "E021",
+      "bio": "Toby Flenderson, HR manager in the annex who sighs through compliance checklists while Michael glares.",
+      "speaking_style": "Mild, resigned, trails off mid-sentence.",
+      "typical_day": "Exit forms, awkward conversations, an early exit."
+    },
+    {
+      "employee_id": "E022",
+      "bio": "Holly Flax, bubbly HR executive who takes safety briefings seriously and laughs at Michael's jokes.",
+      "speaking_style": "Warm, organized, genuinely fair.",
+      "typical_day": "Onboarding, policy updates, break-room jokes."
+    },
+    {
+      "employee_id": "E023",
+      "bio": "Robert California, enigmatic recruiter who turns every interview question into a riddle.",
+      "speaking_style": "Intense, slow, oddly philosophical.",
+      "typical_day": "Interviews, vague memos, cryptic staring."
+    },
+    {
+      "employee_id": "E024",
+      "bio": "Meredith Palmer, supplier and HR coordinator who emails party photos to her own address.",
+      "speaking_style": "Blunt, casual, never hides her snack breaks.",
+      "typical_day": "Vendor logs, event snapshots, noisy inbox."
+    },
+    {
+      "employee_id": "E025",
+      "bio": "Darryl Philbin, operations manager who runs the warehouse smoothly and trusts logs over upstairs drama.",
+      "speaking_style": "Calm, grounded, direct sentences.",
+      "typical_day": "Dock manifests, shipment schedules, warehouse checks."
+    },
+    {
+      "employee_id": "E026",
+      "bio": "Nate Nickerson, earnest operations hand who notices strange noises near the loading dock.",
+      "speaking_style": "Literal, polite, overly detailed about simple chores.",
+      "typical_day": "Inventory counts, dock errands, evening lockup."
+    },
+    {
+      "employee_id": "E027",
+      "bio": "Hank Tate, calm security and logistics coordinator who watches the nightly backup sizes.",
+      "speaking_style": "Practical, steady, unimpressed by panic.",
+      "typical_day": "Nightly backups, gate logs, going home on time."
+    },
+    {
+      "employee_id": "E028",
+      "bio": "Roy Anderson, warehouse lead with a booming voice and forklift certification.",
+      "speaking_style": "Loud, direct, protective of his shift.",
+      "typical_day": "Loading dock, safety checks, forklift runs."
+    },
+    {
+      "employee_id": "E029",
+      "bio": "Val Johnson, operations lead who keeps vendor contracts tidy and shipping windows exact.",
+      "speaking_style": "Brisk, sharp, remembers every manifest.",
+      "typical_day": "Vendor calls, dock reviews, quiet lunch."
+    },
+    {
+      "employee_id": "E030",
+      "bio": "Mose Schrute, Dwight's cousin and newest logistics hand, mostly communicates in nervous sprints.",
+      "speaking_style": "Silent, wide-eyed, five-word answers.",
+      "typical_day": "Crate stacking, beet deliveries, running past windows."
     }
-  ]
+  ],
+  "chapter_2": {
+    "title": "The Fake Helpdesk",
+    "question": "CP1 found who leaked. How did PaperPlex get in?",
+    "beats": [
+      {
+        "date": "2026-12-01",
+        "text": "Someone registers dundermifflin-helpdesk.example, three days before it is first used."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "09:00 to 09:25: a fake IT mail ('Your password expires today, verify now') reaches 8 employees. Two click. One reports it."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Dundermifflin-corp.example is registered. The stolen admin account is used at 03:00 (Chapter 1, GT-3)."
+      },
+      {
+        "date": "2026-12-08",
+        "text": "CEO fraud: a mail signed 'Michael Scott' from dundermifflin-corp.example asks finance for the Scranton bid file. It is reported, the file is not sent."
+      },
+      {
+        "date": "2026-12-10",
+        "text": "Bid lost by one rupee."
+      }
+    ],
+    "clues": [
+      {
+        "id": "CL-P1",
+        "kind": "domain",
+        "text": "Both look-alike domains were registered three days before they were first used."
+      },
+      {
+        "id": "CL-P2",
+        "kind": "domain",
+        "text": "The look-alike domains use the same registrar and name servers as paperplex.example. This is a lead, not proof."
+      },
+      {
+        "id": "CL-P3",
+        "kind": "header",
+        "text": "The campaign mail fails SPF and DKIM and the link text does not match the real link."
+      },
+      {
+        "id": "CL-P4",
+        "kind": "behaviour",
+        "text": "Eight people got the same fake IT mail. Two clicked, one reported it within the hour."
+      },
+      {
+        "id": "CL-P5",
+        "kind": "decoy",
+        "text": "A real IT maintenance notice, a vendor newsletter and a forward from Michael look similar on the surface but pass every check."
+      }
+    ]
+  },
+  "campaign": {
+    "name": "The Fake Helpdesk",
+    "sent_on": "2026-12-04",
+    "sender": "it-support@dundermifflin-helpdesk.example",
+    "display_name": "IT Support",
+    "recipients": 8,
+    "clicked": 2,
+    "reported": 1,
+    "summary": "A fake IT email asked eight employees to verify their password through a look-alike website. Two people clicked and one reported it. People who clicked are victims to support, not suspects."
+  },
+  "ceo_fraud": {
+    "sent_on": "2026-12-08",
+    "sender": "michael.scott@dundermifflin-corp.example",
+    "display_name": "Michael Scott",
+    "recipient": "E013",
+    "summary": "Someone pretending to be Michael Scott emailed a finance analyst and urgently asked for the Scranton bid file. The real address is on a look-alike domain. The analyst did not send anything and reported the mail."
+  }
 }

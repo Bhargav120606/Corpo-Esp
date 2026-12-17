@@ -45,15 +45,15 @@ export function roleLook(role = '', department = '') {
 
 // Same people as data/generated/employees.csv. The API has no employee list yet.
 const STAFF = `E001 Michael/Sales Manager/Sales, E002 Dwight/Sales Representative/Sales, E003 Jim/Sales Representative/Sales,
-E004 Priya/Sales Representative/Sales, E005 Rohan/Sales Representative/Sales, E006 Ananya/Sales Representative/Sales,
-E007 Karthik/Sales Representative/Sales, E008 Neha/Sales Representative/Sales, E009 Oscar/Senior Accountant/Finance,
-E010 Angela/Finance Manager/Finance, E011 Vikram/Finance Analyst/Finance, E012 Kevin/Accountant/Finance,
-E013 Sneha/Finance Analyst/Finance, E014 Aditya/Accountant/Finance, E015 Sanjay/IT Administrator/IT,
-E016 Meera/IT Administrator/IT, E017 Nikhil/Systems Engineer/IT, E018 Isha/Support Engineer/IT, E019 Rahul/Support Engineer/IT,
-E020 Deepa/Systems Engineer/IT, E021 Toby/HR Manager/HR, E022 Lakshmi/HR Executive/HR, E023 Harsha/Recruiter/HR,
-E024 Pooja/HR Executive/HR, E025 Darryl/Operations Manager/Operations, E026 Rajesh/Operations Executive/Operations,
-E027 Divya/Logistics Coordinator/Operations, E028 Suresh/Warehouse Lead/Operations, E029 Fatima/Operations Executive/Operations,
-E030 Aarav/Logistics Coordinator/Operations`;
+E004 Phyllis/Sales Representative/Sales, E005 Stanley/Sales Representative/Sales, E006 Andy/Sales Representative/Sales,
+E007 Ryan/Sales Representative/Sales, E008 Karen/Sales Representative/Sales, E009 Oscar/Senior Accountant/Finance,
+E010 Angela/Finance Manager/Finance, E011 Creed/Finance Analyst/Finance, E012 Kevin/Accountant/Finance,
+E013 Erin/Finance Analyst/Finance, E014 Gabe/Accountant/Finance, E015 Nick/IT Administrator/IT,
+E016 Pam/IT Administrator/IT, E017 Kelly/Systems Engineer/IT, E018 Clark/Support Engineer/IT, E019 Pete/Support Engineer/IT,
+E020 Nellie/Systems Engineer/IT, E021 Toby/HR Manager/HR, E022 Holly/HR Executive/HR, E023 Robert/Recruiter/HR,
+E024 Meredith/HR Executive/HR, E025 Darryl/Operations Manager/Operations, E026 Nate/Operations Executive/Operations,
+E027 Hank/Logistics Coordinator/Operations, E028 Roy/Warehouse Lead/Operations, E029 Val/Operations Executive/Operations,
+E030 Mose/Logistics Coordinator/Operations`;
 const staff = new Map(STAFF.split(/,\s*/).map((line) => {
   const [who, role, department] = line.split('/');
   const [id, name] = who.split(' ');

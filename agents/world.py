@@ -12,7 +12,7 @@ from agents.character_agent import CharacterAgent
 
 _WORLD_REGISTRY: Dict[Tuple[str, str], AgentWorld] = {}
 
-CORE_OFFICE_CAST: Tuple[str, ...] = ("E001", "E002", "E003", "E009", "E010", "E012", "E021", "E025")
+CORE_OFFICE_CAST: Tuple[str, ...] = ("E002", "E003", "E007", "E016")
 
 
 def _load_public_directory(data_dir: Path) -> List[Dict[str, str]]:
@@ -103,7 +103,7 @@ def _load_phishing_context(data_dir: Path) -> Tuple[Dict[str, Dict[str, Any]], L
         if "helpdesk" in from_dom or "password" in str(erow.get("subject", "")).lower():
             saw_helpdesk = True
             if clicked and emp_id:
-                role = "meera_clicker" if emp_id == "E016" else "second_clicker"
+                role = "primary_clicker" if emp_id == "E016" else "second_clicker"
                 per_emp[emp_id] = {
                     "role": role,
                     "from_address": from_addr,

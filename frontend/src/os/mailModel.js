@@ -29,7 +29,7 @@ export function linkMismatch(linkText, linkUrl) {
   return !real.endsWith(`.${shown}`); // a subdomain of the shown site is still that site
 }
 
-/** "meera.joshi@..." becomes "Meera Joshi". */
+/** "pam.beesly@..." becomes "Pam Beesly". */
 export const nameFromAddress = (address) => (address ?? '').split('@')[0]
   .split(/[._-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
