@@ -91,9 +91,11 @@
 }
 
 /* Office */
-.office { position: relative; display: grid; gap: 18px; height: max(556px, calc(100vh - 104px)); }
+.story-main:has(.office) { padding: 0; }
+.story:has(.office) { background: #1b1d3a; }
+.office { position: relative; display: grid; gap: 0; height: max(556px, calc(100vh - 60px)); background: #1b1d3a; }
 .office .stage { overflow: visible; }
-.office .stage canvas { box-shadow: 0 0 0 4px var(--ink), 8px 8px 0 4px var(--ink); }
+.office .stage canvas { box-shadow: none; }
 .office-prompt { position: absolute; z-index: 2; top: 50%; left: 50%; width: min(340px, 90%); transform: translate(-50%, -50%); display: grid; gap: 10px; padding: 12px; color: var(--ink); background: #fff4b8; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .pad { display: none; grid-template: 'a up b' 52px 'left use right' 52px 'c down d' 52px / 52px 52px 52px; gap: 4px; }
 .pad button { color: var(--ink); background: var(--paper); border: 2px solid #000; touch-action: none; user-select: none; }

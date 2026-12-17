@@ -2,7 +2,7 @@ import { Scene } from 'phaser';
 import * as art from '../pixel/bullpen.js';
 import { idleOffice, makeOfficeSprite, skinOf, sleeveOf, walkOffice } from '../pixel/officeActors.js';
 import { P } from '../pixel/palette.js';
-import { addTexture, bubble, hex, label } from './kit.js';
+import { addTexture, hex, label } from './kit.js';
 
 const { DESK, FRONT, ROOM, WALL } = art;
 const SPEED = 95; // pixels per second
@@ -110,18 +110,6 @@ export default class OfficeScene extends Scene {
 
     let beat = 0;
     this.time.addEvent({ delay: 180, loop: true, callback: () => { beat += 1; this.busy.forEach((act) => act(beat)); } });
-    let turn = 0;
-    this.time.addEvent({
-      delay: 5500,
-      loop: true,
-      callback: () => {
-        if (this.locked) return;
-        const { line, x, y } = this.workers[(turn * 3) % this.workers.length];
-        turn += 1;
-        const words = bubble(this, x, Math.max(2, y - 52), line);
-        this.time.delayedCall(3600, () => words.destroy());
-      },
-    });
     this.whenReady?.();
   }
 
