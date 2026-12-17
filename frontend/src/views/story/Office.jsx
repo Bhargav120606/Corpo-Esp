@@ -1,8 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mascot } from '../../components/Mascot.jsx';
-import { Resource } from '../../components/States.jsx';
-import { useResource } from '../../DataContext.jsx';
-import { headline } from '../../format.js';
 import { useNav } from '../../nav.js';
 import PhaserStage from '../../story/PhaserStage.jsx';
 import OfficeScene from '../../story/scenes/OfficeScene.js';
@@ -14,15 +10,8 @@ const KEYS = {
   KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
 };
 
-const ACTIONS = [
-  { id: 'board', label: 'Open Board', hint: 'Pick a case, pin dotpins, and connect red strings' },
-  { id: 'computer', label: 'Open Computer', hint: 'Inspect live HTML case dossiers, mail, and campaigns' },
-  { id: 'door', label: 'Step Through Door', hint: 'Check in with suspects and coworkers at the office door' },
-];
-
 export default function Office() {
   const { currentCase } = useStory();
-  const [near, setNear] = useState(null);
   const [doorPrompt, setDoorPrompt] = useState(false);
   const scene = useRef(null);
   const { go, active } = useNav();
@@ -53,7 +42,6 @@ export default function Office() {
   const onReady = useCallback((s) => {
     scene.current = s;
     s.events.on('open', (id) => openLatest.current(id));
-    s.events.on('near', (id) => setNear(id));
   }, []);
 
   useEffect(() => {
@@ -90,69 +78,22 @@ export default function Office() {
   return (
     <StoryShell title="The night shift">
       <div className="office">
-        <PhaserStage scene={OfficeScene} onReady={onReady} label="The detective office with three stations: Board, Computer, and Door." />
-        <div className="office-side">
-          <div className="office-head">
-            <Mascot size={46} />
-            <div>
-              <h2>Michael Scott</h2>
-              <p className="office-sub">{currentCase ? `Lead Investigator | ${currentCase}` : 'Lead Investigator | No case selected'}</p>
-            </div>
+        <PhaserStage scene={OfficeScene} onReady={onReady} label="The office from above. Everyone works at their desk. Walk with WASD or arrow keys and press E at the Board, Computer, or Door, or click on them." />
+        {doorPrompt && (
+          <div className="office-prompt" role="status">
+            <p>Pick a case on the Board first before stepping through the Door.</p>
+            <button type="button" className="button button-main" onClick={() => open('board')}>Go to Board</button>
           </div>
+        )}
 
-          {currentCase
-            ? <CurrentCase key={currentCase} id={currentCase} />
-            : <p className="office-empty">PaperPlex knew our bid price. Open the Board to take up a case.</p>}
-
-          <div className="office-actions" role="group" aria-label="Office stations">
-            {ACTIONS.map((a) => (
-              <button
-                key={a.id}
-                type="button"
-                className={`office-btn ${near === a.id ? 'is-near' : ''}`}
-                onClick={() => open(a.id)}
-              >
-                <span className="office-btn-top">
-                  <strong>{a.label}</strong>
-                  {near === a.id && <span className="office-key-badge">Press E</span>}
-                </span>
-                <span className="office-btn-hint">{a.hint}</span>
-              </button>
-            ))}
-          </div>
-
-          {doorPrompt && (
-            <div className="office-prompt" role="status">
-              <p>Pick a case on the Board first before stepping through the Door.</p>
-              <button type="button" className="button button-main" onClick={() => open('board')}>Go to Board</button>
-            </div>
-          )}
-
-          <p className="office-help">Walk with WASD or arrow keys. Press E near the Board, Computer, or Door, or click directly.</p>
-          <div className="pad" aria-hidden="true">
-            <button type="button" tabIndex={-1} className="pad-up" {...hold('up')}>▲</button>
-            <button type="button" tabIndex={-1} className="pad-left" {...hold('left')}>◀</button>
-            <button type="button" tabIndex={-1} className="pad-use" onClick={() => scene.current?.use()}>E</button>
-            <button type="button" tabIndex={-1} className="pad-right" {...hold('right')}>▶</button>
-            <button type="button" tabIndex={-1} className="pad-down" {...hold('down')}>▼</button>
-          </div>
+        <div className="pad" aria-hidden="true">
+          <button type="button" tabIndex={-1} className="pad-up" {...hold('up')}>▲</button>
+          <button type="button" tabIndex={-1} className="pad-left" {...hold('left')}>◀</button>
+          <button type="button" tabIndex={-1} className="pad-use" onClick={() => scene.current?.use()}>E</button>
+          <button type="button" tabIndex={-1} className="pad-right" {...hold('right')}>▶</button>
+          <button type="button" tabIndex={-1} className="pad-down" {...hold('down')}>▼</button>
         </div>
       </div>
     </StoryShell>
-  );
-}
-
-function CurrentCase({ id }) {
-  const found = useResource((api) => api.caseById(id), [id]);
-  return (
-    <Resource from={found} what={id}>
-      {(c) => (
-        <div className="brief">
-          <p className="brief-title">{headline(c)}</p>
-          <p className="brief-text">{c.narrative || c.title}</p>
-          <a href={`#/cases/${encodeURIComponent(id)}`}>Read the full case file</a>
-        </div>
-      )}
-    </Resource>
   );
 }
