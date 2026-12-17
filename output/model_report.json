@@ -6,6 +6,6 @@
   "total_rows": 892,
   "train_rows": 802,
   "final_loss": 0.612665,
-  "threshold": 101.409234,
+  "threshold": 101.409233,
   "flagged_rows": 9
 }

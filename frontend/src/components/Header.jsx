@@ -3,7 +3,7 @@ import { useData } from '../DataContext.jsx';
 const TABS = [['overview', 'Overview'], ['cases', 'Cases'], ['alerts', 'Alerts']];
 
 export default function Header({ view }) {
-  const { mode, recheck } = useData();
+  const { mode, recheck, auth } = useData();
   return (
     <>
       <header className="header">
@@ -24,7 +24,10 @@ export default function Header({ view }) {
       </header>
       <div className="notice">
         <div className="shell notice-inner">
-          <p>Persons of interest are leads for human review, not verdicts.</p>
+          <p>
+            Persons of interest are leads for human review, not verdicts.
+            {auth.user && <> Signed in: <strong>{auth.user.display_name}</strong> ({auth.user.role}).</>}
+          </p>
           <div className="mode" role="status">
             {mode === 'checking' && 'Looking for the API'}
             {mode === 'live' && <><i className="mode-light" aria-hidden="true" />Live data</>}

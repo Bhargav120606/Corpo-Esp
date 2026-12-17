@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useResource } from '../DataContext.jsx';
+import CaseComments from '../components/CaseComments.jsx';
 import DownloadReport from '../components/DownloadReport.jsx';
 import EvidenceChain from '../components/EvidenceChain.jsx';
 import PersonCard from '../components/PersonCard.jsx';
@@ -70,6 +71,10 @@ function CaseBody({ c }) {
 
       <Window file="evidence-chain.sha256" title="Evidence chain">
         <EvidenceChain caseId={c.case_id} evidence={c.evidence} />
+      </Window>
+
+      <Window file="case-notes.log" title="Investigator comments">
+        <CaseComments caseId={c.case_id} />
       </Window>
     </>
   );

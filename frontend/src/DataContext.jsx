@@ -5,12 +5,33 @@ const DataContext = createContext(null);
 export const useData = () => useContext(DataContext);
 
 const RECHECK_MS = 20_000;
+const AUTH_STORAGE_KEY = 'branch_shield_auth';
 
-/** Holds the data mode (checking, live or demo) and the state of the current analysis run. */
+function loadStoredAuth() {
+  try {
+    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : { user: null, token: null };
+  } catch {
+    return { user: null, token: null };
+  }
+}
+
+function saveStoredAuth(auth) {
+  try {
+    if (auth?.token) window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(auth));
+    else window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch {
+    // Ignore storage quota or private mode failures.
+  }
+}
+
+/** Holds the data mode (checking, live or demo), auth session, and analysis run state. */
 export function DataProvider({ children }) {
   const [mode, setMode] = useState('checking');
   const [version, setVersion] = useState(0); // goes up to make every screen reload
   const [run, setRun] = useState({ status: 'idle' });
+  const [auth, setAuth] = useState(loadStoredAuth);
+  const [submitters, setSubmitters] = useState([]);
   const probing = useRef(null);
 
   const recheck = useCallback(() => {
@@ -33,6 +54,59 @@ export function DataProvider({ children }) {
 
   const client = useMemo(() => (mode === 'checking' ? null : createClient(mode)), [mode]);
 
+  const refreshSubmitters = useCallback(async () => {
+    if (!client) return;
+    try {
+      setSubmitters(await client.submitters());
+    } catch {
+      // Non-fatal: login form still allows typing username manually.
+    }
+  }, [client]);
+
+  useEffect(() => {
+    refreshSubmitters();
+  }, [refreshSubmitters]);
+
+  useEffect(() => {
+    if (!client || !auth.token) return;
+    client.me(auth.token).then(
+      (user) => setAuth((prev) => ({ ...prev, user })),
+      () => {
+        saveStoredAuth(null);
+        setAuth({ user: null, token: null });
+      },
+    );
+  }, [client]);
+
+  const login = useCallback(async (username, password) => {
+    if (!client) return null;
+    const session = await client.login(username, password);
+    saveStoredAuth(session);
+    setAuth(session);
+    return session;
+  }, [client]);
+
+  const register = useCallback(async (username, displayName, role, password) => {
+    if (!client) return null;
+    const session = await client.register(username, displayName, role, password);
+    saveStoredAuth(session);
+    setAuth(session);
+    await refreshSubmitters();
+    return session;
+  }, [client, refreshSubmitters]);
+
+  const logout = useCallback(async () => {
+    if (client && auth.token) {
+      try {
+        await client.logout(auth.token);
+      } catch {
+        // Ignore network/revocation errors on local sign-out.
+      }
+    }
+    saveStoredAuth(null);
+    setAuth({ user: null, token: null });
+  }, [client, auth.token]);
+
   const runAnalysis = useCallback(async () => {
     setRun({ status: 'running' });
     try {
@@ -46,8 +120,8 @@ export function DataProvider({ children }) {
   }, [client, recheck]);
 
   const value = useMemo(
-    () => ({ mode, client, version, recheck, run, runAnalysis }),
-    [mode, client, version, recheck, run, runAnalysis],
+    () => ({ mode, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout }),
+    [mode, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout],
   );
   return <DataContext value={value}>{children}</DataContext>;
 }

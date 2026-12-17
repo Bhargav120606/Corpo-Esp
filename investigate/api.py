@@ -7,11 +7,21 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
+from investigate.auth import (
+    authenticate_submitter,
+    issue_token,
+    list_submitters,
+    register_submitter,
+    revoke_token,
+    verify_token,
+)
+from investigate.comments import add_comment, delete_comment, list_comments
 from investigate.evidence import verify_chain
 from investigate.report import render_case_report
 
@@ -53,6 +63,36 @@ def _find_case(case_id: str) -> Dict[str, Any]:
         if case.get("case_id") == case_id:
             return case
     raise HTTPException(status_code=404, detail=f"Case '{case_id}' not found")
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+class RegisterRequest(BaseModel):
+    username: str
+    display_name: str = ""
+    role: str = "Investigator"
+    password: str
+
+
+class CommentRequest(BaseModel):
+    body: str
+
+
+def _extract_bearer(authorization: Optional[str]) -> str:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return authorization.split(" ", 1)[1].strip()
+
+
+def _require_user(authorization: Optional[str] = Header(default=None)) -> Dict[str, str]:
+    token = _extract_bearer(authorization)
+    user = verify_token(_output_dir(), token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    return user
 
 
 @app.get("/api/health")
@@ -184,3 +224,87 @@ def run_pipeline() -> Dict[str, int]:
     alerts = _read_json(alerts_path, default=[])
     cases = _read_json(cases_path, default=[])
     return {"alerts": len(alerts), "cases": len(cases)}
+
+
+@app.get("/api/auth/submitters")
+def get_submitters() -> List[Dict[str, str]]:
+    """Return available investigator submitter profiles."""
+    return list_submitters(_output_dir())
+
+
+@app.post("/api/auth/register", status_code=201)
+def register(payload: RegisterRequest) -> Dict[str, Any]:
+    """Create a new submitter account and return an auth token."""
+    try:
+        user = register_submitter(
+            _output_dir(),
+            payload.username,
+            payload.display_name,
+            payload.role,
+            payload.password,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"token": issue_token(user), "user": user}
+
+
+@app.post("/api/auth/login")
+def login(payload: LoginRequest) -> Dict[str, Any]:
+    """Authenticate a submitter and return a bearer token."""
+    result = authenticate_submitter(_output_dir(), payload.username, payload.password)
+    if not result:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+    return result
+
+
+@app.post("/api/auth/logout")
+def logout(
+    authorization: Optional[str] = Header(default=None),
+    _: Dict[str, str] = Depends(_require_user),
+) -> Dict[str, str]:
+    """Revoke the current bearer token."""
+    revoke_token(_output_dir(), _extract_bearer(authorization))
+    return {"status": "signed_out"}
+
+
+@app.get("/api/auth/me")
+def current_user(user: Dict[str, str] = Depends(_require_user)) -> Dict[str, str]:
+    """Return the currently authenticated submitter."""
+    return user
+
+
+@app.get("/api/cases/{case_id}/comments")
+def get_case_comments(case_id: str) -> List[Dict[str, Any]]:
+    """Return investigator comments for ``case_id``."""
+    _find_case(case_id)
+    return list_comments(_output_dir(), case_id)
+
+
+@app.post("/api/cases/{case_id}/comments", status_code=201)
+def post_case_comment(
+    case_id: str,
+    payload: CommentRequest,
+    user: Dict[str, str] = Depends(_require_user),
+) -> Dict[str, Any]:
+    """Add an authenticated investigator comment to ``case_id``."""
+    _find_case(case_id)
+    try:
+        return add_comment(_output_dir(), case_id, user, payload.body)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.delete("/api/cases/{case_id}/comments/{comment_id}")
+def remove_case_comment(
+    case_id: str,
+    comment_id: str,
+    user: Dict[str, str] = Depends(_require_user),
+) -> Dict[str, str]:
+    """Delete a comment authored by the authenticated submitter."""
+    _find_case(case_id)
+    status = delete_comment(_output_dir(), case_id, comment_id, user["username"])
+    if status == "forbidden":
+        raise HTTPException(status_code=403, detail="You can only delete your own comments")
+    if status == "not_found":
+        raise HTTPException(status_code=404, detail=f"Comment '{comment_id}' not found")
+    return {"status": "deleted", "comment_id": comment_id}

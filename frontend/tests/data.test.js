@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { checkLinks, summariseCase } from '../src/api.js';
+import { checkLinks, createClient, summariseCase } from '../src/api.js';
 import { formatRange, percent } from '../src/format.js';
 import { buildReport } from '../src/report.js';
 
@@ -54,4 +54,24 @@ test('summary, report and formatting', () => {
   assert.equal(percent(0.914), '91%');
   assert.equal(percent(undefined), 'n/a');
   assert.equal(formatRange('2026-12-03T02:10:00+05:30', '2026-12-03T09:20:00+05:30'), '3 Dec, 02:10 to 09:20');
+});
+
+test('demo client supports multi-submitter auth and authenticated comments', async () => {
+  const api = createClient('demo');
+  const submitters = await api.submitters();
+  assert.ok(submitters.length >= 4);
+
+  await assert.rejects(() => api.addComment('CASE-001', 'No auth', null), /Authentication required/);
+
+  const alton = await api.login('alton', 'shield-alton');
+  const pam = await api.register('pam', 'Pam Beesly', 'Reviewer', 'pass1234');
+  await api.addComment('CASE-001', 'First review note', alton.token);
+  const c2 = await api.addComment('CASE-001', 'Second review note', pam.token);
+
+  const list = await api.comments('CASE-001');
+  assert.deepEqual(list.map((c) => c.author_username), ['alton', 'pam']);
+
+  await assert.rejects(() => api.deleteComment('CASE-001', c2.comment_id, alton.token), /own comments/);
+  await api.deleteComment('CASE-001', c2.comment_id, pam.token);
+  assert.equal((await api.comments('CASE-001')).length, 1);
 });

@@ -1,0 +1,2 @@
+-r detect/requirements.txt
+-r investigate/requirements.txt

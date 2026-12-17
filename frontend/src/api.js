@@ -17,25 +17,39 @@ export class ApiError extends Error {
   }
 }
 
-async function request(url, { timeout = READ_TIMEOUT, as = 'json', method = 'GET' } = {}) {
+async function request(url, { timeout = READ_TIMEOUT, as = 'json', method = 'GET', body, token } = {}) {
   let response;
-  let body;
+  let text;
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
   try {
-    response = await fetch(url, { method, signal: AbortSignal.timeout(timeout) });
-    body = await response.text();
+    response = await fetch(url, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(timeout),
+    });
+    text = await response.text();
   } catch (error) {
     if (error.name === 'TimeoutError') throw new ApiError('The server took too long to answer.', 'timeout');
     throw new ApiError('The server could not be reached.', 'network');
   }
   if (!response.ok) {
+    let detail = '';
+    try {
+      detail = JSON.parse(text)?.detail ?? '';
+    } catch {
+      detail = '';
+    }
     throw new ApiError(
-      response.status === 404 ? 'The server has no data for this request.' : `The server answered with an error (${response.status}).`,
+      detail || (response.status === 404 ? 'The server has no data for this request.' : `The server answered with an error (${response.status}).`),
       'http',
     );
   }
-  if (as === 'text') return body;
+  if (as === 'text') return text;
   try {
-    return JSON.parse(body);
+    return JSON.parse(text);
   } catch {
     throw new ApiError('The server sent data that is not valid JSON.', 'format');
   }
@@ -59,6 +73,17 @@ const liveClient = {
   verify: (id) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/verify`),
   evaluation: () => request(`${BASE}/api/eval`),
   run: () => request(`${BASE}/api/run`, { method: 'POST', timeout: RUN_TIMEOUT }),
+  submitters: () => request(`${BASE}/api/auth/submitters`),
+  login: (username, password) => request(`${BASE}/api/auth/login`, { method: 'POST', body: { username, password } }),
+  register: (username, display_name, role, password) =>
+    request(`${BASE}/api/auth/register`, { method: 'POST', body: { username, display_name, role, password } }),
+  logout: (token) => request(`${BASE}/api/auth/logout`, { method: 'POST', token }),
+  me: (token) => request(`${BASE}/api/auth/me`, { token }),
+  comments: (id) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/comments`),
+  addComment: (id, body, token) =>
+    request(`${BASE}/api/cases/${encodeURIComponent(id)}/comments`, { method: 'POST', body: { body }, token }),
+  deleteComment: (id, commentId, token) =>
+    request(`${BASE}/api/cases/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`, { method: 'DELETE', token }),
 };
 
 const mock = (name) => request(`${import.meta.env?.BASE_URL ?? '/'}mock/${name}.json`);
@@ -95,6 +120,20 @@ export function checkLinks(c) {
   return { case_id: c.case_id, chain_valid: valid, checked: c.evidence.length };
 }
 
+const demoSubmitters = [
+  { username: 'alton', display_name: 'Alton', role: 'Lead Forensic Analyst' },
+  { username: 'surya', display_name: 'Surya', role: 'Detection Engineer' },
+  { username: 'bhargav', display_name: 'Bhargav', role: 'Case Investigator' },
+  { username: 'advait', display_name: 'Advait', role: 'Triage Analyst' },
+];
+const demoComments = new Map();
+
+const demoUserFromToken = (token) => {
+  if (!token?.startsWith('demo:')) return null;
+  const username = token.slice(5);
+  return demoSubmitters.find((s) => s.username === username) ?? null;
+};
+
 const demoClient = {
   alerts: () => mock('alerts'),
   cases: async () => (await mock('cases')).map(summariseCase),
@@ -103,6 +142,55 @@ const demoClient = {
   verify: async (id) => checkLinks(await mockCase(id)),
   evaluation: () => mock('eval'),
   run: () => Promise.reject(new ApiError('Run analysis needs the live API.', 'http')),
+  submitters: async () => [...demoSubmitters],
+  login: async (username, password) => {
+    const clean = username.trim().toLowerCase();
+    const user = demoSubmitters.find((s) => s.username === clean);
+    if (!user || !password) throw new ApiError('Invalid username or password', 'http');
+    return { token: `demo:${user.username}`, user };
+  },
+  register: async (username, display_name, role, password) => {
+    const clean = username.trim().toLowerCase();
+    if (!clean || password.length < 4) throw new ApiError('Invalid username or password', 'http');
+    if (demoSubmitters.some((s) => s.username === clean)) throw new ApiError('Submitter already exists', 'http');
+    const user = { username: clean, display_name: display_name || clean, role: role || 'Investigator' };
+    demoSubmitters.push(user);
+    return { token: `demo:${user.username}`, user };
+  },
+  logout: async () => ({ status: 'signed_out' }),
+  me: async (token) => {
+    const user = demoUserFromToken(token);
+    if (!user) throw new ApiError('Authentication required', 'http');
+    return user;
+  },
+  comments: async (id) => [...(demoComments.get(id) ?? [])],
+  addComment: async (id, body, token) => {
+    const user = demoUserFromToken(token);
+    if (!user) throw new ApiError('Authentication required', 'http');
+    const text = body.trim();
+    if (!text) throw new ApiError('Comment body cannot be empty', 'http');
+    const entry = {
+      comment_id: `CMT-${Math.random().toString(16).slice(2, 10).toUpperCase()}`,
+      case_id: id,
+      author_username: user.username,
+      author_name: user.display_name,
+      author_role: user.role,
+      body: text,
+      created_at: new Date().toISOString(),
+    };
+    demoComments.set(id, [...(demoComments.get(id) ?? []), entry]);
+    return entry;
+  },
+  deleteComment: async (id, commentId, token) => {
+    const user = demoUserFromToken(token);
+    if (!user) throw new ApiError('Authentication required', 'http');
+    const list = demoComments.get(id) ?? [];
+    const target = list.find((c) => c.comment_id === commentId);
+    if (!target) throw new ApiError('Comment not found', 'http');
+    if (target.author_username !== user.username) throw new ApiError('You can only delete your own comments', 'http');
+    demoComments.set(id, list.filter((c) => c.comment_id !== commentId));
+    return { status: 'deleted', comment_id: commentId };
+  },
 };
 
 export const createClient = (mode) => (mode === 'live' ? liveClient : demoClient);

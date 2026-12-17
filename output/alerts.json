@@ -701,7 +701,7 @@
     "first_seen": "2026-12-03T01:24:19+05:30",
     "last_seen": "2026-12-03T19:30:00+05:30",
     "title": "Anomalous daily pattern for E007 on 2026-12-03 (Autoencoder)",
-    "explanation": "Autoencoder reconstruction error (1180023.19 vs threshold 101.41) flagged employee E007 on 2026-12-03, driven by after-hours activity events (313, 4.6x std), external email attachment volume (KB) (6735, 4.6x std), confidential pages printed (46, 4.6x std)."
+    "explanation": "Autoencoder reconstruction error (1180023.18 vs threshold 101.41) flagged employee E007 on 2026-12-03, driven by after-hours activity events (313, 4.6x std), external email attachment volume (KB) (6735, 4.6x std), confidential pages printed (46, 4.6x std)."
   },
   {
     "alert_id": "A-0003",

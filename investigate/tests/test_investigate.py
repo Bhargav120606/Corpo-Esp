@@ -184,3 +184,79 @@ def test_build_cases_and_api_endpoints(tmp_path: Path) -> None:
     finally:
         app.state.data_dir = None
         app.state.output_dir = None
+
+
+def test_multi_submitter_auth_and_case_comments(tmp_path: Path) -> None:
+    out_dir = tmp_path / "output"
+    out_dir.mkdir()
+    shutil.copyfile(SAMPLE_ALERTS, out_dir / "alerts.json")
+    build_cases(SAMPLE_DIR, out_dir / "alerts.json", out_dir / "cases.json")
+
+    app.state.data_dir = str(SAMPLE_DIR)
+    app.state.output_dir = str(out_dir)
+    try:
+        client = TestClient(app)
+
+        # Unauthenticated comment is rejected
+        unauth = client.post("/api/cases/CASE-001/comments", json={"body": "Unauthorized note"})
+        assert unauth.status_code == 401
+
+        # Multiple default submitters are available
+        submitters = client.get("/api/auth/submitters")
+        assert submitters.status_code == 200
+        usernames = {s["username"] for s in submitters.json()}
+        assert {"alton", "surya", "bhargav", "advait"} <= usernames
+
+        # Submitter 1 (alton) logs in and comments
+        login_alton = client.post("/api/auth/login", json={"username": "alton", "password": "shield-alton"})
+        assert login_alton.status_code == 200
+        alton_token = login_alton.json()["token"]
+        c1 = client.post(
+            "/api/cases/CASE-001/comments",
+            json={"body": "Verified USB serial mismatch."},
+            headers={"Authorization": f"Bearer {alton_token}"},
+        )
+        assert c1.status_code == 201
+        assert c1.json()["author_username"] == "alton"
+
+        # Submitter 2 (new submitter pam) registers and comments
+        reg_pam = client.post(
+            "/api/auth/register",
+            json={"username": "pam", "display_name": "Pam Beesly", "role": "Compliance Reviewer", "password": "secret-pam"},
+        )
+        assert reg_pam.status_code == 201
+        pam_token = reg_pam.json()["token"]
+        c2 = client.post(
+            "/api/cases/CASE-001/comments",
+            json={"body": "Escalated to HR for exit interview."},
+            headers={"Authorization": f"Bearer {pam_token}"},
+        )
+        assert c2.status_code == 201
+        assert c2.json()["author_username"] == "pam"
+
+        # Both comments appear on the case
+        comments = client.get("/api/cases/CASE-001/comments")
+        assert comments.status_code == 200
+        assert [c["author_username"] for c in comments.json()] == ["alton", "pam"]
+
+        # Alton cannot delete Pam's comment, Pam can delete her own
+        forbidden = client.delete(
+            f"/api/cases/CASE-001/comments/{c2.json()['comment_id']}",
+            headers={"Authorization": f"Bearer {alton_token}"},
+        )
+        assert forbidden.status_code == 403
+
+        deleted = client.delete(
+            f"/api/cases/CASE-001/comments/{c2.json()['comment_id']}",
+            headers={"Authorization": f"Bearer {pam_token}"},
+        )
+        assert deleted.status_code == 200
+
+        # Logout revokes token
+        out = client.post("/api/auth/logout", headers={"Authorization": f"Bearer {pam_token}"})
+        assert out.status_code == 200
+        me_after = client.get("/api/auth/me", headers={"Authorization": f"Bearer {pam_token}"})
+        assert me_after.status_code == 401
+    finally:
+        app.state.data_dir = None
+        app.state.output_dir = None

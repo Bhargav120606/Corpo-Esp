@@ -130,3 +130,23 @@ code { font: inherit; }
 .sort { display: inline-flex; gap: 8px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .sort span { width: 1ch; color: var(--blue); }
 .alert-cell { min-width: 340px; }
+
+/* Investigator auth & case comments */
+.comments-wrap { display: grid; gap: 20px; }
+.auth-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: var(--yellow-soft); border: var(--border); }
+.auth-handle { color: var(--ink-soft); }
+.auth-box { display: grid; gap: 14px; padding: 14px; background: var(--panel-alt); border: var(--border); }
+.auth-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.auth-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.auth-form label { display: grid; gap: 4px; font-weight: 600; }
+.auth-form input, .auth-form select { min-width: 180px; padding: 7px 10px; font-weight: 400; background: #fff; border: var(--border); border-radius: 0; }
+.comment-form { display: grid; gap: 10px; }
+.comment-form label { font-weight: 600; }
+.comment-form textarea { width: 100%; padding: 10px; font: inherit; background: #fff; border: var(--border); border-radius: 0; resize: vertical; }
+.comment-actions { display: flex; align-items: center; gap: 14px; }
+.comment-list { display: grid; gap: 14px; }
+.comment-item { padding: 14px; background: #fff; border: var(--border); display: grid; gap: 8px; }
+.comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 15px; color: var(--ink-soft); }
+.comment-meta strong { color: var(--ink); }
+.comment-meta .link-button { margin-left: auto; }
+.comment-empty { color: var(--ink-soft); }
