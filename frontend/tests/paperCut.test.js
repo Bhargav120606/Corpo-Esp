@@ -52,10 +52,10 @@ test('the door shows the same four people, with live and with demo data', () => 
 test('the boss leads from the computer to the door and then to the answer', () => {
   const at = (state) => officeGuide({ total: 4, checked: 0, talked: 0, solved: false, ...state });
   assert.equal(at({}).goal, 'computer');
-  assert.equal(at({ checked: 2 }).goal, 'computer');
+  assert.equal(at({ checked: 1 }).goal, 'door');
   assert.equal(at({ checked: 4 }).goal, 'door');
   assert.ok(!at({ checked: 4 }).ask && at({ checked: 4, talked: 1 }).ask && at({ checked: 4, talked: 4 }).ask);
   assert.ok(!at({ checked: 4, talked: 4, solved: true }).ask);
-  const pc = (state) => computerGuide({ total: 4, checked: 0, ...state }).point;
-  assert.deepEqual([pc({}), pc({ name: 'Jim' }), pc({ name: 'Jim', emailsOpen: true, checked: 1, isChecked: true }), pc({ checked: 4 })], ['people', 'emails', 'people', 'back']);
+  const pc = (state) => computerGuide({ checked: 0, ...state }).point;
+  assert.deepEqual([pc({}), pc({ name: 'Jim' }), pc({ name: 'Jim', checked: 1 })], ['people', 'emails', 'back']);
 });

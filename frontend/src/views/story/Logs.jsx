@@ -16,9 +16,7 @@ export default function Logs() {
   const [emailsOpen, setEmailsOpen] = useState(false);
   const [checked, setChecked] = useState(getChecked);
   const person = PEOPLE.find((p) => p.id === personId);
-  const { text, point } = computerGuide({
-    total: PEOPLE.length, checked: checked.length, name: person?.name.split(' ')[0], emailsOpen, isChecked: checked.includes(personId),
-  });
+  const { text, point } = computerGuide({ checked: checked.length, name: person?.name });
 
   function pick(id) {
     setPersonId(id);
