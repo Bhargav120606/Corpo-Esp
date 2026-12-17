@@ -87,6 +87,7 @@
   .app-pad { padding: 12px; }
 }
 @media (max-width: 700px) {
+  .os-window { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; }
   .os-menu { flex-wrap: wrap; }
   .os-menu-right { flex-wrap: wrap; gap: 6px 12px; margin-left: 0; }
   .os-clock { min-width: 0; }

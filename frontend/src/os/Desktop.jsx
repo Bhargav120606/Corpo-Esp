@@ -47,7 +47,7 @@ export default function Desktop({ route }) {
     <OsContext value={os}>
       <div className="os">
         {booting && <Boot onDone={() => setBooting(false)} />}
-        <MenuBar onGuide={() => setGuide(!guide)} guide={guide} />
+        <MenuBar onGuide={() => { setGuide(!guide); setToasts([]); }} guide={guide} />
         <main className="os-area" ref={area}>
           <Wallpaper />
           <IconGrid open={open} />

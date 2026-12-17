@@ -18,7 +18,9 @@ export default function Timeline({ events, flagged }) {
   const sources = [...new Set([...Object.keys(SOURCES).filter((s) => present.has(s)), ...present])];
   const chips = [['all', 'All'], [FLAGGED, 'In an alert'], ...sources.map((s) => [s, sourceLabel(s)])];
 
-  const { visible, more } = usePaged(matches(filter));
+  // The first page always reaches the phishing events, because the case turns on them.
+  const lastPhishing = sorted.findLastIndex((e) => KINDS[e.kind]);
+  const { visible, more } = usePaged(matches(filter), Math.max(40, lastPhishing + 5));
   const days = new Map();
   for (const e of visible) {
     const day = formatDay(e.timestamp);
