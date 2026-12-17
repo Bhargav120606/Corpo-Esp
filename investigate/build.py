@@ -7,9 +7,11 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
+from investigate.classify import classify_case
 from investigate.correlate import CaseDraft, correlate_alerts
 from investigate.evidence import build_evidence_chain
 from investigate.loader import ForensicsDataset, load_dataset
+from investigate.narrative import build_narrative
 from investigate.scoring import score_persons_of_interest
 from investigate.timeline import build_timeline
 
@@ -58,14 +60,26 @@ def build_cases(
 
     for draft in drafts:
         timeline = build_timeline(draft, dataset)
-        pois = score_persons_of_interest(draft, dataset)
+        timeline_records = [
+            dataset.events_by_id[item["event_id"]]
+            for item in timeline
+            if item["event_id"] in dataset.events_by_id
+        ]
+        case_type = classify_case(draft, dataset, timeline_records)
+        pois = score_persons_of_interest(draft, dataset, case_type=case_type)
         evidence = build_evidence_chain(draft, dataset)
+        chapter_title, narrative = build_narrative(
+            draft, case_type, dataset, pois, evidence
+        )
         summary = _build_case_summary(draft, pois, timeline, evidence)
 
         cases.append(
             {
                 "case_id": draft.case_id,
                 "title": draft.title,
+                "chapter_title": chapter_title,
+                "case_type": case_type,
+                "narrative": narrative,
                 "severity": draft.severity,
                 "status": "open",
                 "summary": summary,
