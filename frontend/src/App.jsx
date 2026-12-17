@@ -9,6 +9,7 @@ import CaseDetail from './views/CaseDetail.jsx';
 import Cases from './views/Cases.jsx';
 import Overview from './views/Overview.jsx';
 import Intro from './views/story/Intro.jsx';
+import Start from './views/story/Start.jsx';
 
 // Add a screen: import its view and give it a route name here.
 // The Cases tab shows the list, or one case when the address has an ID.
@@ -21,6 +22,7 @@ const VIEWS = { overview: Overview, cases: CaseRoute, alerts: AlertsRoute };
 // Full-screen story screens. They bring their own frame, so the classic header is not shown.
 // Phaser is large, so screens that use it load only when opened.
 const STORY_VIEWS = {
+  start: Start,
   intro: Intro,
   board: lazy(() => import('./views/story/Board.jsx')),
   interview: lazy(() => import('./views/story/Interview.jsx')),

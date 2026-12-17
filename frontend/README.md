@@ -44,7 +44,7 @@ In demo mode:
 
 ### Demo path (about 3 minutes)
 
-1. Intro, then "Start investigation". Click to skip the start-up.
+1. Choose problem statement 1, then "Start investigation". Click to skip the start-up.
 2. A note says that someone reported an email. Press "Open Mail".
 3. Press "Inspect". Show the red link mismatch, SPF and DKIM, and the signal bars.
 4. Press "Open campaign": 8 sent, 2 clicked, 1 reported.
@@ -67,10 +67,11 @@ If the API has no mail or campaign endpoints yet, those apps show an empty list.
 
 ## Story mode
 
-The address `/` opens the story intro. "Classic view" on any story screen goes back to the dashboard, and the "Detective office" tab goes the other way.
+The address `/` opens the start page with four problem statements. The first one opens the story intro. "Classic view" on any story screen goes back to the dashboard, and the "Detective office" tab goes the other way.
 
 | Route | Screen |
 |---|---|
+| `#/start` | Employee Espionage: pick a problem statement. Edit the list in `src/views/story/Start.jsx` |
 | `#/intro` | The lost bid, told as a memo |
 | `#/office` | Walkable office: case board, replay screen, corkboard, interview door, computer, evidence locker |
 | `#/replay/CASE-001` | Pixel replay of the case timeline |
