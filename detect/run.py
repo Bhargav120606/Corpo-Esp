@@ -111,7 +111,7 @@ def run_detection(
     eval_result: dict | None = None
     gt_file = Path(data_dir) / "ground_truth.json"
     if eval_out_path is not None and gt_file.exists():
-        eval_result = evaluate_alerts(alert_dicts, gt_file)
+        eval_result = evaluate_alerts(alert_dicts, gt_file, mail_scores=mail_scores)
         eval_file = Path(eval_out_path)
         eval_file.parent.mkdir(parents=True, exist_ok=True)
         eval_file.write_text(json.dumps(eval_result, indent=2), encoding="utf-8")
@@ -144,7 +144,10 @@ def main() -> None:
         print(
             f"Eval: {eval_res['cases_detected']}/{eval_res['cases_total']} cases, "
             f"decoys flagged: {eval_res['decoys_flagged']}/{eval_res['decoys_total']}, "
-            f"precision={eval_res['precision']}, recall={eval_res['recall']}"
+            f"precision={eval_res['precision']}, recall={eval_res['recall']}, "
+            f"mail_recall={eval_res.get('mail_phishing_recall')}, "
+            f"mail_decoys={eval_res.get('mail_decoys_flagged')}, "
+            f"mail_precision={eval_res.get('mail_precision')}"
         )
 
 
