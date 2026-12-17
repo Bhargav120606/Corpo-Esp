@@ -85,5 +85,7 @@ test('quarantine moves mail, lowers the threat count and earns the contained poi
   assert.deepEqual([scored.score, scored.contained, scored.breakdown.contained], [100, true, 15]);
   assert.equal(m.toWarn(after[0]).length, 7);
   await assert.rejects(() => api.quarantine('CAMP-999'), /no campaign/);
-  assert.equal(scoreCall(cases[0], call).breakdown.contained, 15); // no campaign, nothing to contain
+  // No campaign means nothing to contain, so the evidence is worth 40.
+  const other = scoreCall(cases[0], { ...call, employee_id: 'E007', verdict: 'accuse', evidence_ids: cases[0].evidence.filter((e) => e.key).map((e) => e.evidence_id) });
+  assert.deepEqual([other.score, other.breakdown.evidence, other.breakdown.contained], [100, 40, 0]);
 });
