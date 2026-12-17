@@ -54,7 +54,7 @@ export function figure({ skin, hair, style, shirt, glasses, hat }, facing = 'dow
 export const DETECTIVE = { skin: P.tan, hair: P.umber, style: 0, shirt: P.wood, glasses: false, hat: true };
 
 // Subtle character overrides so signature coworkers match their office persona in 32x32 portraits.
-const PORTRAIT_OVERRIDES = {
+export const PORTRAIT_OVERRIDES = {
   E001: { skin: '#e8c49a', hair: '#25263d', hairHi: '#424468', style: 1, shirt: '#f4f1e6', jacket: '#23284a', tie: '#c2303a', glasses: false },
   E002: { skin: '#ecc9a0', hair: '#7a4d2b', hairHi: '#9e6a40', style: 4, shirt: '#e0ad2b', jacket: '', tie: '#4a3525', glasses: true },
   E003: { skin: '#ecc9a0', hair: '#5a3a24', hairHi: '#7e5438', style: 1, shirt: '#d7e6f7', jacket: '', tie: '#2d3a70', glasses: false },

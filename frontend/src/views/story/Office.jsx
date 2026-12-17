@@ -9,7 +9,6 @@ import { getChecked, getProblem } from '../../story/problem.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import { CASE_ID } from '../../story/whoDidIt.js';
-import WhoDidIt from '../../story/WhoDidIt.jsx';
 import '../../styles/papercut.css';
 
 const KEYS = {
@@ -20,7 +19,6 @@ const KEYS = {
 export default function Office() {
   const { currentCase, progress } = useStory();
   const [doorPrompt, setDoorPrompt] = useState(false);
-  const [asking, setAsking] = useState(false);
   const scene = useRef(null);
   const { go, active, embedded } = useNav();
 
@@ -36,7 +34,6 @@ export default function Office() {
   const goalLatest = useRef(goal);
   goalLatest.current = goal;
   useEffect(() => { scene.current?.setGoal(goal); }, [goal]);
-  useEffect(() => { scene.current?.setLocked(asking); }, [asking]);
 
   function open(place) {
     if (getProblem() === 'paper-cut') {
@@ -111,10 +108,9 @@ export default function Office() {
 
         {guide && (
           <BossGuide text={guide.text} mood={guide.mood}>
-            {guide.ask && <button type="button" className="button button-main" onClick={() => setAsking(true)}>Who did it?</button>}
+            {guide.ask && <button type="button" className="button button-main" onClick={() => go(`#/interview/${CASE_ID}/decide`)}>Decide the suspect ▸</button>}
           </BossGuide>
         )}
-        {asking && <WhoDidIt people={PEOPLE} onClose={() => setAsking(false)} />}
 
         <div className="pad" aria-hidden="true">
           <button type="button" tabIndex={-1} className="pad-up" {...hold('up')}>▲</button>

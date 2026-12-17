@@ -5,21 +5,19 @@ import { useData, useResource } from '../../DataContext.jsx';
 import {
   defaultThought, getCharacterProfile, getEmployeeBadge, greetingLine, inferAnswerCheck,
 } from '../../demo/suspects.js';
-import { formatTime, headline } from '../../format.js';
-import { doorCast } from '../../story/doorCast.js';
+import { formatMoment, formatTime, headline } from '../../format.js';
 import BossGuide from '../../story/BossGuide.jsx';
-import PEOPLE from '../../story/paperCut.json';
+import { doorCast } from '../../story/doorCast.js';
+import { askAboutEmail, askAboutLog, personFile } from '../../story/personFile.js';
 import { getProblem } from '../../story/problem.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import { useCase } from '../../story/useCase.js';
 import { useTypewriter } from '../../story/useTypewriter.js';
-import { CASE_ID } from '../../story/whoDidIt.js';
-import WhoDidIt from '../../story/WhoDidIt.jsx';
 import '../../styles/papercut.css';
+import Decide from './Decide.jsx';
 
 const TURNS_SENT = 6;
-const INVESTIGATOR = { id: 'E001', name: 'Michael' };
 
 const CHECK_STYLES = {
   Consistent: { cls: 'check-consistent', label: 'Consistent' },
@@ -31,9 +29,10 @@ const CHECK_STYLES = {
 const caseLink = (c, id) => `#/interview/${encodeURIComponent(c.case_id)}${id ? `/${encodeURIComponent(id)}` : ''}`;
 
 /**
- * The office door. Three steps:
- * #/interview/CASE        everyone you can talk to
- * #/interview/CASE/E007   a short scene as they walk in, then the questions
+ * The investigation at the office door.
+ * #/interview/CASE        a short briefing, then everyone on the case standing in a row
+ * #/interview/CASE/E007   their ID card drops in, then a face-to-face talk with their logs and emails at hand
+ * #/interview/CASE/decide Michael calls everyone to the coffee table to name the suspect
  */
 export default function Interview({ route }) {
   const { currentCase } = useStory();
@@ -50,170 +49,205 @@ export default function Interview({ route }) {
           const cast = doorCast(c);
           const person = cast.find((p) => p.employee_id === route.sub);
           if (!cast.length) return <Empty>Nobody is at the office door right now.</Empty>;
-          return person
-            ? <Visit key={`${c.case_id}:${person.employee_id}`} c={c} person={person} flagged={flagged} />
-            : <Lineup c={c} cast={cast} />;
+          return (
+            <div className="door-screen">
+              {route.sub === 'decide' && <Decide c={c} cast={cast} back={caseLink(c)} />}
+              {route.sub !== 'decide' && (person
+                ? <Visit key={`${c.case_id}:${person.employee_id}`} c={c} person={person} flagged={flagged} />
+                : <Lineup c={c} cast={cast} />)}
+            </div>
+          );
         }}
       </Resource>
     </StoryShell>
   );
 }
 
-/** Step 1: everyone on the case, side by side. */
+// Each spot in the lineup has its own colour, so a person is easy to find again.
+const SLOT_COLOURS = ['#ff5470', '#36d6f2', '#86e35b', '#ffb52e'];
+const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const BRIEFED = 'branch_shield_briefed';
+
+function seenBriefing(caseId) {
+  try { return JSON.parse(window.sessionStorage.getItem(BRIEFED) ?? '[]').includes(caseId); } catch { return false; }
+}
+function markBriefing(caseId) {
+  try {
+    const seen = JSON.parse(window.sessionStorage.getItem(BRIEFED) ?? '[]');
+    window.sessionStorage.setItem(BRIEFED, JSON.stringify([...new Set([...seen, caseId])]));
+  } catch { /* storage is blocked: the briefing shows again next time */ }
+}
+
+/** Calls onDone on Enter, Space or Escape, unless a button or field has the focus. */
+function useContinueKeys(onDone) {
+  const latest = useRef(onDone);
+  latest.current = onDone;
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape') return;
+      if (e.target.closest?.('button, a, input, textarea')) return;
+      e.preventDefault();
+      latest.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+}
+
+/** Step 1: the briefing the first time, then everyone on the case standing side by side. */
 function Lineup({ c, cast }) {
+  const [briefing, setBriefing] = useState(() => !calm() && !seenBriefing(c.case_id));
+  const done = () => { markBriefing(c.case_id); setBriefing(false); };
+  return briefing ? <Briefing c={c} cast={cast} onDone={done} /> : <Crew c={c} cast={cast} />;
+}
+
+/** The investigation opens: a dramatic title and the people who will be questioned. */
+function Briefing({ c, cast, onDone }) {
+  useContinueKeys(onDone);
+  useEffect(() => {
+    const timer = setTimeout(onDone, 4200);
+    return () => clearTimeout(timer);
+  }, []);
+  const leads = cast.filter((p) => p.isLead).length;
+  return (
+    <section className="briefing" onClick={onDone} aria-label="The investigation begins">
+      <p className="briefing-kicker">{c.case_id}</p>
+      <h2 className="briefing-title" aria-label="Investigation">
+        {[...'INVESTIGATION'].map((ch, i) => <span key={i} aria-hidden="true" style={{ '--i': i }}>{ch}</span>)}
+      </h2>
+      <p className="briefing-line">
+        {leads ? `${leads === 1 ? 'One of them is' : `${leads} of them are`} under suspicion.` : 'Someone here knows something.'} Find out who.
+      </p>
+      <ul className="briefing-cast" aria-hidden="true">
+        {cast.map((p, i) => (
+          <li key={p.employee_id} style={{ '--delay': `${1500 + i * 160}ms`, '--slot': SLOT_COLOURS[i % SLOT_COLOURS.length] }}>
+            <Avatar id={p.employee_id} size={150} detailed className="briefing-face" />
+            <span>{p.name.split(' ')[0]}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="briefing-skip">Click or press Enter</p>
+    </section>
+  );
+}
+
+/** Everyone on the case, standing in a row. Pick one to call to the door. */
+function Crew({ c, cast }) {
   const { progress } = useStory();
   const chats = progress(c.case_id).chats;
-  const guided = c.case_id === CASE_ID && getProblem() === 'paper-cut';
+  const talked = cast.filter((p) => chats[p.employee_id]?.length).length;
+  const guided = c.case_id === 'CASE-001' && getProblem() === 'paper-cut';
   return (
     <section className={`lineup ${guided ? 'lineup-guided' : ''}`} aria-labelledby="lineup-title">
       <header className="lineup-head">
         <div>
-          <h2 id="lineup-title">Who do you want to talk to?</h2>
-          <p>Pick someone and they will come to the door.</p>
+          <span className="lineup-kicker">{c.case_id} · Investigation</span>
+          <h2 id="lineup-title">Who do you want to question?</h2>
+          <p>Pick someone. Their file comes first, then they come to the door.</p>
         </div>
-        <a className="button" href="#/office">Back to office</a>
+        <span className="lineup-actions">
+          <a className="button" href="#/office">Back to office</a>
+          <a className={`button ${talked ? 'button-main' : ''}`} href={caseLink(c, 'decide')}>Decide the suspect ▸</a>
+        </span>
       </header>
-      <ul className="lineup-grid">
-        {cast.map((p) => {
+      <ul className="crew-row">
+        {cast.map((p, i) => {
           const badge = getEmployeeBadge(p.employee_id, p);
           const talked = (chats[p.employee_id] ?? []).length > 0;
+          const sus = p.isLead && Number.isFinite(p.confidence) ? Math.round(p.confidence * 100) : null;
           return (
-            <li key={p.employee_id}>
-              <a className={`lineup-card ${p.isLead ? 'is-lead' : ''}`} href={caseLink(c, p.employee_id)}>
-                <span className="lineup-tag">{p.isLead ? 'Person of interest' : 'Coworker'}</span>
-                <Avatar id={p.employee_id} size={140} detailed className="lineup-photo" />
-                <strong>{badge.name}</strong>
-                <span className="lineup-role">{badge.role}</span>
-                <span className="lineup-meta">{p.employee_id} · {badge.department}</span>
-                {talked && <span className="lineup-done">Talked</span>}
+            <li key={p.employee_id} style={{ '--slot': SLOT_COLOURS[i % SLOT_COLOURS.length], '--delay': `${i * 90}ms` }}>
+              <a className={`crew ${p.isLead ? 'is-lead' : ''}`} href={caseLink(c, p.employee_id)} aria-label={`Question ${badge.name}, ${badge.role}`}>
+                <span className="crew-name">{badge.name}</span>
+                <span className="crew-photo">
+                  <Avatar id={p.employee_id} size={230} detailed />
+                </span>
+                <span className="crew-card">
+                  <span className="crew-tags">
+                    <span className="crew-tag">{p.isLead ? 'Person of interest' : 'Witness'}</span>
+                    {talked && <span className="crew-done">Questioned</span>}
+                  </span>
+                  <span className="crew-role">{badge.role}</span>
+                  <span className="crew-meta">{p.employee_id} · {badge.department}</span>
+                  {sus !== null && (
+                    <span className="sus" aria-label={`Likely suspect: ${sus} percent`}>
+                      <span className="sus-label">Likely suspect</span>
+                      <span className="sus-bar"><i style={{ width: `${sus}%` }} /></span>
+                      <span className="sus-num">{sus}%</span>
+                    </span>
+                  )}
+                  <span className="crew-cta" aria-hidden="true">Question ▸</span>
+                </span>
               </a>
             </li>
           );
         })}
       </ul>
-      {guided && <LineupGuide talked={cast.filter((p) => chats[p.employee_id]?.length).length} total={cast.length} />}
+      {guided && (
+        <BossGuide text={!talked ? 'One at a time. Pick a person and ask them about that night.'
+          : talked < cast.length ? 'Good. Pick the next person, or we decide the suspect.'
+            : 'We talked to everyone. Coffee table. Let us decide the suspect.'}
+        >
+          {talked > 0 && <a className="button button-main" href={caseLink(c, 'decide')}>Decide the suspect ▸</a>}
+        </BossGuide>
+      )}
     </section>
   );
 }
 
-/** Problem statement 1: the boss says what to do at the door. */
-function LineupGuide({ talked, total }) {
-  const [asking, setAsking] = useState(false);
-  const text = !talked ? 'One at a time. Pick a person and ask them about that night.'
-    : talked < total ? 'Good. Pick the next person, or tell me who did it.'
-      : 'I talked to everyone. Now tell me who did it.';
-  return (
-    <>
-      <BossGuide text={text}>
-        {talked > 0 && <button type="button" className="button button-main" onClick={() => setAsking(true)}>Who did it?</button>}
-      </BossGuide>
-      {asking && <WhoDidIt people={PEOPLE} onClose={() => setAsking(false)} />}
-    </>
-  );
-}
-
-/** Step 2 then 3: the walk-in scene the first time, then the room. */
+/** Step 2 then 3: their ID card drops in, then the face-to-face talk. */
 function Visit({ c, person, flagged }) {
-  const { progress } = useStory();
-  const talked = (progress(c.case_id).chats[person.employee_id] ?? []).length > 0;
-  const [scene, setScene] = useState(!talked);
-  return scene
-    ? <Cutscene c={c} person={person} onDone={() => setScene(false)} />
+  const [stage, setStage] = useState('card');
+  return stage === 'card'
+    ? <IdDrop c={c} person={person} onDone={() => setStage('room')} />
     : <Room c={c} person={person} flagged={flagged} />;
 }
 
-function Cutscene({ c, person, onDone }) {
+/** Their ID card falls in on its lanyard and says who they are. */
+function IdDrop({ c, person, onDone }) {
   const story = useResource((api) => api.story());
-  const id = person.employee_id;
-  const badge = getEmployeeBadge(id, person);
-  const profile = getCharacterProfile(id, story.data?.characters ?? []);
-  const first = badge.name.split(' ')[0];
-  const hello = greetingLine(id);
-
-  const beats = useMemo(() => [
-    { who: null, text: `${badge.name}, ${badge.role.toLowerCase()} in ${badge.department}, steps through the door.` },
-    {
-      who: INVESTIGATOR.name,
-      text: person.isLead
-        ? `Close the door, ${first}. We need to talk about ${c.case_id}.`
-        : `Come on in, ${first}. Quick chat about ${c.case_id}. You are not in trouble.`,
-    },
-    { who: first, text: hello.text, mood: hello.mood },
-    ...(profile.bio ? [{ who: null, text: profile.bio }] : []),
-    { who: first, text: profile.openingThought, thought: true },
-  ], [badge, person.isLead, first, c.case_id, hello, profile]);
-
-  const [step, setStep] = useState(0);
-  const beat = beats[step];
-  const [text, done, skipTyping] = useTypewriter(beat.text, { speed: 24 });
-  const last = step === beats.length - 1;
-
-  function next() {
-    if (!done) skipTyping();
-    else if (last) onDone();
-    else setStep(step + 1);
-  }
-  const nextLatest = useRef(next);
-  nextLatest.current = next;
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        if (e.target.closest?.('button, a, input')) return;
-        e.preventDefault();
-        nextLatest.current();
-      } else if (e.key === 'Escape') onDone();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onDone]);
-
-  const speaking = beat.who === INVESTIGATOR.name ? 'investigator' : beat.who ? 'guest' : 'none';
+  const badge = getEmployeeBadge(person.employee_id, person);
+  const profile = getCharacterProfile(person.employee_id, story.data?.characters ?? []);
+  useContinueKeys(onDone);
 
   return (
-    <section className="cutscene" aria-label={`${badge.name} arrives at the door`}>
-      <div className="cut-stage" onClick={next}>
-        <div className="cut-wall" aria-hidden="true" />
-        <div className="cut-door" aria-hidden="true"><span className="cut-door-panel" /></div>
-        <div className={`cut-actor cut-host ${speaking === 'investigator' ? 'is-speaking' : ''}`}>
-          <Avatar id={INVESTIGATOR.id} size={170} detailed bare />
-          <span className="cut-plate">Michael Scott</span>
-        </div>
-        <div className={`cut-actor cut-guest ${speaking === 'guest' ? 'is-speaking' : ''}`}>
-          <Avatar id={id} mood={beat.mood} size={170} detailed bare />
-          <span className="cut-plate">{badge.name}</span>
-        </div>
-        <div className="cut-caption">
-          <span className="cut-case">{c.case_id}</span>
-          <strong>{badge.name}</strong>
-          <span>{badge.role}</span>
-        </div>
+    <section className="id-drop" aria-label={`ID card for ${badge.name}`}>
+      <div className="id-hang">
+        <span className="id-strap" aria-hidden="true" />
+        <span className="id-clip" aria-hidden="true" />
+        <article className="id-big">
+          <header className="id-card-head">
+            <strong>DUNDER MIFFLIN · EMPLOYEE ID</strong>
+            <span className={`id-card-status ${badge.resigned ? 'is-resigned' : ''}`}>{badge.resigned ? 'Resigned' : 'Active'}</span>
+          </header>
+          <div className="id-big-body">
+            <div className="id-big-photo">
+              <Avatar id={person.employee_id} size={210} detailed />
+            </div>
+            <div className="id-big-facts">
+              <div className="id-card-name">
+                <strong>{badge.name}</strong>
+                <span>{badge.role}</span>
+              </div>
+              <IdFacts badge={badge} />
+            </div>
+          </div>
+          {profile.bio && <p className="id-bio">{profile.bio}</p>}
+          {person.isLead && <span className="id-stamp">Person of interest</span>}
+        </article>
       </div>
-
-      <div className="cut-dialog" onClick={next} role="group" aria-live="polite">
-        {beat.who && <span className="cut-speaker">{beat.who}{beat.thought ? ' (thinking)' : ''}</span>}
-        <p className={beat.who ? (beat.thought ? 'cut-thought' : '') : 'cut-narration'}>
-          {text}{!done && <span className="cursor" aria-hidden="true" />}
-        </p>
-        <div className="cut-controls">
-          <span className="cut-progress" aria-hidden="true">
-            {beats.map((b, i) => <i key={i} className={i <= step ? 'is-on' : ''} />)}
-          </span>
-          <button type="button" className="link-button" onClick={(e) => { e.stopPropagation(); onDone(); }}>Skip</button>
-          <button type="button" className="button button-main" onClick={(e) => { e.stopPropagation(); next(); }}>
-            {last && done ? 'Start questions' : 'Next'}
-          </button>
-        </div>
+      <div className="id-drop-actions">
+        <a className="button" href={caseLink(c)}>← Everyone</a>
+        <button type="button" className="button button-main" onClick={onDone}>Call {badge.name.split(' ')[0]} in ▸</button>
       </div>
     </section>
   );
 }
 
-/** Step 3: questions on one side, who they are on the other. */
+/** Step 3: face to face. The manager on the left, them on the right, their logs and emails at hand. */
 function Room({ c, person, flagged }) {
   const { client } = useData();
   const { progress, update } = useStory();
-  const story = useResource((api) => api.story());
   const mine = progress(c.case_id);
   const id = person.employee_id;
   const lines = mine.chats[id] ?? [];
@@ -223,24 +257,24 @@ function Room({ c, person, flagged }) {
   const [fresh, setFresh] = useState(-1); // index of the line that types itself out
   const log = useRef(null);
 
-  const profile = useMemo(() => getCharacterProfile(id, story.data?.characters ?? []), [id, story.data]);
   const badge = useMemo(() => getEmployeeBadge(id, person), [id, person]);
+  const file = useMemo(() => personFile(c, id), [c, id]);
+  const hello = useMemo(() => greetingLine(id), [id]);
+  const first = badge.name.split(' ')[0];
   const lastReply = lines.findLast((l) => l.role === 'suspect');
-  const mood = lastReply?.mood ?? 'calm';
-  const thought = lastReply?.thought ?? profile.openingThought;
+  const mood = waiting ? 'nervous' : lastReply?.mood ?? hello.mood;
+  const asked = new Set(lines.filter((l) => l.role === 'investigator').map((l) => l.text));
   const firstFlagged = c.timeline.find((t) => flagged.has(t.event_id) && t.employee_id === id);
 
   const ideas = person.isLead
     ? [
         firstFlagged ? `Where were you at ${formatTime(firstFlagged.timestamp).slice(0, 5)}?` : 'Where were you that night?',
         'Why did you need those files?',
-        'Was that login really you?',
         'Do you know anyone at PaperPlex?',
       ]
     : [
-        'Did you notice anything odd about PaperPlex?',
+        'Did you notice anything odd lately?',
         'Who was using the printer or USB drives?',
-        'Did you see that IT helpdesk email?',
         'Where were you when the files moved?',
       ];
 
@@ -249,16 +283,16 @@ function Room({ c, person, flagged }) {
   }, [lines.length, waiting, error]);
 
   async function ask(text) {
-    const asked = text.trim();
-    if (!asked || waiting) return;
-    setWaiting(asked);
+    const said = text.trim();
+    if (!said || waiting) return;
+    setWaiting(said);
     setQuestion('');
     setError(null);
     try {
       const reply = await client.interrogate(c.case_id, {
         employee_id: id,
-        question: asked,
-        history: lines.slice(-TURNS_SENT).map(({ role, text: said }) => ({ role, text: said })),
+        question: said,
+        history: lines.slice(-TURNS_SENT).map(({ role, text: line }) => ({ role, text: line })),
       });
       const replyMood = reply.mood ?? 'calm';
       setFresh(lines.length + 1);
@@ -268,7 +302,7 @@ function Room({ c, person, flagged }) {
           ...old.chats,
           [id]: [
             ...(old.chats[id] ?? []),
-            { role: 'investigator', text: asked },
+            { role: 'investigator', text: said },
             {
               role: 'suspect',
               text: reply.answer,
@@ -281,48 +315,56 @@ function Room({ c, person, flagged }) {
         },
       }));
     } catch (problem) {
-      setQuestion(asked); // keep the question so it can be sent again
+      setQuestion(said); // keep the question so it can be sent again
       setError(problem);
     } finally {
       setWaiting(null);
     }
   }
 
-  return (
-    <div className="door-room">
-      <aside className="door-profile" aria-label={`About ${badge.name}`}>
-        <div className="door-photo-wrap">
-          <Avatar id={id} mood={mood} size={200} detailed className="door-portrait" />
-          <span className={`mood mood-${mood}`}>{mood}</span>
-        </div>
-        <IdCard badge={badge} isLead={person.isLead} />
-        <p className="door-thought"><span>Thinking</span>“{thought}”</p>
-      </aside>
+  // What is said on stage right now: the question being asked, else their latest answer, else their hello.
+  const onStage = { guest: lastReply?.text ?? hello.text, typing: lastReply ? fresh === lines.length - 1 : true };
 
-      <section className="door-chat" aria-label={`Questions for ${badge.name}`}>
+  return (
+    <div className="meet">
+      <FilePanel badge={badge} person={person} file={file} asked={asked} busy={Boolean(waiting)} onAsk={ask} />
+
+      <section className="meet-main" aria-label={`Talking with ${badge.name}`}>
         <header className="door-bar">
           <a className="button" href={caseLink(c)}>← Everyone</a>
           <h2>{badge.name}</h2>
           <span className="door-bar-links">
+            <a className="button" href={getProblem() === 'paper-cut' ? '#/logs' : '#/os/cases'}>Computer</a>
             <a className="button" href="#/office">Office</a>
           </span>
         </header>
 
+        {/* Seen through the manager's eyes: only the person being questioned, across the desk */}
+        <div className="meet-stage">
+          <span className="blinds blinds-left" aria-hidden="true" />
+          <span className="blinds blinds-right" aria-hidden="true" />
+          <span className="wainscot" aria-hidden="true" />
+          <figure className="meet-actor meet-guest">
+            <Avatar id={id} mood={mood} size={300} detailed bare />
+          </figure>
+          <span className="meet-desk" aria-hidden="true" />
+          <StageLine
+            key={waiting ?? onStage.guest}
+            who={waiting ? 'You' : badge.name}
+            mood={waiting ? null : mood}
+            text={waiting ?? onStage.guest}
+            typing={!waiting && onStage.typing}
+          />
+        </div>
+
         <div className="chat-log" ref={log} role="log" aria-live="polite">
-          {!lines.length && !waiting && <p className="door-intro">Ask {badge.name.split(' ')[0]} anything, or pick a question below.</p>}
+          <div className="line line-suspect line-hello"><p>{hello.text}</p></div>
           {lines.map((line, i) => (line.role === 'investigator'
             ? <p key={i} className="line line-investigator">{line.text}</p>
-            : (
-              <SuspectLine
-                key={i}
-                line={line}
-                typing={i === fresh}
-                log={log}
-              />
-            )
+            : <SuspectLine key={i} line={line} typing={i === fresh} log={log} />
           ))}
           {waiting && <p className="line line-investigator">{waiting}</p>}
-          {waiting && <p className="door-thinking" role="status">{badge.name} is thinking<span className="cursor" aria-hidden="true" /></p>}
+          {waiting && <p className="door-thinking" role="status">{first} is thinking<span className="cursor" aria-hidden="true" /></p>}
           {error && (
             <p className="chat-error" role="alert">
               No reply yet. {[404, 405, 501].includes(error.status) ? 'Door chat is not set up on this server.' : error.message}
@@ -342,9 +384,9 @@ function Room({ c, person, flagged }) {
               onChange={(e) => setQuestion(e.target.value)}
               maxLength={300}
               aria-label={`Message ${badge.name}`}
-              placeholder={`Ask ${badge.name.split(' ')[0]} a question...`}
+              placeholder={`Ask ${first} a question, or pick an email or log on the left...`}
             />
-            <button type="submit" className="button button-main" disabled={!question.trim() || Boolean(waiting)}>Send</button>
+            <button type="submit" className="button button-main" disabled={!question.trim() || Boolean(waiting)}>Ask</button>
           </div>
         </form>
       </section>
@@ -352,29 +394,91 @@ function Room({ c, person, flagged }) {
   );
 }
 
-function IdCard({ badge, isLead }) {
+/** The line being said, in a box at the bottom of the scene like the opening cutscene. A new answer types itself out. */
+function StageLine({ who, mood, text, typing }) {
+  const [shown, done] = useTypewriter(text, { active: typing, speed: 22 });
   return (
-    <article className="id-card" aria-label={`Employee ID card for ${badge.name}`}>
-      <header className="id-card-head">
-        <strong>DUNDER MIFFLIN</strong>
-        <span className={`id-card-status ${badge.resigned ? 'is-resigned' : ''}`}>{badge.resigned ? 'Resigned' : 'Active'}</span>
+    <div className={`stage-line ${who === 'You' ? 'is-you' : ''}`} aria-hidden="true">
+      <strong>{who}{mood && <i className={`mood mood-${mood}`}>{mood}</i>}</strong>
+      <p>{shown}{!done && <span className="cursor" />}</p>
+    </div>
+  );
+}
+
+/** Their emails and logs. Pick one to see it, then ask them about it. */
+function FilePanel({ badge, person, file, asked, busy, onAsk }) {
+  const [tab, setTab] = useState(file.emails.length ? 'emails' : 'logs');
+  const [open, setOpen] = useState(null);
+  const items = tab === 'emails' ? file.emails : file.logs;
+
+  return (
+    <aside className="file-panel" aria-label={`${badge.name}'s file`}>
+      <header className="file-who">
+        <Avatar id={person.employee_id} head />
+        <div>
+          <strong>{badge.name}</strong>
+          <span>{badge.role} · {badge.employee_id}</span>
+          <span className="file-mail">{badge.email}</span>
+        </div>
       </header>
-      <div className="id-card-name">
-        <strong>{badge.name}</strong>
-        <span>{badge.role}</span>
-        {isLead && <span className="id-card-lead">Person of interest</span>}
+
+      <div className="file-tabs" role="group" aria-label="What to check">
+        <button type="button" aria-pressed={tab === 'emails'} onClick={() => { setTab('emails'); setOpen(null); }}>
+          Emails <b>{file.emails.length}</b>
+        </button>
+        <button type="button" aria-pressed={tab === 'logs'} onClick={() => { setTab('logs'); setOpen(null); }}>
+          Logs <b>{file.logs.length}</b>
+        </button>
       </div>
-      <dl className="id-card-grid">
-        <div><dt>Employee ID</dt><dd>{badge.employee_id}</dd></div>
-        <div><dt>Department</dt><dd>{badge.department}</dd></div>
-        <div><dt>Workstation</dt><dd>{badge.device_id}</dd></div>
-        {badge.resigned && <div><dt>Resigned on</dt><dd>{badge.resignation_date}</dd></div>}
-        <div className="id-span-2"><dt>Work email</dt><dd title={badge.email}>{badge.email}</dd></div>
-        {badge.personal_email && (
-          <div className="id-span-2"><dt>Personal email</dt><dd title={badge.personal_email}>{badge.personal_email}</dd></div>
-        )}
-      </dl>
-    </article>
+
+      <ul className="file-list">
+        {!items.length && <li className="file-none">No {tab} for {badge.name.split(' ')[0]} in this case.</li>}
+        {items.map((item) => {
+          const q = tab === 'emails' ? askAboutEmail(item) : askAboutLog(item);
+          const isOpen = open === item.id;
+          return (
+            <li key={item.id} className={isOpen ? 'is-open' : ''}>
+              <button type="button" className="file-item" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : item.id)}>
+                <span className="file-when">
+                  {tab === 'emails' ? (item.sent ? 'Sent' : 'Received') : item.kind} · {formatMoment(item.time)}
+                  {asked.has(q) && <em>Asked ✓</em>}
+                </span>
+                <strong>{tab === 'emails' ? item.subject : item.text}</strong>
+              </button>
+              {isOpen && (
+                <div className="file-detail">
+                  {tab === 'emails' && (
+                    <dl>
+                      {item.address && <><dt>{item.sent ? 'To' : 'From'}</dt><dd>{item.address}</dd></>}
+                      {item.file && <><dt>File</dt><dd>{item.file}</dd></>}
+                    </dl>
+                  )}
+                  {item.text && tab === 'emails' && <p>{item.text}</p>}
+                  <button type="button" className="button button-main" disabled={busy} onClick={() => onAsk(q)}>
+                    {tab === 'emails' ? (item.sent ? 'Ask why they sent it ▸' : 'Ask about it ▸') : 'Ask why ▸'}
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </aside>
+  );
+}
+
+function IdFacts({ badge }) {
+  return (
+    <dl className="id-card-grid">
+      <div><dt>Employee ID</dt><dd>{badge.employee_id}</dd></div>
+      <div><dt>Department</dt><dd>{badge.department}</dd></div>
+      <div><dt>Workstation</dt><dd>{badge.device_id}</dd></div>
+      {badge.resigned && <div><dt>Resigned on</dt><dd>{badge.resignation_date}</dd></div>}
+      <div className="id-span-2"><dt>Work email</dt><dd title={badge.email}>{badge.email}</dd></div>
+      {badge.personal_email && (
+        <div className="id-span-2"><dt>Personal email</dt><dd title={badge.personal_email}>{badge.personal_email}</dd></div>
+      )}
+    </dl>
   );
 }
 

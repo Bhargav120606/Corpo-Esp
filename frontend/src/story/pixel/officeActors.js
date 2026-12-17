@@ -1,7 +1,9 @@
 // Detailed 26x36 shaded RPG-style pixel-art characters for the playable Office room,
 // matching the outlined cel-shaded 3/4 proportions of the reference art while preserving The Office cast look.
+import { castSpec } from './cast.js';
 import { createGrid, toCanvas } from './grid.js';
 import { P } from './palette.js';
+import { PORTRAIT_OVERRIDES } from './people.js';
 
 export const OFFICE_FRAME = { w: 26, h: 36 };
 export const OFFICE_FACINGS = ['down', 'left', 'right', 'up'];
@@ -144,9 +146,53 @@ const SPECS = {
   },
 };
 
+/** Mixes a #rrggbb colour toward black (amount < 0) or white (amount > 0). */
+function tint(hex, amount) {
+  const n = parseInt(hex.slice(1), 16);
+  const to = amount < 0 ? 0 : 255;
+  const a = Math.abs(amount);
+  const ch = (v) => Math.round(v + (to - v) * a).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+
+const HAIR_STYLES = ['styled', 'parted', 'long', 'bun', 'center', 'bald'];
+
+/** A body for someone without a hand-made one, in the colours of their ID photo. */
+function fromPortrait(employeeId) {
+  const looks = castSpec(employeeId);
+  const ov = PORTRAIT_OVERRIDES[employeeId] ?? {};
+  const skin = ov.skin ?? looks.skin ?? '#e8bd98';
+  const hairColour = ov.hair ?? looks.hair ?? '#5d4030';
+  const style = HAIR_STYLES[ov.style ?? looks.style ?? 0] ?? 'styled';
+  const bald = style === 'bald';
+  const shirt = ov.shirt ?? looks.shirt ?? '#d6e3da';
+  // The same suit and tie as the ID photo (detailedPortrait)
+  const jacket = ov.jacket ?? '#3d425c';
+  const tie = ov.tie ?? (looks.accent && looks.outfit === 'tie' ? looks.accent : '#5a3426');
+  const pants = jacket ? tint(jacket, -0.25) : '#323a52';
+  return {
+    skin, skinShade: tint(skin, -0.18), skinHi: tint(skin, 0.3),
+    hair: bald ? skin : hairColour, hairHi: bald ? tint(skin, 0.3) : (ov.hairHi ?? tint(hairColour, 0.25)), hairShade: bald ? hairColour : tint(hairColour, -0.3),
+    hairStyle: style,
+    shirt, shirtShade: tint(shirt, -0.18),
+    jacket, jacketHi: jacket && tint(jacket, 0.15), jacketShade: jacket && tint(jacket, -0.3),
+    tie: tie || '', pants, pantsShade: tint(pants, -0.3),
+    shoes: '#3a2a22', shoesHi: '#5f463a',
+    glasses: ov.glasses ?? looks.glasses ?? false, prop: '',
+  };
+}
+
+const made = new Map();
+/** The body colours for one person: hand-made for the main cast, from the ID photo for everyone else. */
+export function bodySpec(employeeId) {
+  if (SPECS[employeeId]) return SPECS[employeeId];
+  if (!made.has(employeeId)) made.set(employeeId, fromPortrait(employeeId));
+  return made.get(employeeId);
+}
+
 /** Colours for hands and sleeves that the scene draws itself. */
-export const skinOf = (employeeId) => SPECS[employeeId].skin;
-export const sleeveOf = (employeeId) => SPECS[employeeId].jacket || SPECS[employeeId].shirt;
+export const skinOf = (employeeId) => bodySpec(employeeId).skin;
+export const sleeveOf = (employeeId) => bodySpec(employeeId).jacket || bodySpec(employeeId).shirt;
 
 function outline(g) {
   const edge = createGrid(g.w, g.h);
@@ -162,7 +208,7 @@ function outline(g) {
 
 /** Draw one cel-shaded 26x36 character frame. `facing`: down|up|side (right); `step`: 0..3. */
 export function officeActorFrame(employeeId, facing = 'down', step = 0, hands = true) {
-  const s = SPECS[employeeId] ?? SPECS.E001;
+  const s = bodySpec(employeeId);
   const side = facing === 'left' || facing === 'right';
   const up = facing === 'up';
   const breath = step === 1 ? 1 : 0;

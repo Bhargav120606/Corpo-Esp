@@ -147,11 +147,44 @@ export function getEmployeeBadge(employeeId, person = {}) {
   };
 }
 
+// What each person says as they walk in to the manager. Written for this game in each character's manner.
+const GREETINGS = {
+  E002: ['cooperative', 'You summoned me, boss? Excellent. I have already prepared a list of suspects. I am not on it.'],
+  E003: ['calm', 'Hey, boss. You wanted to see me? Is this about the thing Dwight taped to the water cooler?'],
+  E004: ['calm', 'Oh, hello, Michael. Is everything alright? I brought my knitting in case this takes a while.'],
+  E005: ['angry', 'What is it, Michael? I have a crossword with four clues left and a pretzel waiting.'],
+  E006: ['cooperative', 'Big Tuna, no wait, wrong guy. Boss! What can I do for you? I am all ears, all heart.'],
+  E007: ['nervous', 'What happened, boss? You want to talk to me? I am kind of in the middle of something big.'],
+  E008: ['calm', 'You wanted to see me, Michael? I have the bid folder notes here if this is about that.'],
+  E009: ['calm', 'You called, Michael? If this is about the numbers, I already checked them twice. You are welcome.'],
+  E010: ['angry', 'Make this quick, Michael. I have a committee meeting and you are standing on my carpet square.'],
+  E011: ['calm', 'Boss. Good to see you. Do not tell anyone I was in the annex. Or that I was not.'],
+  E012: ['cooperative', 'Hi, Michael! Am I in trouble? Is there food at this meeting? There should be food.'],
+  E013: ['cooperative', 'Oh! Hi, Michael! You wanted me? I hope I did not do the thing again. Which thing is it?'],
+  E014: ['nervous', 'Michael. You wanted a word? I am happy to help, within reason and within policy.'],
+  E015: ['calm', 'You needed IT, boss? Have you tried turning the investigation off and on again?'],
+  E016: ['nervous', 'Hey, Michael. You wanted to see me? Is this about the helpdesk email? Because I reported it.'],
+  E017: ['cooperative', 'Oh my God, Michael, is this a secret meeting? I love secret meetings. Who is it about?'],
+  E018: ['calm', 'Boss, hi. I just got back from the other branch. What did I miss? Something, by the look of you.'],
+  E019: ['calm', 'You wanted to see me, Michael? Sure. I was only fixing the printer. Again.'],
+  E020: ['cooperative', 'Michael, darling. You called? I do adore a dramatic private meeting.'],
+  E021: ['calm', 'Michael. You asked for me? That is new. Should I bring the incident binder?'],
+  E022: ['cooperative', 'Hi, Michael! What is up? You look like you have a story. I am listening.'],
+  E023: ['calm', 'Michael. Sit down. Oh, this is your office. Then tell me what you want.'],
+  E024: ['calm', 'What is it, boss? Make it quick. It is almost Friday somewhere.'],
+  E025: ['calm', 'What is going on, Mike? You pulled me up from the warehouse, so it must be serious.'],
+  E026: ['cooperative', 'Hey, boss man! You need something lifted, moved, or explained? I can do two of those.'],
+  E027: ['calm', 'Mr. Scott. Front desk says you need me. I am here, I am on the clock, go ahead.'],
+  E028: ['calm', 'You wanted me, Michael? Make it quick, the truck is backing in.'],
+  E029: ['calm', 'You wanted to see me, Michael? I have shipping logs if you need them.'],
+  E030: ['nervous', 'Mose came. Mose was told to come. Is this about the beets?'],
+};
+
 /** What a person says when they step through the door, before any question. */
 export function greetingLine(employeeId) {
-  const said = SUSPECTS[employeeId]?.other;
-  if (said) return { text: said[1], mood: said[0] };
-  return { text: 'You wanted to see me? Sure, I have a few minutes.', mood: 'calm' };
+  const said = GREETINGS[employeeId] ?? SUSPECTS[employeeId]?.other;
+  if (said) return { mood: said[0], text: said[1] };
+  return { text: 'What happened, boss? You wanted to talk to me about something?', mood: 'calm' };
 }
 
 // Each entry: [mood, answer, answer_check, thought]

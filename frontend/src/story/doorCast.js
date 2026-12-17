@@ -7,6 +7,7 @@ const PAPER_CUT = ['E007', 'E008', 'E002', 'E003'].map((id) => ({ employee_id: i
 
 /**
  * The four people of a case: first the persons of interest, then coworkers who may have seen something.
+ * The Door and the case screens use this list, so they always show the same people.
  */
 export function doorCast(c) {
   const leads = c.persons_of_interest
