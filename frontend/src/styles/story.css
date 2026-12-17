@@ -1,0 +1,29 @@
+/* Story layer: shared pieces and the intro */
+.case-sub { color: var(--ink-soft); }
+.case-card .case-sub { margin-top: -8px; font-size: 16px; }
+.case-heading .case-sub { margin-top: 8px; }
+.story-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
+.tab-story { background: var(--blue); color: #fff; }
+.tab-story:hover { background: #5660e6; }
+.case-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px 40px; }
+.case-file p { max-width: 85ch; font-size: 18px; line-height: 1.7; }
+.stamp-insider_exfiltration { color: var(--critical); background: #fdebe8; }
+.stamp-possible_account_takeover { color: var(--blue); background: #e9ebfc; max-width: 290px; }
+
+.intro { min-height: 100vh; display: grid; place-items: center; padding: 40px 32px; color: var(--paper); background: var(--ink) radial-gradient(#2f3258 1.2px, transparent 1.2px) 0 0 / 20px 20px; }
+.intro .state { color: var(--paper); }
+.intro-inner { width: min(900px, 100%); }
+.intro-kicker { color: var(--yellow); font-size: 19px; }
+.intro h1 { margin: 14px 0 34px; font-size: clamp(26px, 4.2vw, 46px); line-height: 1.45; }
+.intro-hook { min-height: 6.4em; font-size: 23px; line-height: 1.6; }
+.intro-hook .cursor { background: var(--yellow); }
+.intro-bid { display: flex; flex-wrap: wrap; gap: 14px 56px; min-height: 84px; margin: 20px 0 34px; visibility: hidden; }
+.intro-bid.shown { visibility: visible; }
+.intro-bid span { display: block; }
+.intro-bid strong { font: 400 28px/1.6 var(--pixel); }
+.intro-lost { color: var(--yellow); }
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.intro .button { box-shadow: 3px 3px 0 #000; }
+.intro-classic { color: var(--paper); }
+.intro-note { margin-top: 44px; color: #b9bad0; font-size: 16px; }
+.intro :focus-visible, .story :focus-visible { outline-color: var(--yellow); }

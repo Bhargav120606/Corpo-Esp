@@ -1,4 +1,4 @@
-import { formatRange, plural } from '../format.js';
+import { formatRange, headline, plural } from '../format.js';
 import ConfidenceBar from './ConfidenceBar.jsx';
 import SeverityBadge from './SeverityBadge.jsx';
 
@@ -9,7 +9,8 @@ export default function CaseCard({ summary: c }) {
         <span className="case-id">{c.case_id}</span>
         <SeverityBadge severity={c.severity} />
       </span>
-      <span className="case-title">{c.title}</span>
+      <span className="case-title">{headline(c)}</span>
+      {c.chapter_title && <span className="case-sub">{c.title}</span>}
       {c.top_person ? (
         <span className="case-person">
           <span>Top lead: <strong>{c.top_person.name}</strong> ({c.top_person.employee_id})</span>

@@ -3,7 +3,7 @@ import { useData } from '../DataContext.jsx';
 const TABS = [['overview', 'Overview'], ['cases', 'Cases'], ['alerts', 'Alerts']];
 
 export default function Header({ view }) {
-  const { mode, recheck, auth } = useData();
+  const { mode, recheck, auth, forceDemo, setForceDemo } = useData();
   return (
     <>
       <header className="header">
@@ -19,6 +19,7 @@ export default function Header({ view }) {
             {TABS.map(([id, label]) => (
               <a key={id} href={`#/${id}`} className="tab" aria-current={view === id ? 'page' : undefined}>{label}</a>
             ))}
+            <a href="#/office" className="tab tab-story">Detective office</a>
           </nav>
         </div>
       </header>
@@ -33,8 +34,10 @@ export default function Header({ view }) {
             {mode === 'live' && <><i className="mode-light" aria-hidden="true" />Live data</>}
             {mode === 'demo' && (
               <>
-                <strong>Demo data (API offline)</strong>
-                <button type="button" className="link-button" onClick={recheck}>Check again</button>
+                <strong>{forceDemo ? 'Demo data (chosen)' : 'Demo data (API offline)'}</strong>
+                <button type="button" className="link-button" onClick={forceDemo ? () => setForceDemo(false) : recheck}>
+                  {forceDemo ? 'Use live data' : 'Check again'}
+                </button>
               </>
             )}
           </div>

@@ -7,7 +7,7 @@ import { Empty } from './States.jsx';
 
 const isStart = (hash) => /^0{64}$/.test(hash);
 
-export default function EvidenceChain({ caseId, evidence }) {
+export default function EvidenceChain({ caseId, evidence, onVerified }) {
   const { mode, client } = useData();
   const [check, setCheck] = useState({ status: 'idle' });
   const [copied, setCopied] = useState(null);
@@ -19,6 +19,7 @@ export default function EvidenceChain({ caseId, evidence }) {
     setCheck({ status: 'running' });
     try {
       setCheck({ status: 'done', result: await client.verify(caseId), mode });
+      onVerified?.();
     } catch (error) {
       setCheck({ status: 'error', error });
     }
