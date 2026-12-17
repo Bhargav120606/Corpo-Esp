@@ -1,6 +1,6 @@
 // The picture behind Operation Paper Cut: five people fight over paper, in front of a wall of boxes. Drawn in code.
 import { createGrid, toCanvas } from './grid.js';
-import { angryPortrait, edged, PALE, PORTRAIT, portrait, tone } from './portrait.js';
+import { angryPortrait, drawArm, edged, PALE, PORTRAIT, portrait } from './portrait.js';
 
 // From left to right. up: how high the top of the picture is, counted from the bottom edge.
 export const CAST = [
@@ -64,32 +64,10 @@ const kept = new Map();
 function picture(i, eyes, arm = 0) {
   const key = `${i} ${eyes} ${arm}`;
   if (!kept.has(key)) {
-    const grid = CAST[i].man ? angryPortrait({ eyes: eyes === 'ouch' ? 'closed' : eyes, height: TALL }) : portrait(CAST[i], { eyes, arm, angry: true, height: TALL });
+    const grid = CAST[i].man ? angryPortrait({ eyes: eyes === 'ouch' ? 'closed' : eyes, height: TALL }) : portrait(CAST[i], { eyes, arm, mood: 'angry', height: TALL });
     kept.set(key, toCanvas(grid));
   }
   return kept.get(key);
-}
-
-/** A bent arm from the shoulder over the elbow to the hand, drawn over the body. */
-function drawArm(ctx, { cloth, skin, shade, wear }, shoulder, elbow, hand) {
-  const line = (from, to, size, colour) => {
-    const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y));
-    ctx.fillStyle = colour;
-    for (let n = 0; n <= steps; n += 1) ctx.fillRect(Math.round(from.x + ((to.x - from.x) * n) / steps - size / 2), Math.round(from.y + ((to.y - from.y) * n) / steps - size / 2), size, size);
-  };
-  const edge = tone(cloth, -0.45);
-  line(shoulder, elbow, 12, edge);
-  line(elbow, hand, 12, edge);
-  line(shoulder, elbow, 10, cloth);
-  line(elbow, hand, 10, cloth);
-  const side = Math.sign(hand.x - elbow.x);
-  const x = Math.round(hand.x);
-  const y = Math.round(hand.y);
-  const box = (dx, dy, w, h, colour) => { ctx.fillStyle = colour; ctx.fillRect(side > 0 ? x + dx : x - dx - w, y + dy, w, h); };
-  box(0, -6, 4, 12, wear === 'suit' ? '#f7f4ea' : tone(cloth, 0.3));
-  box(4, -6, 11, 12, tone(skin, -0.6));
-  box(4, -5, 10, 10, skin);
-  for (const dy of [-2, 1]) box(9, dy, 5, 1, shade);
 }
 
 const TUG = 64; // ticks for one fight over a sheet

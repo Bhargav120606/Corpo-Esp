@@ -1,4 +1,4 @@
-// The big angry pixel man on the start page: glasses, brown suit, mustard shirt and a zigzag tie. Drawn in code.
+// The angry pixel man in the group behind Operation Paper Cut: glasses, brown suit, mustard shirt and a zigzag tie. Drawn in code.
 import { createGrid } from './grid.js';
 import { P } from './palette.js';
 

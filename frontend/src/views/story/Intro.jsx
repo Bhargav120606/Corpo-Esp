@@ -1,5 +1,6 @@
 import { useResource } from '../../DataContext.jsx';
 import { Loading } from '../../components/States.jsx';
+import { besideMemo } from '../../story/besideMemo.js';
 import PixelScene from '../../story/PixelScene.jsx';
 import { CAST, createPoster, STEP, TALL } from '../../story/pixel/poster.js';
 import { useTypewriter } from '../../story/useTypewriter.js';
@@ -11,18 +12,10 @@ const FALLBACK = {
   hook: 'A rival, PaperPlex, knew our prices before the bid was even opened. Someone leaked the price plan. Find out who.',
 };
 
-/** The group stands right of the memo, or below it on a phone. */
 function makePoster(page) {
-  const { width, height } = page.getBoundingClientRect();
-  const small = width <= 860;
-  const from = small ? 0 : Math.min(680, width * 0.42) + width * 0.025 + 16; // the right edge of the memo
-  const dot = Math.max(1, small
-    ? Math.min(2, Math.floor(width / (CAST.length * STEP.min)))
-    : Math.min(Math.floor((width - from) / (CAST.length * STEP.best)), Math.floor(height / TALL)));
-  const w = Math.ceil(width / dot);
-  const left = Math.ceil(from / dot);
-  const h = Math.ceil(height / dot);
-  return { dot, w, h, ...createPoster(w, h, left, w - left) };
+  const people = CAST.length;
+  const size = besideMemo(page, { wide: people * STEP.best, tall: TALL, phoneWide: people * STEP.min });
+  return { ...size, ...createPoster(size.w, size.h, size.left, size.width) };
 }
 
 export default function Intro() {

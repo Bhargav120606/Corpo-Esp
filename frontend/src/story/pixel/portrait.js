@@ -1,4 +1,4 @@
-// People drawn with the same detail as the angry man on the start page: shaded faces, real collars, hair with light in it.
+// People drawn with the same detail as the angry man in suspiciousFace.js: shaded faces, real collars, hair with light in it.
 import { createGrid } from './grid.js';
 import { FACE, suspiciousFace } from './suspiciousFace.js';
 
@@ -36,10 +36,11 @@ export function edged(g) {
 /**
  * One person from the front. The chin is at row 52 and the body goes on to the last row.
  * hair: short, messy, thin, long, curls, bob. wear: suit, shirt, knit, blouse. woman: softer face and smaller shoulders.
- * eyes: open, half, closed or ouch. angry: slanted eyebrows and clenched teeth. arm: 0, or the side that is raised (-1 left, 1 right).
+ * eyes: open, half, closed or ouch. look: where the eyes point, -1, 0 or 1. mood: calm, annoyed or angry. arm: 0, or the side that is raised (-1 left, 1 right).
  */
-export function portrait(look, { eyes = 'open', angry = false, arm = 0, height = 140 } = {}) {
+export function portrait(look, { eyes = 'open', look: gaze = 0, mood = 'calm', arm = 0, height = 140 } = {}) {
   const g = createGrid(PORTRAIT.w, height);
+  const angry = mood === 'angry';
   const { skin, shade, dark, hair, hairColour: h, wear, cloth, tie, woman } = look;
   const hd = tone(h, -0.3);
   const hl = tone(h, 0.18);
@@ -225,12 +226,16 @@ export function portrait(look, { eyes = 'open', angry = false, arm = 0, height =
   if (eyes === 'ouch' || angry) {
     both(8, 23, 4, 2, brow);
     both(3, 25, 5, 2, brow);
+  } else if (mood === 'annoyed') {
+    both(8, 24, 4, 2, brow);
+    both(3, 25, 5, 2, brow);
+    g.rect(M - 2, 23, 1, 4, dark).rect(M + 1, 23, 1, 4, dark).rect(M - 6, 19, 12, 1, shade);
   } else both(4, woman ? 25 : 24, 8, woman ? 1 : 2, brow);
   for (const x of [M - 10, M + 4]) {
     if (eyes === 'ouch') g.rect(x, 30, 6, 1, dark).rect(x < M ? x + 4 : x, 31, 2, 1, dark).rect(x, 32, 6, 1, dark).rect(x, 34, 6, 1, shade);
     else if (eyes === 'closed') g.rect(x, 29, 6, 3, shade).rect(x, 32, 6, 1, dark);
     else {
-      g.rect(x, 29, 6, 4, WHITE).rect(x + 2, 29, 2, 4, look.eye ?? '#5b3b28').rect(x + 2, 30, 2, 2, INK).rect(x, 28, 6, 1, woman ? INK : dark).rect(x, 33, 6, 1, shade);
+      g.rect(x, 29, 6, 4, WHITE).rect(x + 2 + gaze, 29, 2, 4, look.eye ?? '#5b3b28').rect(x + 2 + gaze, 30, 2, 2, INK).rect(x, 28, 6, 1, woman ? INK : dark).rect(x, 33, 6, 1, shade);
       if (woman) g.rect(x < M ? x - 1 : x + 6, 28, 1, 2, INK);
       if (eyes === 'half') g.rect(x, 28, 6, 3, shade).rect(x, 31, 6, 1, dark);
     }
@@ -242,6 +247,7 @@ export function portrait(look, { eyes = 'open', angry = false, arm = 0, height =
   if (look.moustache) row(42, 6, hd, 2).rect(M - 7, 43, 2, 2, hd).rect(M + 5, 43, 2, 2, hd);
   if (eyes === 'ouch') row(44, 4, '#5e2326', 5).rect(M - 3, 44, 6, 1, WHITE).rect(M - 2, 47, 4, 2, '#b65a58');
   else if (angry) row(43, 5, woman ? '#b5414b' : dark, 5).rect(M - 4, 44, 8, 3, WHITE).rect(M - 4, 45, 8, 1, '#c9c2b2').rect(M - 2, 44, 1, 3, '#c9c2b2').rect(M + 1, 44, 1, 3, '#c9c2b2');
+  else if (mood === 'annoyed') row(45, 4, dark).rect(M - 6, 46, 3, 1, dark).rect(M + 3, 46, 3, 1, dark).rect(M - 7, 47, 1, 2, dark).rect(M + 6, 47, 1, 2, dark).rect(M - 3, 46, 6, 1, tone(dark, 0.22));
   else if (woman) row(44, 4, '#b5414b').rect(M - 5, 45, 10, 1, '#7c2c35').rect(M - 3, 46, 6, 1, '#cf6068').rect(M - 6, 44, 1, 1, shade).rect(M + 5, 44, 1, 1, shade);
   else row(45, 5, dark).rect(M - 6, 44, 1, 1, dark).rect(M + 5, 44, 1, 1, dark).rect(M - 4, 46, 8, 1, tone(dark, 0.22)).rect(M - 2, 49, 4, 1, shade);
   return edged(g);
@@ -256,4 +262,26 @@ export function angryPortrait({ eyes = 'open', height = 140 } = {}) {
   g.rect(M, FACE.h, 1, height, fold).rect(M - 3, 104, 2, 2, fold).rect(M - 3, 118, 2, 2, fold);
   suspiciousFace(eyes).cells.forEach((colour, i) => { if (colour) g.rect(side + (i % FACE.w), Math.floor(i / FACE.w), 1, 1, colour); });
   return edged(g);
+}
+
+/** A bent arm from the shoulder over the elbow to the hand, drawn over the body. */
+export function drawArm(ctx, { cloth, skin, shade, wear }, shoulder, elbow, hand) {
+  const line = (from, to, size, colour) => {
+    const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y));
+    ctx.fillStyle = colour;
+    for (let n = 0; n <= steps; n += 1) ctx.fillRect(Math.round(from.x + ((to.x - from.x) * n) / steps - size / 2), Math.round(from.y + ((to.y - from.y) * n) / steps - size / 2), size, size);
+  };
+  const edge = tone(cloth, -0.45);
+  line(shoulder, elbow, 12, edge);
+  line(elbow, hand, 12, edge);
+  line(shoulder, elbow, 10, cloth);
+  line(elbow, hand, 10, cloth);
+  const side = Math.sign(hand.x - elbow.x);
+  const x = Math.round(hand.x);
+  const y = Math.round(hand.y);
+  const box = (dx, dy, w, h, colour) => { ctx.fillStyle = colour; ctx.fillRect(side > 0 ? x + dx : x - dx - w, y + dy, w, h); };
+  box(0, -6, 4, 12, wear === 'suit' ? '#f7f4ea' : tone(cloth, 0.3));
+  box(4, -6, 11, 12, tone(skin, -0.6));
+  box(4, -5, 10, 10, skin);
+  for (const dy of [-2, 1]) box(9, dy, 5, 1, shade);
 }

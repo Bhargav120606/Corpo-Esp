@@ -8,6 +8,7 @@ import Alerts from './views/Alerts.jsx';
 import CaseDetail from './views/CaseDetail.jsx';
 import Cases from './views/Cases.jsx';
 import Overview from './views/Overview.jsx';
+import Helpdesk from './views/story/Helpdesk.jsx';
 import Intro from './views/story/Intro.jsx';
 import Start from './views/story/Start.jsx';
 
@@ -24,6 +25,7 @@ const VIEWS = { overview: Overview, cases: CaseRoute, alerts: AlertsRoute };
 const STORY_VIEWS = {
   start: Start,
   intro: Intro,
+  helpdesk: Helpdesk,
   board: lazy(() => import('./views/story/Board.jsx')),
   interview: lazy(() => import('./views/story/Interview.jsx')),
   office: lazy(() => import('./views/story/Office.jsx')),

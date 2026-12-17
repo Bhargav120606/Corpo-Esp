@@ -12,6 +12,8 @@
 
 .pixel-scene { position: absolute; inset: 0; overflow: hidden; }
 .pixel-scene canvas { display: block; image-rendering: pixelated; }
+.pixel-note { position: absolute; width: max-content; max-width: 190px; padding: 5px 10px; transform: translate(-50%, calc(-100% - 8px)); font-size: 16px; font-weight: 600; line-height: 1.3; text-align: center; background: var(--panel); border: 3px solid var(--ink); }
+.pixel-note::after { content: ''; position: absolute; left: calc(50% - 5px); top: 100%; width: 10px; height: 8px; background: var(--ink); }
 .intro { position: relative; min-height: max(100vh, 640px); overflow: hidden; display: grid; align-items: center; padding: 24px 2.5vw; color: var(--ink); background: #f3da93; }
 .intro-inner { position: relative; width: min(680px, 42vw); padding: 22px 26px; background: var(--panel); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
 .intro-kicker { color: #9a3d0c; font-size: 17px; font-weight: 600; }
@@ -32,6 +34,7 @@
 @media (max-width: 860px) {
   .intro { align-items: start; padding: 20px 16px 400px; }
   .intro-inner { width: auto; margin-right: 8px; padding: 18px; }
+  .pixel-note { left: auto !important; right: 6px; max-width: 136px; transform: translateY(calc(-100% - 8px)); font-size: 14px; }
 }
 .intro :focus-visible { outline-color: var(--blue); }
 .story :focus-visible { outline-color: var(--yellow); }
