@@ -63,3 +63,39 @@ test('emails are read from both timeline wordings, and actions stay in the logs'
   );
   assert.equal(mail('Clicked the link in "Verify now". It opened dundermifflin-helpdesk.example'), null);
 });
+
+test('test_demo_culprit_dodges_first_then_confesses_when_cornered_twice', () => {
+  // Arrange
+  const first = 'Why did you download the client list?';
+  const history = [{ role: 'investigator', text: first }, { role: 'suspect', text: 'I had a pitch coming up.' }];
+
+  // Act
+  const dodge = scriptedAnswer('E007', first, []);
+  const broke = scriptedAnswer('E007', 'Then explain photos.zip in your email.', history);
+  const smallTalk = scriptedAnswer('E007', 'Where were you on Thursday night?', history);
+
+  // Assert: one question is not enough, two evidence questions break him, small talk does not
+  assert.doesNotMatch(dodge.answer, /You got me/);
+  assert.notEqual(dodge.answer_check, 'Consistent');
+  assert.match(broke.answer, /You got me/);
+  assert.match(broke.answer, /photos\.zip/);
+  assert.equal(broke.mood, 'nervous');
+  assert.doesNotMatch(smallTalk.answer, /You got me/);
+});
+
+test('test_demo_culprit_cover_stories_are_never_marked_consistent', () => {
+  for (const id of ['E007', 'E011']) {
+    for (const q of ['Is that USB yours?', 'Did you log in from D011?', 'Where were you that evening?', 'What is your favourite cereal?']) {
+      assert.notEqual(scriptedAnswer(id, q).answer_check, 'Consistent', `${id}: ${q}`);
+    }
+  }
+});
+
+test('test_demo_innocents_never_confess_and_never_say_they_do_not_recall', () => {
+  const history = [{ role: 'investigator', text: 'Why did you download the client list?' }];
+  for (const id of ['E002', 'E003', 'E008']) {
+    const reply = scriptedAnswer(id, 'Explain the files you copied and the email you sent.', history);
+    assert.doesNotMatch(reply.answer, /You got me/);
+    assert.doesNotMatch(scriptedAnswer(id, 'What is your favourite cereal?').answer, /do not recall/i);
+  }
+});

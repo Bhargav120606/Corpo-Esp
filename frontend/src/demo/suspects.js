@@ -307,15 +307,49 @@ export function defaultThought(employeeId, mood = 'calm') {
   return CHARACTER_QUIRKS[employeeId]?.openingThought ?? 'Just another normal day at Dunder Mifflin.';
 }
 
-export function scriptedAnswer(employeeId, question) {
+// The culprit of each case. Cornered twice with evidence, they confess, so the case can always be cracked.
+const CONFESSIONS = {
+  E007: [
+    'Okay, okay. You got me, Michael. I downloaded the client list and the price plan at 2 AM and mailed them out as photos.zip. PaperPlex offered me a job. I panicked about my future here.',
+    'There it is. Do not even look at me, Michael. Just do not.',
+  ],
+  E011: [
+    'Fine. It was me. I copied the supplier costs to my USB stick and printed the rest after Erin left. Creed Bratton needed a retirement plan.',
+    'Nobody ever checks the annex. Except, apparently, Michael.',
+  ],
+};
+// Topics that confront a person with real evidence, not small talk
+const EVIDENCE = new Set(['rival', 'usb', 'print', 'login', 'email', 'files']);
+const topicOf = (lines, text) => TOPICS.find(([name, words]) => lines[name] && words.test(text))?.[0] ?? 'other';
+
+// When the culprit has no line for a question, they cover it up with an alibi their own log contradicts.
+const COVER_UP = ['calm', 'Honestly? I was home asleep by eleven that night, phone off. Ask anyone. Next question.', 'Evasive', 'Say it with a straight face. The logs will not come up.'];
+// When an innocent person has no line, they give an honest best guess.
+const NO_IDEA = ['cooperative', 'Honestly, no idea about that one. Check the logs, or ask Pam, she sees everything that goes through IT.', 'Consistent', 'I hope that helped more than it sounded.'];
+
+/**
+ * A scripted reply from a person at the door. history is the talk so far ({ role, text }).
+ * The culprit lies and dodges, but once two questions have confronted them with evidence, they confess.
+ */
+export function scriptedAnswer(employeeId, question, history = []) {
   const lines = SUSPECTS[employeeId] ?? {};
-  const topic = TOPICS.find(([name, words]) => lines[name] && words.test(question))?.[0] ?? 'other';
-  const [mood, answer, answer_check, thought] = lines[topic] ?? QUIET;
+  const topic = topicOf(lines, question);
+  const confession = CONFESSIONS[employeeId];
+  if (confession && EVIDENCE.has(topic)) {
+    const earlier = history.filter((l) => l.role === 'investigator' && EVIDENCE.has(topicOf(lines, l.text ?? ''))).length;
+    if (earlier >= 1) {
+      return { answer: confession[0], mood: 'nervous', source: 'scripted', answer_check: 'Consistent', thought: confession[1] };
+    }
+  }
+  const fallback = confession ? COVER_UP : NO_IDEA;
+  const [mood, answer, answer_check, thought] = lines[topic] ?? (SUSPECTS[employeeId] ? fallback : QUIET);
+  let check = answer_check ?? inferAnswerCheck(mood, answer);
+  if (confession && check === 'Consistent') check = 'Evasive'; // a culprit's cover story never matches the logs
   return {
     answer,
     mood,
     source: 'scripted',
-    answer_check: answer_check ?? inferAnswerCheck(mood, answer),
+    answer_check: check,
     thought: thought ?? defaultThought(employeeId, mood),
   };
 }

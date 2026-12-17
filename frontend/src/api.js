@@ -108,7 +108,7 @@ const liveClient = {
     try {
       return await request(`${BASE}/api/cases/${encodeURIComponent(id)}/interrogate`, { method: 'POST', body, timeout: ANSWER_TIMEOUT });
     } catch (error) {
-      if (isMissing(error)) return scriptedAnswer(body.employee_id, body.question);
+      if (isMissing(error)) return scriptedAnswer(body.employee_id, body.question, body.history);
       throw error;
     }
   },
@@ -246,9 +246,9 @@ const demoClient = {
     return { status: 'deleted', comment_id: commentId };
   },
   story: () => mock('story'),
-  interrogate: async (id, { employee_id, question }) => {
+  interrogate: async (id, { employee_id, question, history }) => {
     await new Promise((resolve) => { setTimeout(resolve, 500); }); // a short pause feels like a person
-    return scriptedAnswer(employee_id, question);
+    return scriptedAnswer(employee_id, question, history);
   },
   officeThoughts: async (id) => demoOfficeThoughts(id),
   accuse: async (id, call) => {
