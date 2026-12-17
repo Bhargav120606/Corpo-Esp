@@ -198,3 +198,41 @@
   .camps { grid-template-columns: minmax(0, 1fr); height: auto; }
   .camp-list { border-right: 0; border-bottom: var(--border); }
 }
+
+/* Terminal */
+.term { height: 100%; overflow-y: auto; padding: 14px 18px; color: var(--paper); background: #12142b; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.term-typed, .term form { color: var(--yellow); }
+.term-bad { color: #ff9d8c; }
+.term form { display: flex; gap: 10px; }
+.term form[hidden] { display: none; }
+.term input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; color: var(--paper); background: none; caret-color: var(--yellow); }
+
+/* Notepad */
+.note { display: grid; grid-template-columns: minmax(0, 1fr) 310px; min-height: 100%; }
+.note-page { padding: 18px 22px; background: var(--panel) repeating-linear-gradient(transparent 0 31px, var(--paper-dot) 31px 32px); line-height: 32px; }
+.note-page h2 { font-size: 17px; line-height: 32px; }
+.note-page ul { margin-bottom: 16px; }
+.note-page .check { align-items: flex-start; }
+.note-page .check input { flex: none; margin: 7px 0 0; accent-color: var(--blue); }
+.note-call { padding: 16px; color: var(--paper); background: var(--ink); }
+@container app (max-width: 760px) { .note { grid-template-columns: minmax(0, 1fr); } }
+
+/* Start-up */
+.boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; color: var(--paper); background: var(--ink); cursor: pointer; }
+.boot-inner { display: grid; gap: 24px; width: min(620px, 100%); }
+.boot h1 { font-size: 34px; color: var(--yellow); }
+.boot li { visibility: hidden; font-size: 18px; line-height: 1.7; }
+.boot li.on { visibility: visible; }
+.boot-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 30px; padding: 4px; border: 2px solid var(--paper); }
+.boot-bar i.on { background: var(--yellow); }
+.boot .link-button { justify-self: start; }
+.boot :focus-visible { outline-color: var(--yellow); }
+
+/* Demo guide */
+.guide { position: absolute; z-index: 95000; right: 16px; top: 16px; width: min(340px, calc(100% - 32px)); display: grid; gap: 14px; padding: 14px 16px; background: var(--yellow-soft); border: var(--border); box-shadow: 5px 5px 0 rgb(0 0 0 / 45%); }
+.guide h2 { margin: 4px 0; }
+.guide-actions { display: flex; align-items: center; gap: 14px; }
+.guide-actions .button { padding: 5px 14px; }
+[data-guided] { outline: 4px solid var(--yellow) !important; outline-offset: 4px !important; animation: guided 1s steps(2) infinite; }
+@keyframes guided { 50% { outline-color: var(--critical); } }
+@media (max-width: 700px) { .guide { top: auto; bottom: 10px; } }

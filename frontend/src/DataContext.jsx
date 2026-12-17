@@ -145,9 +145,11 @@ export function DataProvider({ children }) {
     }
   }, [client, recheck]);
 
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
+
   const value = useMemo(
-    () => ({ mode, forceDemo, setForceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout, campaigns, loadCampaigns, quarantine }),
-    [mode, forceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout, campaigns, loadCampaigns, quarantine],
+    () => ({ mode, forceDemo, setForceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout, campaigns, loadCampaigns, quarantine, refresh }),
+    [mode, forceDemo, client, version, recheck, run, runAnalysis, auth, submitters, login, register, logout, campaigns, loadCampaigns, quarantine, refresh],
   );
   return <DataContext value={value}>{children}</DataContext>;
 }
