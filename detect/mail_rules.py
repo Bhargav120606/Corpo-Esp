@@ -417,3 +417,176 @@ def check_sensitive_ask(subject: str, body_snippet: str, attachment_name: str = 
         weight=0.16,
         detail=f"Requests sensitive action or file ({', '.join(hits[:3])})",
     )
+
+
+def _build_domain_dates(dataset: LogDataset) -> dict[str, str]:
+    if dataset.domains.empty:
+        return {}
+    dates: dict[str, str] = {}
+    for _, row in dataset.domains.iterrows():
+        dom = extract_domain(row.get("domain", ""))
+        reg = str(row.get("registered_date", "")).strip()
+        if dom and reg:
+            dates[dom] = reg
+    return dates
+
+
+def _resolve_email_fields(
+    row: pd.Series,
+    meta_by_id: dict[str, dict[str, str]],
+    emp_by_id: dict[str, dict[str, str]],
+) -> dict[str, str]:
+    event_id = str(row.get("event_id", "")).strip()
+    meta = meta_by_id.get(event_id, {})
+    direction = str(row.get("direction", "")).strip().lower()
+    emp_id = str(row.get("employee_id", "")).strip()
+    snippet = str(row.get("body_snippet", "") or "")
+
+    from_addr = str(meta.get("from_address", "")).strip().lower()
+    if not from_addr:
+        if direction == "outbound" and emp_id in emp_by_id:
+            from_addr = f"{emp_by_id[emp_id]['expected_local']}@{COMPANY_DOMAIN}"
+        else:
+            from_addr = _parse_sender_from_snippet(snippet)
+
+    return {
+        "event_id": event_id,
+        "timestamp": str(row.get("timestamp", "")),
+        "employee_id": emp_id,
+        "direction": direction,
+        "to_address": str(row.get("to_address", "") or "").strip().lower(),
+        "subject": str(row.get("subject", "") or ""),
+        "body_snippet": snippet,
+        "attachment_name": str(row.get("attachment_name", "") or ""),
+        "from_address": from_addr,
+        "display_name": str(meta.get("display_name", "") or "").strip(),
+        "reply_to": str(meta.get("reply_to", "") or "").strip().lower(),
+        "link_text": str(meta.get("link_text", "") or "").strip(),
+        "link_url": str(meta.get("link_url", "") or "").strip(),
+        "spf": str(meta.get("spf", "") or "").strip().lower(),
+        "dkim": str(meta.get("dkim", "") or "").strip().lower(),
+    }
+
+
+def classify_verdict(risk: float, signals: list[MailSignal]) -> str:
+    """Map blended risk score and triggered signals to safe, suspicious, phishing, or impersonation."""
+    if risk < 0.4:
+        return "safe"
+    names = {s.name for s in signals}
+    if risk < 0.7:
+        if "display_name_mismatch" in names and "lookalike_domain" in names:
+            return "impersonation"
+        if {"lookalike_domain", "link_mismatch", "auth_fail"} <= names:
+            return "phishing"
+        return "suspicious"
+    if "display_name_mismatch" in names and "link_mismatch" not in names:
+        return "impersonation"
+    if "link_mismatch" in names or "auth_fail" in names or "lookalike_domain" in names:
+        return "phishing"
+    if "display_name_mismatch" in names:
+        return "impersonation"
+    return "suspicious"
+
+
+def score_email_rules(
+    fields: dict[str, str],
+    *,
+    trusted_domains: set[str],
+    directory: dict[str, dict[str, str]],
+    domain_dates: dict[str, str],
+    first_seen_by_domain: dict[str, str],
+) -> tuple[float, list[MailSignal]]:
+    """Compute transparent rule risk and signal list for one resolved email."""
+    direction = fields["direction"]
+    sender_domain = extract_domain(fields["from_address"])
+    email_day = str(fields["timestamp"])[:10]
+
+    # Outbound messages from the company's own domain are not inbound phishing/impersonation lures.
+    if direction == "outbound" and sender_domain == COMPANY_DOMAIN:
+        return 0.0, []
+
+    signals: list[MailSignal] = []
+
+    lookalike = check_lookalike_domain(sender_domain, trusted_domains)
+    if lookalike is not None:
+        signals.append(lookalike)
+
+    display_sig = check_display_name_mismatch(fields["display_name"], fields["from_address"], directory)
+    if display_sig is not None:
+        signals.append(display_sig)
+
+    reply_sig = check_reply_to_mismatch(fields["reply_to"], sender_domain)
+    if reply_sig is not None:
+        signals.append(reply_sig)
+
+    link_sig = check_link_mismatch(fields["link_text"], fields["link_url"])
+    if link_sig is not None:
+        signals.append(link_sig)
+
+    auth_sig = check_auth_fail(fields["spf"], fields["dkim"])
+    if auth_sig is not None:
+        signals.append(auth_sig)
+
+    # Only add low-weight context signals when untrusted or paired with stronger indicators,
+    # while still keeping standalone urgency_language visible at 0.10.
+    urgency_sig = check_urgency_language(fields["subject"], fields["body_snippet"])
+    if urgency_sig is not None:
+        signals.append(urgency_sig)
+
+    first_sig = check_first_time_sender(
+        sender_domain,
+        trusted_domains,
+        first_seen_by_domain.get(sender_domain, ""),
+        email_day,
+    )
+    if first_sig is not None:
+        signals.append(first_sig)
+
+    young_sig = check_young_domain(sender_domain, email_day, domain_dates)
+    if young_sig is not None:
+        signals.append(young_sig)
+
+    # Sensitive ask only fires on inbound messages from untrusted domains or with spoof/auth signals.
+    if sender_domain not in trusted_domains or lookalike or display_sig or auth_sig or link_sig:
+        sens_sig = check_sensitive_ask(fields["subject"], fields["body_snippet"], fields["attachment_name"])
+        if sens_sig is not None:
+            signals.append(sens_sig)
+
+    rule_risk = round(min(1.0, sum(s.weight for s in signals)), 4)
+    return rule_risk, signals
+
+
+def prepare_mail_context(dataset: LogDataset) -> dict[str, Any]:
+    """Precompute lookups and resolved email rows for rule and ML scoring."""
+    trusted_domains = build_trusted_domains(dataset)
+    directory = build_employee_directory(dataset)
+    emp_by_id = {info["employee_id"]: info for info in directory.values()}
+    domain_dates = _build_domain_dates(dataset)
+
+    meta_by_id: dict[str, dict[str, str]] = {}
+    if not dataset.email_meta.empty:
+        for _, row in dataset.email_meta.iterrows():
+            eid = str(row.get("event_id", "")).strip()
+            if eid:
+                meta_by_id[eid] = {col: str(row.get(col, "")).strip() for col in dataset.email_meta.columns}
+
+    resolved_rows: list[dict[str, str]] = []
+    first_seen_by_domain: dict[str, str] = {}
+    if not dataset.emails.empty:
+        for _, row in dataset.emails.iterrows():
+            fields = _resolve_email_fields(row, meta_by_id, emp_by_id)
+            resolved_rows.append(fields)
+            dom = extract_domain(fields["from_address"])
+            day = str(fields["timestamp"])[:10]
+            if dom and day:
+                prev = first_seen_by_domain.get(dom)
+                if prev is None or day < prev:
+                    first_seen_by_domain[dom] = day
+
+    return {
+        "trusted_domains": trusted_domains,
+        "directory": directory,
+        "domain_dates": domain_dates,
+        "first_seen_by_domain": first_seen_by_domain,
+        "resolved_rows": resolved_rows,
+    }
