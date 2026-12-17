@@ -59,6 +59,7 @@ const PORTRAIT_OVERRIDES = {
   E002: { skin: '#ecc9a0', hair: '#7a4d2b', hairHi: '#9e6a40', style: 4, shirt: '#e0ad2b', jacket: '', tie: '#4a3525', glasses: true },
   E003: { skin: '#ecc9a0', hair: '#5a3a24', hairHi: '#7e5438', style: 1, shirt: '#d7e6f7', jacket: '', tie: '#2d3a70', glasses: false },
   E007: { skin: '#e8c49a', hair: '#1d1f36', hairHi: '#383b5c', style: 1, shirt: '#f4f1e6', jacket: '#2d3352', tie: '#3b45c9', glasses: false },
+  E008: { skin: '#e6b98e', hair: '#33241f', hairHi: '#5a4036', style: 2, shirt: '#f4f1e6', jacket: '#4a5f7a', tie: '', glasses: false },
   E009: { skin: '#c48f60', hair: '#1d1f36', hairHi: '#383b5c', style: 0, shirt: '#d6e3da', jacket: '#3b4a5e', tie: '#2f6d49', glasses: true },
   E010: { skin: '#f0d2af', hair: '#e5bc4f', hairHi: '#f5db82', style: 3, shirt: '#f4f1e6', jacket: '#6f7c9c', tie: '', glasses: false },
   E011: { skin: '#e8c49a', hair: '#b8b2a6', hairHi: '#d8d2c7', style: 5, shirt: '#e6dfd3', jacket: '#4a433d', tie: '#6b4426', glasses: false },
