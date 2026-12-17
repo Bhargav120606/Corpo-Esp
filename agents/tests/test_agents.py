@@ -92,7 +92,8 @@ def test_guilty_evasive_changes_on_detail_and_confesses_after_two_hits() -> None
     # Generic question -> deflects calmly
     generic = answer("E007", "How was your week?", [], data_dir=SAMPLE_DIR)
     assert generic["mood"] == "calm"
-    assert "don't recall" in generic["answer"].lower()
+    assert "don't recall" not in generic["answer"].lower()
+    assert "asleep" in generic["answer"].lower()  # a cover story the 02:10 log contradicts
 
     # Single matching detail -> partial nervous admission
     detail_q = "Why did you download clients_2026.xlsx at 2 AM?"
@@ -575,3 +576,69 @@ def test_confessional_thought_answer_with_meta_and_get_office_thoughts() -> None
 
     gen_world = get_world(GENERATED_DIR, session_id="thoughts-test")
     assert gen_world._chatter_seeded is True
+
+
+def test_caught_guilty_suspect_cover_up_is_a_catchable_alibi_flagged_evasive() -> None:
+    # Arrange: Ryan (guilty) has a 02:10 download in his log
+    world = get_world(SAMPLE_DIR, session_id="cover-up")
+
+    # Act: a question he has no log answer for
+    meta = answer_with_meta("E007", "Where were you on Thursday night?", [], data_dir=SAMPLE_DIR, session_id="cover-up")
+
+    # Assert: no "I don't recall", a night alibi his log contradicts, and the badge does not call it consistent
+    text = meta["answer"].lower()
+    assert "don't recall" not in text
+    assert "asleep" in text
+    assert meta["answer_check"] == "evasive"
+    assert world.get_agent("E007").caught is False
+
+
+def test_caught_guilty_suspect_confesses_after_two_confrontations_even_if_the_llm_denies() -> None:
+    # Arrange: an LLM that keeps denying everything
+    world = get_world(SAMPLE_DIR, session_id="caught")
+    agent = world.get_agent("E007")
+    deny = lambda **_: ("I never touched any of that.", "calm")  # noqa: E731
+
+    # Act: Michael cites two separate real log details
+    first = agent.respond("Why did you download clients_2026.xlsx at 2 AM?", [], llm_fn=deny)
+    second = agent.respond("Explain the USB copy on USB-9911.", [], llm_fn=deny)
+
+    # Assert: one confrontation is not enough, the second one breaks him and he names the evidence
+    assert first["answer"] == "I never touched any of that."
+    assert agent.caught is True
+    assert second["source"] == "scripted"
+    assert second["mood"] == "nervous"
+    assert "you got me" in second["answer"].lower()
+    assert "clients_2026.xlsx" in second["answer"] or "02:10" in second["answer"]
+    assert "You are CAUGHT" in agent.build_prompt()
+
+
+def test_caught_guilty_suspect_keeps_an_llm_confession_that_names_the_evidence() -> None:
+    # Arrange: an LLM that confesses in its own words, naming the file
+    agent = get_world(SAMPLE_DIR, session_id="own-words").get_agent("E007")
+    words = lambda **_: ("Fine. I took clients_2026.xlsx because PaperPlex offered me a job.", "nervous")  # noqa: E731
+
+    # Act: two separate confrontations with real log details
+    agent.respond("Why did you download clients_2026.xlsx at 2 AM?", [], llm_fn=words)
+    reply = agent.respond("Explain the USB copy on USB-9911.", [], llm_fn=words)
+
+    # Assert: once caught, a real confession from the model is kept as it is
+    assert agent.caught is True
+    assert reply == {"answer": "Fine. I took clients_2026.xlsx because PaperPlex offered me a job.", "mood": "nervous", "source": "llm"}
+
+
+def test_caught_innocent_suspects_never_break_and_are_told_not_to_invent_alibis() -> None:
+    # Arrange
+    world = get_world(SAMPLE_DIR, session_id="innocent")
+
+    # Act: grill the innocent ones with their own log details
+    for eid in ("E001", "E002"):
+        for q in ("Why did you download clients_2026.xlsx at 2 AM?", "Explain the USB copy on USB-9911.", "Why the email?"):
+            answer(eid, q, [], data_dir=SAMPLE_DIR, session_id="innocent")
+
+    # Assert
+    for eid in ("E001", "E002"):
+        agent = world.get_agent(eid)
+        assert agent.caught is False
+        assert "Never invent an alibi" in agent.build_prompt()
+        assert "You are CAUGHT" not in agent.build_prompt()

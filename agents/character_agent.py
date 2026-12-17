@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -16,7 +17,7 @@ from agents.logs import (
     load_employee_info,
 )
 from agents.office_personas import OfficeProfile, get_office_profile
-from agents.scripted import _question_matches_events, generate_scripted_reply
+from agents.scripted import _question_matches_events, generate_scripted_reply, scripted_confession
 
 MAX_RUMORS = 5
 
@@ -60,6 +61,26 @@ _PRESSURE_KEYWORDS = (
 )
 
 _ADMITTING_STANCES = {"guilty_evasive", "guilty_excuse", "innocent_defensive"}
+
+# The culprit always gets caught: once Michael has confronted them with real log details this many times, they confess.
+GUILTY_STANCES = {"guilty_evasive", "guilty_excuse"}
+CRACK_CONFRONTATIONS = 2
+
+COVER_UP_RULE = (
+    "- You are hiding what you did. When Michael asks something you cannot or will not answer, never say "
+    "'I don't recall': cover it up with a confident, specific alibi (where you were, what you were doing, who you were with). "
+    "Your alibi is a lie that your activity log contradicts, so a careful investigator can catch it. "
+    "Do not confess until Michael confronts you with real log details."
+)
+CAUGHT_RULE = (
+    "- You are CAUGHT. Michael has confronted you with real log details: {facts}. Stop denying. "
+    "Confess in your own words what you did, naming at least one real file, recipient, device, or time from your log, "
+    "and give your in-character reason. You may sound ashamed, panicked, or bitter, but do not deny it again."
+)
+HONEST_RULE = (
+    "- You have nothing to hide. If you do not know something, give your honest best guess or point Michael to who "
+    "would know. Never invent an alibi that conflicts with your own activity log."
+)
 
 VALID_ANSWER_CHECKS = ("consistent", "nervous_partial", "evasive", "defensive")
 
@@ -158,6 +179,7 @@ class CharacterAgent:
     admitted_facts: List[str] = field(default_factory=list)
     heard_rumors: List[str] = field(default_factory=list)
     turns_seen: int = 0
+    confrontations: int = 0  # questions that cited a real detail from their log
     last_matched_count: int = 0
     phishing_context: Dict[str, Any] = field(default_factory=dict)
 
@@ -217,6 +239,8 @@ class CharacterAgent:
         matched = _question_matches_events(question, self.events)
         self.turns_seen += 1
         self.last_matched_count = len(matched)
+        if matched:
+            self.confrontations += 1
 
         q_lower = question.lower()
         delta = 5
@@ -245,6 +269,21 @@ class CharacterAgent:
                 return "cooperative"
             return "angry"
         return "cooperative"
+
+    @property
+    def caught(self) -> bool:
+        """True once a guilty suspect has been confronted with real log details often enough to break."""
+        return self.stance in GUILTY_STANCES and self.confrontations >= CRACK_CONFRONTATIONS
+
+    def _confesses(self, reply_text: str) -> bool:
+        """True when a reply names at least one detail from the facts Michael confronted them with."""
+        text = reply_text.lower()
+        for fact in self.admitted_facts:
+            stamp, _, description = fact.partition(": ")
+            details = [stamp.split(" ")[-1]] + [w for w in re.findall(r"[\w.@-]{5,}", description.lower()) if any(c in w for c in ".@_-0123456789")]
+            if any(d and d.lower() in text for d in details):
+                return True
+        return False
 
     def build_prompt(self) -> str:
         """Build the system prompt scoped strictly to this employee's persona, state, and logs."""
@@ -305,6 +344,12 @@ class CharacterAgent:
                 "- Format your response with first line `MOOD: <calm|nervous|angry|cooperative>`, second line your in-character reply.",
             ]
         )
+        if self.caught:
+            parts.append(CAUGHT_RULE.format(facts="; ".join(self.admitted_facts)))
+        elif self.stance in GUILTY_STANCES:
+            parts.append(COVER_UP_RULE)
+        else:
+            parts.append(HONEST_RULE)
         return "\n".join(parts)
 
     def respond(
@@ -327,13 +372,21 @@ class CharacterAgent:
             history=history,
             default_mood=self.mood,
         )
+        name = self.employee_info.get("name") or self.employee_id
         if llm_result is not None:
             reply_text, mood = llm_result
+            if self.caught and not self._confesses(reply_text):
+                # The model kept denying after being caught: the culprit must break, so confess from the log.
+                self.mood = "nervous"
+                return {"answer": scripted_confession(name, self.stance, self.admitted_facts), "mood": self.mood, "source": "scripted"}
             if mood in VALID_MOODS:
-                self.mood = mood
+                self.mood = "nervous" if self.caught else mood
             return {"answer": reply_text, "mood": self.mood, "source": "llm"}
 
-        name = self.employee_info.get("name") or self.employee_id
+        if self.caught:
+            self.mood = "nervous"
+            return {"answer": scripted_confession(name, self.stance, self.admitted_facts), "mood": self.mood, "source": "scripted"}
+
         scripted_kwargs: Dict[str, Any] = {
             "name": name,
             "stance": self.stance,
@@ -439,6 +492,11 @@ class CharacterAgent:
             mood=reply["mood"],
             matched_count=self.last_matched_count,
         )
+        if self.caught:
+            answer_check = "consistent"  # the confession now matches the logs
+        elif self.stance in GUILTY_STANCES and answer_check == "consistent":
+            # A guilty cover-up story never matches the logs.
+            answer_check = "nervous_partial" if self.last_matched_count else "evasive"
         return {
             "answer": reply["answer"],
             "mood": reply["mood"],

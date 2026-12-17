@@ -149,6 +149,29 @@ def _extract_question_topic(question: str) -> str:
     return " ".join(words[:3])
 
 
+def _alibi(events: List[EmployeeEvent]) -> str:
+    """A confident cover story that the suspect's own log contradicts, so it can be caught."""
+    def hour(ev: EmployeeEvent) -> int:
+        try:
+            return int(str(ev.time).split(":")[0])
+        except ValueError:
+            return 12
+    if any(hour(ev) < 6 or hour(ev) >= 22 for ev in events):
+        return "I was home asleep by eleven that night, my phone was even off"
+    return "I was out on a client call most of that day, nowhere near my desk"
+
+
+def scripted_confession(name: str, stance: str, admitted_facts: List[str]) -> str:
+    """The culprit breaks: they own up to the log details Michael showed them, with their reason."""
+    facts = "; and ".join(f"on {fact}" for fact in admitted_facts[:2]) or "what the logs show"
+    reason = (
+        "I panicked about my future here and made a terrible call."
+        if stance == "guilty_evasive"
+        else "I told myself it was a backup. It wasn't. I'm sorry."
+    )
+    return _clamp_words(f"Okay, okay. You got me, Michael. It was me: {facts}. {reason}")
+
+
 def _short_event(ev: EmployeeEvent) -> str:
     return f"{ev.date} at {ev.time} ({ev.description})"
 
@@ -280,15 +303,15 @@ def generate_scripted_reply(
         if has_topic:
             return (
                 _with_quirk(
-                    f"Whoa, why are you checking my desk logs? Look, I'm {name}, I don't recall doing anything shady, "
-                    "so ask me something specific with an exact file or timestamp.",
+                    f"Whoa, why are you checking my desk logs? Look, I'm {name}, and {_alibi(events)}. "
+                    "Ask anyone.",
                     office_quirk,
                 ),
                 "calm",
             )
         return (
             _with_quirk(
-                f"Wait, {topic_hint}? Look, I don't recall anything shady around {topic_hint}, I was just keeping busy at my desk.",
+                f"Wait, {topic_hint}? Nothing shady there. Honestly, {_alibi(events)}.",
                 office_quirk,
             ),
             "calm",
@@ -316,7 +339,7 @@ def generate_scripted_reply(
             )
         return (
             _with_quirk(
-                f"About {topic_hint}, that was just routine work prep when my laptop lagged, nothing to hide there.",
+                f"About {topic_hint}, nothing to hide there. {_alibi(events).capitalize()}, so it can't have been me.",
                 office_quirk,
             ),
             "calm",
