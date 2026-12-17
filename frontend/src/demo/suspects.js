@@ -111,12 +111,18 @@ export function getCharacterProfile(employeeId, storyCharacters = []) {
 export function getEmployeeBadge(employeeId, person = {}) {
   const meta = EMPLOYEE_DIRECTORY[employeeId] ?? OFFICE_COWORKERS.find((x) => x.employee_id === employeeId) ?? {};
   const status = meta.status ?? 'active';
+  const fullName = person.name || meta.name || employeeId;
+  const parts = fullName.toLowerCase().trim().split(/\s+/);
+  const emailLocal = parts.length >= 2 ? `${parts[0]}.${parts[parts.length - 1]}` : parts[0];
   return {
     employee_id: employeeId,
-    name: person.name || meta.name || employeeId,
+    badgeNo: `DM-${employeeId}`,
+    name: fullName,
+    email: `${emailLocal}@dundermifflin.example`,
     department: meta.department || 'Scranton Branch',
     role: (person.isLead && meta.role) ? meta.role : (person.role || meta.role || 'Staff'),
     device_id: meta.device_id || `D${employeeId.slice(1)}`,
+    supervisor: 'Michael Scott',
     status: status === 'resigned' ? 'RESIGNED' : 'ACTIVE',
     resigned: status === 'resigned',
     resignation_date: meta.resignation_date || '',

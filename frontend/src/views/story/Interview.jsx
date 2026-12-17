@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
-import { Mascot, StandingSprite } from '../../components/Mascot.jsx';
 import { Empty, Resource } from '../../components/States.jsx';
 import { useData, useResource } from '../../DataContext.jsx';
 import { defaultThought, getCharacterProfile, getEmployeeBadge, inferAnswerCheck, OFFICE_COWORKERS } from '../../demo/suspects.js';
@@ -240,45 +239,38 @@ function Room({ c, person, cast, flagged }) {
 
       <aside className="door-right" aria-label="Character confessional stage and cast switcher">
         <div className="confessional-stage">
-          <div className="confessional-blinds" aria-hidden="true" />
           <div className="confessional-actors">
-            <div className="confessional-subject">
-              <Avatar id={id} mood={mood} size={216} detailed className="door-portrait" />
-              <div className="confessional-sprite-wrap">
-                <StandingSprite id={id} size={78} />
-                <span className={`mood mood-${mood}`}>
-                  <i aria-hidden="true">{MOOD_GLYPHS[mood] ?? '●'}</i>
-                  <span>Mood: {mood}</span>
-                </span>
-                <div className="mascot-badge">
-                  <Mascot size={50} facing="side" />
-                  <span>Michael</span>
-                  <small>Lead</small>
-                </div>
-              </div>
-            </div>
+            <Avatar id={id} mood={mood} size={216} detailed className="door-portrait" />
 
             <article className="id-card" aria-label={`Employee ID card for ${badge.name}`}>
+              <div className="id-card-lanyard" aria-hidden="true">
+                <span className="id-card-slot" />
+              </div>
               <header className="id-card-head">
-                <span className="id-card-org">DUNDER MIFFLIN</span>
+                <div className="id-card-brand">
+                  <strong>DUNDER MIFFLIN</strong>
+                  <small>PAPER COMPANY INC.</small>
+                </div>
                 <span className={`id-card-status ${badge.resigned ? 'is-resigned' : ''}`}>{badge.status}</span>
               </header>
               <div className="id-card-body">
-                <Avatar id={id} size={52} className="id-card-photo" />
+                <Avatar id={id} size={56} className="id-card-photo" />
                 <div className="id-card-title">
                   <strong>{badge.name}</strong>
-                  <span>ID: {badge.employee_id}</span>
+                  <span className="id-card-num">BADGE {badge.badgeNo}</span>
+                  <span className="id-card-email">{badge.email}</span>
                 </div>
               </div>
               <dl className="id-card-grid">
-                <div><dt>Dept</dt><dd>{badge.department}</dd></div>
-                <div><dt>Desk</dt><dd>{badge.device_id}</dd></div>
-                <div><dt>Role</dt><dd>{badge.role}</dd></div>
-                <div><dt>Access</dt><dd>{badge.clearance}</dd></div>
+                <div className="id-span-2"><dt>Title</dt><dd>{badge.role}</dd></div>
+                <div><dt>Department</dt><dd>{badge.department}</dd></div>
+                <div><dt>Workstation</dt><dd>{badge.device_id}</dd></div>
+                <div><dt>Clearance</dt><dd>{badge.clearance}</dd></div>
+                <div><dt>Supervisor</dt><dd>{badge.supervisor}</dd></div>
               </dl>
               <footer className="id-card-foot">
                 <span className="id-barcode" aria-hidden="true" />
-                <small>SCRANTON {badge.resigned ? `LEFT ${badge.resignation_date}` : 'STAFF'}</small>
+                <small>{badge.resigned ? `LEFT ${badge.resignation_date}` : 'SCRANTON, PA'}</small>
               </footer>
             </article>
           </div>
@@ -287,6 +279,10 @@ function Room({ c, person, cast, flagged }) {
             <div className="confessional-name">
               <h2>{person.name}</h2>
               <span className="confessional-id">{id}{person.role ? `, ${person.role}` : ''}</span>
+              <span className={`mood mood-${mood}`}>
+                <i aria-hidden="true">{MOOD_GLYPHS[mood] ?? '●'}</i>
+                <span>Mood: {mood}</span>
+              </span>
             </div>
             {profile.bio && <p className="confessional-bio">{profile.bio}</p>}
           </div>
