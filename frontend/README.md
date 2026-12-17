@@ -63,7 +63,7 @@ The "Demo guide" button opens the same steps one by one.
 | `src/story/pixel/cast.js` | Draws the office cast from each job. Names and jobs are a copy of `employees.csv` |
 | `scripts/mock-mail.mjs` | The demo emails and campaigns. Run `npm run mock` after a change |
 
-If the API has no mail or campaign endpoints yet, those apps show an empty list. In demo mode a quarantine lasts until the page is reloaded. A live quarantine is saved by the server, so clear `output/quarantine.json` before you give the demo again.
+If the API has no mail or campaign endpoints yet, those apps show an empty list. In demo mode a quarantine lasts until the page is reloaded. A live quarantine is saved by the server in two files. To give the demo again, delete `output/quarantine.json`, then set `quarantined` back to `false` in `output/campaigns.json` or build that file again.
 
 ## Story mode
 
