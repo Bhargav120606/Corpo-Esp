@@ -234,18 +234,18 @@ function Room({ c, person, cast, flagged }) {
           <div className="confessional-blinds" aria-hidden="true" />
           <div className="confessional-actors">
             <div className="confessional-subject">
-              <Avatar id={id} mood={mood} size={136} className="door-portrait" />
+              <Avatar id={id} mood={mood} size={216} detailed className="door-portrait" />
               <div className="confessional-sprite-wrap">
                 <StandingSprite id={id} size={78} />
                 <span className={`mood mood-${mood}`}>
                   <i aria-hidden="true">{MOOD_GLYPHS[mood] ?? '●'}</i>
                   <span>Mood: {mood}</span>
                 </span>
+                <div className="mascot-badge">
+                  <Mascot size={52} facing="side" />
+                  <span>You</span>
+                </div>
               </div>
-            </div>
-            <div className="mascot-badge">
-              <Mascot size={56} facing="side" />
-              <span>You (Investigator)</span>
             </div>
           </div>
 

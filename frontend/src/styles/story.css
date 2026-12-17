@@ -255,11 +255,11 @@
 
 .door-right { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-height: 0; overflow-y: auto; }
 .confessional-stage { position: relative; display: grid; gap: 12px; padding: 16px; color: var(--ink); background: #fdeeb0 repeating-linear-gradient(90deg, transparent 0 94px, #f3dd8e 94px 96px); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
-.confessional-blinds { position: absolute; inset: 12px 14px auto auto; width: min(56%, 290px); height: 142px; background: repeating-linear-gradient(180deg, #fff9e0 0 6px, #f3dd8e 6px 10px); border: 3px solid #c9a046; pointer-events: none; }
-.confessional-actors { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.confessional-subject { display: flex; align-items: flex-end; gap: 14px; }
-.door-portrait { border-width: 3px; border-color: var(--ink); box-shadow: 4px 4px 0 rgb(27 29 58 / 35%); }
-.confessional-sprite-wrap { display: grid; gap: 8px; justify-items: start; }
+.confessional-blinds { position: absolute; inset: 12px 14px auto auto; width: min(60%, 340px); height: 220px; background: repeating-linear-gradient(180deg, #fff9e0 0 6px, #f3dd8e 6px 10px); border: 3px solid #c9a046; pointer-events: none; }
+.confessional-actors { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.confessional-subject { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; width: 100%; }
+.door-portrait { width: clamp(180px, 40%, 240px) !important; height: auto !important; border-width: 3px; border-color: var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.confessional-sprite-wrap { display: grid; gap: 8px; justify-items: start; align-content: end; }
 .mood { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; font-weight: 700; font-size: 14px; text-transform: capitalize; color: var(--ink); background: #c5daf8; border: 2px solid var(--ink); }
 .mood i { font-style: normal; }
 .mood-nervous { background: var(--yellow); }

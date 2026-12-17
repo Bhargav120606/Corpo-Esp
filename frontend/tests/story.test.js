@@ -6,7 +6,7 @@ import { createClient } from '../src/api.js';
 import { scoreCall } from '../src/demo/scoring.js';
 import { demoOfficeThoughts, OFFICE_COWORKERS, scriptedAnswer } from '../src/demo/suspects.js';
 import { CARD, clampTo, freeSpot, toggleString } from '../src/story/boardLayout.js';
-import { portrait } from '../src/story/pixel/people.js';
+import { detailedPortrait, portrait } from '../src/story/pixel/people.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../public/mock/${name}.json`, import.meta.url)));
 const cases = read('cases');
@@ -71,4 +71,5 @@ test('office coworkers answer at the door with answer_check and confessional tho
   const viaApi = await api.officeThoughts('CASE-002');
   assert.ok(viaApi.some((t) => t.employee_id === 'E002'));
   assert.equal(portrait('E002', 'nervous').cells.length, 32 * 32);
+  assert.equal(detailedPortrait('E002', 'nervous').cells.length, 72 * 92);
 });

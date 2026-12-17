@@ -104,8 +104,14 @@ const liveClient = {
   deleteComment: (id, commentId, token) =>
     request(`${BASE}/api/cases/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`, { method: 'DELETE', token }),
   story: () => request(`${BASE}/api/story`),
-  interrogate: (id, body) =>
-    request(`${BASE}/api/cases/${encodeURIComponent(id)}/interrogate`, { method: 'POST', body, timeout: ANSWER_TIMEOUT }),
+  interrogate: async (id, body) => {
+    try {
+      return await request(`${BASE}/api/cases/${encodeURIComponent(id)}/interrogate`, { method: 'POST', body, timeout: ANSWER_TIMEOUT });
+    } catch (error) {
+      if (isMissing(error)) return scriptedAnswer(body.employee_id, body.question);
+      throw error;
+    }
+  },
   officeThoughts: async (id) => {
     try {
       const data = await request(`${BASE}/api/agents/thoughts?case_id=${encodeURIComponent(id)}`);
