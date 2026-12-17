@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { Empty, Resource } from '../../components/States.jsx';
 import { useData, useResource } from '../../DataContext.jsx';
-import { defaultThought, getCharacterProfile, getEmployeeBadge, inferAnswerCheck, OFFICE_COWORKERS } from '../../demo/suspects.js';
+import { defaultThought, getCharacterProfile, getEmployeeBadge, inferAnswerCheck } from '../../demo/suspects.js';
 import { formatTime, headline } from '../../format.js';
+import { doorCast } from '../../story/doorCast.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import { useCase } from '../../story/useCase.js';
@@ -37,15 +38,7 @@ export default function Interview({ route }) {
         {(payload) => {
           if (!payload) return <Empty>No cases yet. Pick or generate a case first.</Empty>;
           const { c, flagged } = payload;
-          const leadIds = new Set(c.persons_of_interest.map((p) => p.employee_id).filter((eid) => eid !== 'E001'));
-          const cast = [
-            ...c.persons_of_interest
-              .filter((p) => p.employee_id !== 'E001')
-              .map((p) => ({ ...p, isLead: true, role: p.role || 'Case Lead' })),
-            ...OFFICE_COWORKERS
-              .filter((w) => !leadIds.has(w.employee_id) && w.employee_id !== 'E001')
-              .map((w) => ({ ...w, isLead: false })),
-          ].slice(0, 4);
+          const cast = doorCast(c);
           const person = cast.find((p) => p.employee_id === route.sub) ?? cast[0];
           return person
             ? <Room key={`${c.case_id}:${person.employee_id}`} c={c} person={person} cast={cast} flagged={flagged} />

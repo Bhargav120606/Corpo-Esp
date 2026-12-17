@@ -9,6 +9,7 @@ import { useNav } from '../../nav.js';
 import CallPanel from '../../story/CallPanel.jsx';
 import CallResult from '../../story/CallResult.jsx';
 import Corkboard from '../../story/Corkboard.jsx';
+import { doorCast } from '../../story/doorCast.js';
 import Locker from '../../story/Locker.jsx';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
@@ -79,11 +80,11 @@ function BoardTopBar({ cases, activeId, current, onPick }) {
               <strong>Michael Scott (E001)</strong>
             </div>
           </div>
-          {current.persons_of_interest.map((p) => (
+          {doorCast(current).map((p) => (
             <div key={p.employee_id} className="cast-card">
-              <Avatar id={p.employee_id} size={46} />
+              <Avatar id={p.employee_id} head />
               <div className="cast-info">
-                <span className="cast-role">{p.employee_id} ({percent(p.confidence)})</span>
+                <span className="cast-role">{p.employee_id} {p.isLead ? `(${percent(p.confidence)})` : 'Coworker'}</span>
                 <strong>{p.name}</strong>
                 <a className="cast-link" href={`#/interview/${encodeURIComponent(current.case_id)}/${encodeURIComponent(p.employee_id)}`}>
                   Talk at Door
@@ -112,7 +113,7 @@ function Desk({ c, flagged }) {
       rank: flagged.has(e.event_id) ? 0 : 1, // long live cases: put evidence from exact alerts first
     })).sort((a, b) => a.rank - b.rank);
     return [
-      ...c.persons_of_interest.map((p) => ({ key: `person:${p.employee_id}`, type: 'person', person: p.employee_id, title: p.name, text: p.employee_id })),
+      ...doorCast(c).map((p) => ({ key: `person:${p.employee_id}`, type: 'person', person: p.employee_id, title: p.name, text: p.isLead ? p.employee_id : `${p.employee_id}, coworker` })),
       ...(c.campaign_ids ?? []).map((id) => {
         const found = campaigns.data.find((x) => x.campaign_id === id);
         return {

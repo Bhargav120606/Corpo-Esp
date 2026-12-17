@@ -3,13 +3,16 @@ import { castSpec } from '../story/pixel/cast.js';
 import { toCanvas } from '../story/pixel/grid.js';
 import { detailedPortrait, portrait } from '../story/pixel/people.js';
 
-/** Pixel confessional portrait. Uses crisp 72x92 Office-style portrait when `detailed` or large. */
-export default function Avatar({ id, mood, size = 72, detailed = false, className = '' }) {
+const HEAD = { x: 12, y: 2, w: 48, h: 54 }; // the part of the 72x92 portrait that shows the face
+
+/** Pixel confessional portrait. Uses crisp 72x92 Office-style portrait when `detailed` or large. `head` shows only the face of that portrait, dot for dot. */
+export default function Avatar({ id, mood, size = 72, detailed = false, head = false, className = '' }) {
   const ref = useRef(null);
-  const useHiRes = detailed || size >= 96;
-  const w = useHiRes ? 72 : 32;
-  const h = useHiRes ? 92 : 32;
-  const cssHeight = useHiRes ? Math.round(size * (92 / 72)) : size;
+  const useHiRes = head || detailed || size >= 96;
+  const w = head ? HEAD.w : useHiRes ? 72 : 32;
+  const h = head ? HEAD.h : useHiRes ? 92 : 32;
+  const cssWidth = head ? HEAD.w : size;
+  const cssHeight = head ? HEAD.h : useHiRes ? Math.round(size * (92 / 72)) : size;
 
   useEffect(() => {
     const ctx = ref.current.getContext('2d');
@@ -17,8 +20,8 @@ export default function Avatar({ id, mood, size = 72, detailed = false, classNam
     const grid = useHiRes
       ? detailedPortrait(id, mood, castSpec(id))
       : portrait(id, mood, castSpec(id));
-    ctx.drawImage(toCanvas(grid), 0, 0);
-  }, [id, mood, useHiRes, w, h]);
+    ctx.drawImage(toCanvas(grid), head ? -HEAD.x : 0, head ? -HEAD.y : 0);
+  }, [id, mood, head, useHiRes, w, h]);
 
   return (
     <canvas
@@ -26,7 +29,7 @@ export default function Avatar({ id, mood, size = 72, detailed = false, classNam
       className={`avatar ${className}`.trim()}
       width={w}
       height={h}
-      style={{ width: size, height: cssHeight }}
+      style={{ width: cssWidth, height: cssHeight }}
       aria-hidden="true"
     />
   );

@@ -187,7 +187,7 @@ function CardFace({ item }) {
   const meta = PIN_META[item.type] ?? PIN_META.evidence;
   return (
     <span className={`face face-${item.type}`}>
-      {item.type === 'person' && <Avatar id={item.person} size={44} />}
+      {item.type === 'person' && <Avatar id={item.person} head />}
       <span className={`pin-tag pin-tag-${item.type}`}><i aria-hidden="true">{meta.symbol}</i>{meta.label}</span>
       <span className="face-title">{item.source && <SourceIcon source={item.source} />}{item.title}</span>
       <span className="face-text">{item.text}</span>
