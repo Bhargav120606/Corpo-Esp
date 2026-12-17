@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from agents.logs import EmployeeEvent
 
@@ -24,6 +24,31 @@ _GENERIC_TOPICS = (
     "2 am",
     "02:",
     "why",
+    "phish",
+    "helpdesk",
+    "click",
+    "report",
+    "password",
+    "impersonat",
+    "ceo",
+    "fraud",
+)
+
+_PHISHING_TOPICS = (
+    "phish",
+    "helpdesk",
+    "password",
+    "click",
+    "link",
+    "report",
+    "impersonat",
+    "ceo",
+    "fraud",
+    "fake it",
+    "spoof",
+    "bid email",
+    "dundermifflin-helpdesk",
+    "dundermifflin-corp",
 )
 
 _QUIRK_ASIDES: tuple[tuple[str, str], ...] = (
@@ -33,7 +58,7 @@ _QUIRK_ASIDES: tuple[tuple[str, str], ...] = (
     ("imaginary camera", "Just another normal day at the office."),
     ("footnote", "Let's keep the figures exact."),
     ("cats", "I have zero patience for sloppy records."),
-    ("chili", "Sorry—got distracted thinking about lunch."),
+    ("chili", "Sorry, got distracted thinking about lunch."),
     ("exit-interview", "I just try to follow the exit forms properly."),
     ("spreadsheets over", "Check the manifests; numbers don't lie."),
     ("manifests", "Check the manifests; numbers don't lie."),
@@ -123,21 +148,58 @@ def generate_scripted_reply(
     mission: str = "",
     pressure: int = 0,
     heard_rumors: Optional[List[str]] = None,
+    phishing_role: str = "",
+    phishing_context: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, str]:
     """Return ``(answer, mood)`` using stance templates, log matching, and office quirks."""
-    _ = (mission, pressure, heard_rumors)
+    _ = (mission, pressure, heard_rumors, phishing_context)
     q = question.lower()
     matched = _question_matches_events(question, events)
     prior_hits = _count_prior_detail_hits(history, events)
     has_topic = any(tok in q for tok in _GENERIC_TOPICS)
     asking_why = "why" in q or "reason" in q or "motive" in q
+    asking_phishing = any(tok in q for tok in _PHISHING_TOPICS) or ("email" in q and bool(phishing_role))
+
+    if asking_phishing and phishing_role:
+        if phishing_role == "meera_clicker":
+            return (
+                _clamp_words(
+                    "I am really embarrassed about it. That email looked just like IT Support saying my password "
+                    "expired today, so I clicked the link before checking the domain. I never sent anyone our data."
+                ),
+                "nervous",
+            )
+        if phishing_role == "second_clicker":
+            return (
+                _clamp_words(
+                    "Look, I feel awful about clicking it, okay? The link text said dundermifflin.example and "
+                    "claimed my password was expiring, so I clicked fast during morning emails."
+                ),
+                "nervous",
+            )
+        if phishing_role == "reporter":
+            return (
+                _clamp_words(
+                    "I spotted the weird sender domain right away and did not touch the link or send any files. "
+                    "Honestly, I am pretty proud I reported it to IT immediately."
+                ),
+                "cooperative",
+            )
+        if phishing_role == "ceo_impersonated":
+            return (
+                _clamp_words(
+                    "Wait, someone pretended to be me asking Finance for the Scranton bid? I never sent that email, "
+                    "buddy! Why would anyone fake my name like that? That is messed up."
+                ),
+                "cooperative",
+            )
 
     if stance == "guilty_evasive":
         if prior_hits >= 2 and matched:
             ev = matched[0]
             return (
                 _clamp_words(
-                    f"Fine, you have the logs—yes, on {ev.date} at {ev.time} I did {ev.description}. "
+                    f"Fine, you have the logs, yes, on {ev.date} at {ev.time} I did {ev.description}. "
                     "I panicked about my future here and made a terrible call."
                 ),
                 "nervous",
@@ -146,7 +208,7 @@ def generate_scripted_reply(
             ev = matched[0]
             return (
                 _with_quirk(
-                    f"Whoa, slow down—look, if the log says {ev.date} at {ev.time}, "
+                    f"Whoa, slow down, look, if the log says {ev.date} at {ev.time}, "
                     f"maybe I touched {ev.source.replace('_', ' ')} for a quick check, okay? That doesn't prove anything.",
                     office_quirk,
                 ),
@@ -172,7 +234,7 @@ def generate_scripted_reply(
             )
         return (
             _with_quirk(
-                "I don't recall anything like that—honestly, you're barking up the wrong tree.",
+                "I don't recall anything like that, honestly, you're barking up the wrong tree.",
                 office_quirk,
             ),
             "calm",
@@ -193,14 +255,14 @@ def generate_scripted_reply(
             return (
                 _with_quirk(
                     f"That {ev.source.replace('_', ' ')} on {ev.date} at {ev.time} was just me prepping a backup "
-                    "because the network felt slow—nothing malicious.",
+                    "because the network felt slow, nothing malicious.",
                     office_quirk,
                 ),
                 "calm",
             )
         return (
             _with_quirk(
-                "Everything I did was routine work prep—sometimes I work odd hours to stay ahead of deadlines.",
+                "Everything I did was routine work prep, sometimes I work odd hours to stay ahead of deadlines.",
                 office_quirk,
             ),
             "calm",
