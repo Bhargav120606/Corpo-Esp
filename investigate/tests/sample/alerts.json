@@ -1,0 +1,67 @@
+[
+  {
+    "alert_id": "A-0001",
+    "detector": "rule_after_hours_download",
+    "detector_type": "rule",
+    "severity": "critical",
+    "score": 0.92,
+    "employee_id": "E007",
+    "event_ids": ["f-00123", "f-00124", "f-00125"],
+    "first_seen": "2026-12-03T02:10:00+05:30",
+    "last_seen": "2026-12-03T02:22:30+05:30",
+    "title": "Bulk after-hours download of confidential client and pricing files",
+    "explanation": "Employee E007 accessed 3 confidential sales files between 02:10 and 02:22."
+  },
+  {
+    "alert_id": "A-0002",
+    "detector": "rule_unregistered_usb_copy",
+    "detector_type": "rule",
+    "severity": "high",
+    "score": 0.85,
+    "employee_id": "E007",
+    "event_ids": ["u-00002"],
+    "first_seen": "2026-12-03T02:35:00+05:30",
+    "last_seen": "2026-12-03T02:35:00+05:30",
+    "title": "Copy to unregistered USB device",
+    "explanation": "Employee E007 copied 18 files (14.5 MB) to unregistered USB USB-9981-UNK."
+  },
+  {
+    "alert_id": "A-0003",
+    "detector": "isolation_forest_exfil",
+    "detector_type": "isolation_forest",
+    "severity": "high",
+    "score": 0.81,
+    "employee_id": "E007",
+    "event_ids": ["e-00010", "e-00011", "p-00001", "n-00001"],
+    "first_seen": "2026-12-03T02:40:00+05:30",
+    "last_seen": "2026-12-03T09:20:00+05:30",
+    "title": "External email, confidential print, and anomalous upload",
+    "explanation": "Employee E007 sent confidential attachments externally, printed 24 pages, and uploaded 5.0 MB to dropfile-transfer.io."
+  },
+  {
+    "alert_id": "A-0004",
+    "detector": "rule_confidential_download",
+    "detector_type": "rule",
+    "severity": "medium",
+    "score": 0.62,
+    "employee_id": "E012",
+    "event_ids": ["f-00201"],
+    "first_seen": "2026-12-05T11:10:00+05:30",
+    "last_seen": "2026-12-05T11:10:00+05:30",
+    "title": "Confidential payroll download",
+    "explanation": "Employee E012 downloaded december_payroll.csv during business hours."
+  },
+  {
+    "alert_id": "A-0005",
+    "detector": "autoencoder_usb",
+    "detector_type": "autoencoder",
+    "severity": "low",
+    "score": 0.42,
+    "employee_id": "E002",
+    "event_ids": ["u-00003"],
+    "first_seen": "2026-12-10T16:45:00+05:30",
+    "last_seen": "2026-12-10T16:45:00+05:30",
+    "title": "Minor USB copy on registered device",
+    "explanation": "Employee E002 copied 2 files (3.2 MB) to registered corporate USB."
+  }
+]

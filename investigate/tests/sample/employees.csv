@@ -1,0 +1,5 @@
+employee_id,name,department,role,device_id,personal_email,status,resignation_date
+E001,Jim Halpert,Sales,Account Executive,D001,jim.h@gmail.com,active,
+E002,Dwight Schrute,Sales,Assistant Regional Manager,D002,dwight.schrute@farm.net,active,
+E007,Ryan Howard,Sales,Sales Analyst,D007,ryan.howard.biz@gmail.com,resigned,2026-12-07
+E012,Angela Martin,Finance,Senior Accountant,D012,angela.m@gmail.com,active,
