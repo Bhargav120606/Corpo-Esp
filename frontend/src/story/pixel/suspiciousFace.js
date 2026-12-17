@@ -1,4 +1,4 @@
-// The big pixel man on the start page: glasses, brown suit, mustard shirt and a zigzag tie. Drawn in code.
+// The angry pixel man in the group behind Operation Paper Cut: glasses, brown suit, mustard shirt and a zigzag tie. Drawn in code.
 import { createGrid } from './grid.js';
 import { P } from './palette.js';
 
@@ -52,24 +52,30 @@ export function suspiciousFace(eyes = 'open', look = 0) {
   g.rect(24, 14, 7, 2, C.hair).rect(24, 16, 4, 2, C.hair).rect(40, 14, 8, 1, C.hair).rect(44, 15, 4, 3, C.hair).rect(46, 18, 2, 2, C.hair);
   g.rect(31, 13, 9, 1, C.hairDark).rect(29, 6, 1, 6, C.hairDark).rect(30, 5, 12, 1, C.hairLight).rect(32, 8, 11, 1, C.hairLight).rect(35, 11, 9, 1, C.hairLight).rect(23, 9, 4, 1, C.hairLight);
 
-  // Forehead line and eyebrows
-  g.rect(32, 20, 8, 1, C.shade);
-  g.rect(25, 25, 8, 1, C.hairDark).rect(39, 25, 8, 1, C.hairDark).rect(32, 26, 2, 1, C.hairDark).rect(38, 26, 2, 1, C.hairDark);
+  // Angry eyebrows: thick, high outside and low inside, with deep lines between them
+  g.rect(31, 18, 10, 1, C.shade).rect(32, 20, 8, 1, C.shade);
+  [[24, 21], [26, 22], [28, 23], [30, 24], [32, 25]].forEach(([x, y]) => g.rect(x, y, 2, 3, C.hairDark).rect(70 - x, y, 2, 3, C.hairDark));
+  g.rect(34, 23, 1, 4, C.dark).rect(37, 23, 1, 4, C.dark);
 
   // Eyes
   for (const x of [26, 40]) {
     if (eyes === 'closed') g.rect(x, 29, 6, 3, C.shade).rect(x, 32, 6, 1, C.dark);
     else {
       g.rect(x, 29, 6, 4, C.white).rect(x + 2 + look, 29, 2, 4, C.eye).rect(x + 2 + look, 30, 2, 2, P.ink).rect(x, 28, 6, 1, C.dark);
+      // The upper lid comes down towards the nose
+      const inner = x < 36 ? x + 3 : x;
+      g.rect(x, 28, 6, 1, C.shade).rect(x, 29, 6, 1, C.dark).rect(inner, 30, 3, 1, C.dark).rect(inner, 29, 3, 1, C.shade);
       if (eyes === 'half') g.rect(x, 28, 6, 3, C.shade).rect(x, 31, 6, 1, C.dark);
     }
   }
   // Glasses: thin metal frames
-  for (const x of [23, 38]) g.rect(x, 27, 11, 1, C.frame).rect(x, 35, 11, 1, C.frame).rect(x, 28, 1, 7, C.frame).rect(x + 10, 28, 1, 7, C.frame).rect(x + 8, 29, 1, 1, C.white);
+  for (const x of [23, 38]) g.rect(x, 27, 11, 1, C.frame).rect(x, 35, 11, 1, C.frame).rect(x, 28, 1, 7, C.frame).rect(x + 10, 28, 1, 7, C.frame);
   g.rect(34, 29, 4, 1, C.frame).rect(21, 29, 2, 1, C.frame).rect(49, 29, 2, 1, C.frame);
 
-  // Nose and a very serious mouth
+  // Nose and a deep frown
   g.rect(37, 31, 1, 8, C.shade).rect(33, 39, 6, 1, C.shade).rect(33, 40, 1, 1, C.dark).rect(38, 40, 1, 1, C.dark);
-  g.rect(31, 45, 10, 1, C.dark).rect(32, 46, 8, 1, C.lip).rect(30, 44, 1, 1, C.shade).rect(41, 44, 1, 1, C.shade).rect(34, 49, 4, 1, C.shade);
+  g.rect(32, 44, 8, 1, C.dark).rect(30, 45, 3, 1, C.dark).rect(39, 45, 3, 1, C.dark).rect(29, 46, 2, 2, C.dark).rect(41, 46, 2, 2, C.dark);
+  g.rect(33, 45, 6, 1, C.lip).rect(33, 48, 6, 1, C.shade);
+  g.rect(29, 40, 1, 3, C.shade).rect(42, 40, 1, 3, C.shade); // tight cheeks
   return g;
 }

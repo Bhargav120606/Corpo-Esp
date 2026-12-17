@@ -10,23 +10,34 @@
 .stamp-insider_exfiltration { color: var(--critical); background: #fdebe8; }
 .stamp-possible_account_takeover { color: var(--blue); background: #e9ebfc; max-width: 290px; }
 
-.intro { min-height: 100vh; display: grid; place-items: center; padding: 40px 32px; color: var(--paper); background: var(--ink) radial-gradient(#2f3258 1.2px, transparent 1.2px) 0 0 / 20px 20px; }
-.intro .state { color: var(--paper); }
-.intro-inner { width: min(900px, 100%); }
-.intro-kicker { color: var(--yellow); font-size: 19px; }
-.intro h1 { margin: 14px 0 34px; font-size: clamp(26px, 4.2vw, 46px); line-height: 1.45; }
-.intro-hook { min-height: 6.4em; font-size: 23px; line-height: 1.6; }
-.intro-hook .cursor { background: var(--yellow); }
-.intro-bid { display: flex; flex-wrap: wrap; gap: 14px 56px; min-height: 84px; margin: 20px 0 34px; visibility: hidden; }
+.pixel-scene { position: absolute; inset: 0; overflow: hidden; }
+.pixel-scene canvas { display: block; image-rendering: pixelated; }
+.pixel-note { position: absolute; width: max-content; max-width: 190px; padding: 5px 10px; transform: translate(-50%, calc(-100% - 8px)); font-size: 16px; font-weight: 600; line-height: 1.3; text-align: center; background: var(--panel); border: 3px solid var(--ink); }
+.pixel-note::after { content: ''; position: absolute; left: calc(50% - 5px); top: 100%; width: 10px; height: 8px; background: var(--ink); }
+.intro { position: relative; min-height: max(100vh, 640px); overflow: hidden; display: grid; align-items: center; padding: 24px 2.5vw; color: var(--ink); background: #f3da93; }
+.intro-inner { position: relative; width: min(680px, 42vw); padding: 22px 26px; background: var(--panel); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.intro-kicker { color: #9a3d0c; font-size: 17px; font-weight: 600; }
+.intro h1 { margin: 8px 0 14px; font-size: clamp(24px, 2.5vw, 40px); line-height: 1.4; }
+/* The whole text is there from the start, unseen, so the memo does not grow while it types */
+.intro-text { display: grid; }
+.intro-text > * { grid-area: 1 / 1; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.5; }
+.intro-size { visibility: hidden; }
+.intro-hook .cursor { background: var(--ink); }
+.intro-bid { display: flex; flex-wrap: wrap; gap: 8px 40px; min-height: 66px; margin: 14px 0 18px; visibility: hidden; }
 .intro-bid.shown { visibility: visible; }
 .intro-bid span { display: block; }
-.intro-bid strong { font: 400 28px/1.6 var(--pixel); }
-.intro-lost { color: var(--yellow); }
-.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
-.intro .button { box-shadow: 3px 3px 0 #000; }
-.intro-classic { color: var(--paper); }
-.intro-note { margin-top: 44px; color: #b9bad0; font-size: 16px; }
-.intro :focus-visible, .story :focus-visible { outline-color: var(--blue); }
+.intro-bid strong { font: 400 22px/1.6 var(--pixel); }
+.intro-lost { color: #b3242e; }
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.intro .button { box-shadow: 3px 3px 0 var(--ink); }
+.intro-note { margin-top: 18px; color: #5f4712; font-size: 14px; }
+@media (max-width: 860px) {
+  .intro { align-items: start; padding: 20px 16px 400px; }
+  .intro-inner { width: auto; margin-right: 8px; padding: 18px; }
+  .pixel-note { left: auto !important; right: 4px; max-width: 112px; padding: 4px 6px; transform: translateY(calc(-100% - 8px)); font-size: 13px; }
+}
+.intro :focus-visible { outline-color: var(--blue); }
+.story :focus-visible { outline-color: var(--yellow); }
 
 /* Story frame: warm Start-page The Office aesthetic (#fdeeb0 wall, #fffdf6 cards, #1b1d3a ink) */
 .story { min-height: 100vh; color: var(--ink); background: #fdeeb0 repeating-linear-gradient(90deg, transparent 0 118px, #f3dd8e 118px 120px); }

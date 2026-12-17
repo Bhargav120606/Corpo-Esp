@@ -67,12 +67,13 @@ If the API has no mail or campaign endpoints yet, those apps show an empty list.
 
 ## Story mode
 
-The address `/` opens the start page with four problem statements. The first one opens the story intro. "Classic view" on any story screen goes back to the dashboard, and the "Detective office" tab goes the other way.
+The address `/` opens the start page with four problem statements. The first one opens the story intro, the second opens the story of the fake helpdesk. Both lead to ShieldOS. "Back" returns to the start page. "Classic view" on any story screen goes back to the dashboard, and the "Detective office" tab goes the other way.
 
 | Route | Screen |
 |---|---|
-| `#/start` | Employee Espionage: pick a problem statement. Edit the list in `src/views/story/Start.jsx` |
+| `#/start` | Employee Espionage: pick a problem statement. The stakeout picture is in `src/story/pixel/stakeout.js`. Edit the list in `src/views/story/Start.jsx` |
 | `#/intro` | The lost bid, told as a memo |
+| `#/helpdesk` | The phishing email, told as a memo |
 | `#/office` | Walkable office: case board, replay screen, corkboard, interview door, computer, evidence locker |
 | `#/replay/CASE-001` | Pixel replay of the case timeline |
 | `#/interview/CASE-001/E007` | Question a person of interest |
@@ -81,7 +82,7 @@ The address `/` opens the start page with four problem statements. The first one
 
 ### Demo flow (under 3 minutes)
 
-1. Intro: "Skip text", then "Start investigation".
+1. Intro: "Start investigation".
 2. Office: walk to the case board, press E, take Case 001.
 3. Replay: watch the 02:10 burst and the email to PaperPlex. Use 4x if time is short.
 4. Evidence locker: "Verify chain".
