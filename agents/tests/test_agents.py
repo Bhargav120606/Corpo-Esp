@@ -114,6 +114,14 @@ def test_persona_prompt_never_contains_another_employees_secret() -> None:
     assert "SECRET_E002_DEF_ONLY" not in prompt
     assert "SECRET_E008_EXCUSE_ONLY" not in prompt
     assert len(events) <= MAX_SUMMARY_LINES
+    assert "Always answer questions about your own name" in prompt
+
+
+def test_identity_questions_always_answer_with_name() -> None:
+    for eid, expected_first in (("E002", "Dwight"), ("E007", "Ryan")):
+        res = answer(eid, "What is your name?", [], data_dir=SAMPLE_DIR, session_id=f"id-{eid}")
+        assert expected_first.lower() in res["answer"].lower()
+        assert "don't recall" not in res["answer"].lower()
 
 
 def test_trim_history_keeps_last_six_turns() -> None:
