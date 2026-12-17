@@ -38,7 +38,7 @@ export default function Intro() {
 const price = (n) => `Rs ${Number(n).toFixed(2)}`;
 
 function Briefing({ story }) {
-  const [text, done, skip] = useTypewriter(story.hook);
+  const [text, done] = useTypewriter(story.hook);
   const bid = story.lost_bid;
   return (
     <div className="intro-inner">
@@ -59,9 +59,7 @@ function Briefing({ story }) {
       </div>
       <div className="intro-actions">
         <a className="button button-main" href="#/os">Start investigation</a>
-        {!done && <button type="button" className="button" onClick={skip}>Skip text</button>}
-        <a className="intro-classic" href="#/overview">Open classic view</a>
-        <a className="intro-classic" href="#/start">All problem statements</a>
+        <a className="intro-back" href="#/start">All problem statements</a>
       </div>
       <p className="intro-note">All people and data are made up. Persons of interest are leads for human review, not verdicts.</p>
     </div>

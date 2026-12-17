@@ -28,7 +28,7 @@
 .intro-lost { color: #b3242e; }
 .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
 .intro .button { box-shadow: 3px 3px 0 var(--ink); }
-.intro-classic { color: var(--blue); }
+.intro-back { color: var(--blue); }
 .intro-note { margin-top: 18px; color: #5f4712; font-size: 14px; }
 @media (max-width: 860px) {
   .intro { align-items: start; padding: 20px 16px 400px; }

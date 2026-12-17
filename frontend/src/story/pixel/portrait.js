@@ -36,9 +36,9 @@ export function edged(g) {
 /**
  * One person from the front. The chin is at row 52 and the body goes on to the last row.
  * hair: short, messy, thin, long, curls, bob. wear: suit, shirt, knit, blouse. woman: softer face and smaller shoulders.
- * eyes: open, half, closed or ouch. arm: 0, or the side that is raised (-1 left, 1 right).
+ * eyes: open, half, closed or ouch. angry: slanted eyebrows and clenched teeth. arm: 0, or the side that is raised (-1 left, 1 right).
  */
-export function portrait(look, { eyes = 'open', arm = 0, height = 140 } = {}) {
+export function portrait(look, { eyes = 'open', angry = false, arm = 0, height = 140 } = {}) {
   const g = createGrid(PORTRAIT.w, height);
   const { skin, shade, dark, hair, hairColour: h, wear, cloth, tie, woman } = look;
   const hd = tone(h, -0.3);
@@ -144,8 +144,10 @@ export function portrait(look, { eyes = 'open', arm = 0, height = 140 } = {}) {
     both(24, 74, 1, 18, fold);
     for (let i = 0; i < 24; i += 1) {
       const y = 88 + Math.round(i * 0.6);
-      both(29 - i, y, 4, 9, i < 7 ? cloth : skin);
-      both(29 - i, y + 8, 4, 1, i < 7 ? fold : shade);
+      for (const side of [-1, 1]) {
+        const x = side > 0 ? M + 29 - i : M - 33 + i;
+        if (side !== arm) g.rect(x, y, 4, 9, i < 7 ? cloth : skin).rect(x, y + 8, 4, 1, i < 7 ? fold : shade); // a raised arm is not on the knee
+      }
     }
     row(101, 7, skin, 10).rect(M - 6, 104, 11, 1, shade).rect(M - 5, 107, 11, 1, shade).rect(M - 1, 101, 1, 9, dark);
   }
@@ -220,7 +222,7 @@ export function portrait(look, { eyes = 'open', arm = 0, height = 140 } = {}) {
 
   // Eyebrows and eyes
   const brow = tone(h, -0.3);
-  if (eyes === 'ouch') {
+  if (eyes === 'ouch' || angry) {
     both(8, 23, 4, 2, brow);
     both(3, 25, 5, 2, brow);
   } else both(4, woman ? 25 : 24, 8, woman ? 1 : 2, brow);
@@ -239,6 +241,7 @@ export function portrait(look, { eyes = 'open', arm = 0, height = 140 } = {}) {
   g.rect(M + 1, 31, 1, 8, shade).rect(M - 3, 39, 6, 1, shade).rect(M - 3, 40, 1, 1, dark).rect(M + 2, 40, 1, 1, dark);
   if (look.moustache) row(42, 6, hd, 2).rect(M - 7, 43, 2, 2, hd).rect(M + 5, 43, 2, 2, hd);
   if (eyes === 'ouch') row(44, 4, '#5e2326', 5).rect(M - 3, 44, 6, 1, WHITE).rect(M - 2, 47, 4, 2, '#b65a58');
+  else if (angry) row(43, 5, woman ? '#b5414b' : dark, 5).rect(M - 4, 44, 8, 3, WHITE).rect(M - 4, 45, 8, 1, '#c9c2b2').rect(M - 2, 44, 1, 3, '#c9c2b2').rect(M + 1, 44, 1, 3, '#c9c2b2');
   else if (woman) row(44, 4, '#b5414b').rect(M - 5, 45, 10, 1, '#7c2c35').rect(M - 3, 46, 6, 1, '#cf6068').rect(M - 6, 44, 1, 1, shade).rect(M + 5, 44, 1, 1, shade);
   else row(45, 5, dark).rect(M - 6, 44, 1, 1, dark).rect(M + 5, 44, 1, 1, dark).rect(M - 4, 46, 8, 1, tone(dark, 0.22)).rect(M - 2, 49, 4, 1, shade);
   return edged(g);

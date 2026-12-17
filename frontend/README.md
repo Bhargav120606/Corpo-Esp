@@ -81,7 +81,7 @@ The address `/` opens the start page with four problem statements. The first one
 
 ### Demo flow (under 3 minutes)
 
-1. Intro: "Skip text", then "Start investigation".
+1. Intro: "Start investigation".
 2. Office: walk to the case board, press E, take Case 001.
 3. Replay: watch the 02:10 burst and the email to PaperPlex. Use 4x if time is short.
 4. Evidence locker: "Verify chain".
