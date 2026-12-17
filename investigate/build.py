@@ -198,6 +198,17 @@ def build_cases(
         phish_items = extra_timeline.get(draft.case_id, [])
 
         timeline = build_timeline(draft, dataset)
+        phishing_arrival_ids = {
+            p_item["event_id"]
+            for p_item in phish_items
+            if p_item.get("kind") == "phishing_email"
+        }
+        if phishing_arrival_ids:
+            timeline = [
+                item
+                for item in timeline
+                if not (item["event_id"] in phishing_arrival_ids and not item.get("kind"))
+            ]
         existing_keys = {
             (item["event_id"], item.get("kind", "")) for item in timeline
         }
