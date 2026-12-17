@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from agents.character_agent import (
     DEFAULT_MOOD_BY_STANCE,
@@ -23,6 +25,41 @@ from agents.world import (
     get_world,
     run_inter_agent_chatter,
 )
+
+
+def _llm_enabled() -> bool:
+    return os.environ.get("AGENT_LLM_MODE", "off").strip().lower() in {"on", "1", "true", "yes"}
+
+
+def _llm_budget_ms() -> int:
+    try:
+        return max(50, int(os.environ.get("AGENT_LLM_BUDGET_MS", "1200")))
+    except ValueError:
+        return 1200
+
+
+_REAL_LLM = generate_llm_reply
+_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="agent-llm")
+
+
+def gated_llm_reply(*args: Any, **kwargs: Any) -> Optional[Tuple[str, str]]:
+    """Latency-gated LLM call. Off by default so replies come from the millisecond fast engine.
+
+    Set ``AGENT_LLM_MODE=on`` to try the configured model first, with a hard
+    ``AGENT_LLM_BUDGET_MS`` deadline (default 1200 ms) before falling back to the fast engine.
+    """
+    impl = generate_llm_reply  # looked up at call time so tests can substitute a fake
+    if impl is _REAL_LLM:
+        if not _llm_enabled():
+            return None
+    else:
+        return impl(*args, **kwargs)
+    future = _POOL.submit(impl, *args, **kwargs)
+    try:
+        return future.result(timeout=_llm_budget_ms() / 1000.0)
+    except Exception:
+        future.cancel()
+        return None
 
 
 def _load_character(employee_id: str, data_dir: Path) -> Dict[str, Any]:
@@ -71,7 +108,7 @@ def answer(
     return agent.respond(
         question=question,
         history=history,
-        llm_fn=generate_llm_reply,
+        llm_fn=gated_llm_reply,
         scripted_fn=generate_scripted_reply,
     )
 
@@ -89,7 +126,7 @@ def answer_with_meta(
     return agent.respond_with_meta(
         question=question,
         history=history,
-        llm_fn=generate_llm_reply,
+        llm_fn=gated_llm_reply,
         scripted_fn=generate_scripted_reply,
     )
 

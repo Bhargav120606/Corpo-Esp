@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 from agents.character_agent import DEFAULT_MOOD_BY_STANCE
+from agents.fastreply import spy_motive
 from agents.logs import MAX_SUMMARY_LINES, EmployeeEvent
+from agents.persona_kb import SPY_ELIGIBLE, get_persona
 from agents.world import AgentWorld, _load_public_directory, get_world, reset_world
 
 MYSTERY_CASE_ID = "CASE-MYSTERY"
@@ -89,29 +91,71 @@ class MysterySession:
     events_by_emp: Dict[str, List[EmployeeEvent]] = field(default_factory=dict)
     secret_text: str = ""
     stance: str = "guilty_evasive"
+    decoy_stances: Dict[str, str] = field(default_factory=dict)
 
 
 _MYSTERY_STORE: Dict[str, MysterySession] = {}
 
 
-def _build_session(data_dir: Path, seed: int) -> MysterySession:
+_DIR_CACHE: Dict[str, List[Dict[str, str]]] = {}
+
+
+def _cached_directory(data_dir: Path) -> List[Dict[str, str]]:
+    key = str(data_dir.resolve())
+    if key not in _DIR_CACHE:
+        _DIR_CACHE[key] = [r for r in _load_public_directory(data_dir) if r.get("employee_id")]
+    return _DIR_CACHE[key]
+
+
+def eligible_spies(data_dir: str | Path = "data/generated") -> List[str]:
+    """Employee ids that may be the spy: every employee except Michael Scott (E001)."""
+    rows = _cached_directory(Path(data_dir))
+    ids = [r["employee_id"] for r in rows if r["employee_id"] != "E001"]
+    assert "E001" not in ids
+    return ids
+
+
+_GENERIC_REASONS = (
+    "Active on the floor during the alert window",
+    "Badge swipe near the file room that evening",
+    "Opened several shared spreadsheets this week",
+    "Recent change in login times",
+    "Mentioned PaperPlex in a recent email thread",
+    "Seen near the printer after hours",
+    "Brief remote session outside normal hours",
+    "Pricing sheet appears in their recent file history",
+)
+_CONFIDENCES = (0.79, 0.76, 0.69, 0.58)
+_CONCEAL_SENTINEL = "innocent_concealing"
+
+
+def _build_session(
+    data_dir: Path,
+    seed: int,
+    culprit_id: Optional[str] = None,
+    decoy_ids: Optional[Sequence[str]] = None,
+) -> MysterySession:
     rng = random.Random(seed)
-    directory = [
-        row
-        for row in _load_public_directory(data_dir)
-        if row.get("employee_id") and row["employee_id"] != "E001"
-    ]
+    directory = [row for row in _cached_directory(data_dir) if row["employee_id"] != "E001"]
     if len(directory) < 2:
         raise ValueError("Not enough employees in employees.csv to create Mystery Spy case")
+    by_id = {r["employee_id"]: r for r in directory}
 
-    # Prefer recognizable Office cast while keeping any non-E001 employee eligible across reshuffles.
-    culprit_row = rng.choice(directory)
+    # Uniform over every employee except Michael (E001), who is running the investigation.
+    if culprit_id == "E001":
+        raise ValueError("Michael Scott (E001) can never be the spy")
+    if culprit_id and culprit_id not in by_id:
+        raise ValueError(f"Unknown employee {culprit_id!r}")
+    culprit_row = by_id[culprit_id] if culprit_id else rng.choice(directory)
     culprit_id = culprit_row["employee_id"]
     culprit_name = culprit_row["name"] or culprit_id
     culprit_dept = culprit_row["department"] or "Sales"
 
     others = [r for r in directory if r["employee_id"] != culprit_id]
-    decoys = rng.sample(others, k=min(3, len(others)))
+    if decoy_ids:
+        decoys = [by_id[d] for d in decoy_ids if d in by_id and d != culprit_id]
+    else:
+        decoys = rng.sample(others, k=min(3, len(others)))
     cast_rows = [culprit_row] + decoys
     method = _METHODS[seed % len(_METHODS)]
 
@@ -234,6 +278,43 @@ def _build_session(data_dir: Path, seed: int) -> MysterySession:
             },
         },
     ]
+    if len(decoys) >= 3:
+        extra = (
+            (d1, "m-90007", "usb", f"{date}T18:31:44+05:30",
+             "Copied branch_supply_check.pdf to registered USB USB-OFFICE-114 (1 file, 0.6 MB)",
+             "Copied branch_supply_check.pdf to registered USB (1 file)",
+             {"usb_serial": "USB-OFFICE-114", "action": "copy", "registered": "true"}),
+            (d2, "m-90008", "network", f"{date}T18:52:09+05:30",
+             "Outbound HTTPS upload to vendor-portal.staplerco.example (212 KB)",
+             "Outbound transfer of 0.2 MB to vendor-portal.staplerco.example",
+             {"dst_domain": "vendor-portal.staplerco.example", "bytes_out": "217088"}),
+            (d3, "m-90009", "file_access", f"{date}T19:24:50+05:30",
+             "Downloaded /finance/expense_reports_q4.xlsx (internal, 320 KB)",
+             "Downloaded internal file /finance/expense_reports_q4.xlsx at 19:24",
+             {"file_path": "/finance/expense_reports_q4.xlsx", "sensitivity": "internal", "action": "download"}),
+        )
+        extra2 = (
+            (d1, "m-90010", "file_access", f"{date}T20:11:03+05:30",
+             "Opened /sales/clients/lackawanna_renewal_summary.xlsx (internal, 88 KB)",
+             "Opened internal client summary /sales/clients/lackawanna_renewal_summary.xlsx at 20:11",
+             {"file_path": "/sales/clients/lackawanna_renewal_summary.xlsx", "sensitivity": "internal", "action": "open"}),
+            (d2, "m-90011", "file_access", f"{date}T20:40:27+05:30",
+             "Downloaded /sales/bids/scranton_pricing_draft_old.xlsx (confidential, 540 KB)",
+             "Downloaded older confidential draft /sales/bids/scranton_pricing_draft_old.xlsx at 20:40",
+             {"file_path": "/sales/bids/scranton_pricing_draft_old.xlsx", "sensitivity": "confidential", "action": "download"}),
+            (d3, "m-90012", "usb", f"{date}T21:03:19+05:30",
+             "USB copy on registered device USB-OFFICE-207 (2 files, 1.1 MB)",
+             "Copied 2 files to registered USB USB-OFFICE-207",
+             {"usb_serial": "USB-OFFICE-207", "action": "copy", "registered": "true"}),
+        )
+        extra = extra + tuple(e for e in extra2 if rng.random() < 0.6)
+        for who, eid, src, ts, desc, summ, extra_payload in extra:
+            raw_records.append({
+                "event_id": eid, "timestamp": ts, "source": src,
+                "employee_id": who["employee_id"], "employee_name": who["name"],
+                "key": False, "summary": summ, "description": desc,
+                "payload": {"event_id": eid, "timestamp": ts, "employee_id": who["employee_id"], **extra_payload},
+            })
     raw_records.sort(key=lambda r: r["timestamp"])
 
     timeline: List[Dict[str, Any]] = []
@@ -281,22 +362,21 @@ def _build_session(data_dir: Path, seed: int) -> MysterySession:
         stamp_date, _, rest = rec["timestamp"].partition("T")
         stamp_time = rest[:5]
         desc_tokens = re.findall(r"[a-z0-9_.:/@-]{4,}", rec["description"].lower())
-        kw_tokens = tuple(
-            dict.fromkeys(
-                tok.lower()
-                for tok in (
-                    rec["source"],
-                    stamp_time,
-                    rec["payload"].get("usb_serial", ""),
-                    rec["payload"].get("dst_domain", ""),
-                    rec["payload"].get("file_path", ""),
-                    *desc_tokens,
-                    "confidential",
-                    "paperplex",
-                )
-                if tok
+        specific = [
+            tok.lower()
+            for tok in (
+                stamp_time,
+                rec["payload"].get("usb_serial", ""),
+                rec["payload"].get("dst_domain", ""),
+                rec["payload"].get("file_path", ""),
+                rec["payload"].get("file_path", "").rsplit("/", 1)[-1],
+                *desc_tokens,
             )
-        )
+            if tok and (any(c.isdigit() for c in tok) or any(c in tok for c in "._/@-"))
+        ]
+        # Only specific log details (times, paths, serials, domains) count as a real confrontation;
+        # generic words like "paperplex" or "confidential" must not.
+        kw_tokens = tuple(dict.fromkeys(specific))
         events_by_emp.setdefault(rec["employee_id"], []).append(
             EmployeeEvent(
                 priority=1 if rec["key"] else 4,
@@ -308,49 +388,48 @@ def _build_session(data_dir: Path, seed: int) -> MysterySession:
             )
         )
 
-    # Keep suspect scores intentionally close so questioning at the Door reveals who is lying.
-    top_decoys = [
-        (d1, 0.76, [f"Logged overtime print job on {date}", "Frequent branch file edits during evening handoff"]),
-        (d2, 0.69, ["Sent external vendor email after business hours", "Same floor wing during evening alerts"]),
-        (d3, 0.58, ["Opened operations roster past 19:00", "Unusual badge pattern on same week"]),
-    ]
-    pois: List[Dict[str, Any]] = [
-        {
-            "employee_id": culprit_id,
-            "name": culprit_name,
-            "confidence": 0.79,
-            "reasons": [
-                f"Downloaded {method['file_path']} at {method['download_time'][:5]}",
-                f"Mounted unregistered USB {method['usb_serial']}",
-                f"Uploaded pricing bundle to {method['ext_domain']}",
-            ],
-            "note": "Lead for human review, not a verdict.",
-        }
-    ]
-    for decoy_row, conf, reasons in top_decoys:
-        if decoy_row["employee_id"] != culprit_id:
-            pois.append(
-                {
-                    "employee_id": decoy_row["employee_id"],
-                    "name": decoy_row["name"],
-                    "confidence": conf,
-                    "reasons": reasons,
-                    "note": "Lead for human review, not a verdict.",
-                }
-            )
-    # Shuffle POIs deterministically by seed so position doesn't give away the spy!
+    # Confidence and reasons are drawn independently of guilt, so metadata never points at the spy.
+    confs = list(_CONFIDENCES)
+    rng.shuffle(confs)
+    pois: List[Dict[str, Any]] = []
+    for row, conf in zip(cast_rows, confs):
+        pois.append(
+            {
+                "employee_id": row["employee_id"],
+                "name": row["name"],
+                "confidence": conf,
+                "reasons": rng.sample(_GENERIC_REASONS, k=2),
+                "note": "Lead for human review, not a verdict.",
+            }
+        )
     rng.shuffle(pois)
 
-    motive = _SPY_MOTIVES.get(
+    # 1-2 innocent decoys hide an unrelated secret (red herrings that also act suspicious).
+    decoy_ids_final = [r["employee_id"] for r in decoys]
+    n_conceal = min(len(decoy_ids_final), 1 + (seed % 2))
+    concealers = set(rng.sample(decoy_ids_final, k=n_conceal)) if decoy_ids_final else set()
+    decoy_stances: Dict[str, str] = {}
+    for did in decoy_ids_final:
+        if did in concealers:
+            decoy_stances[did] = _CONCEAL_SENTINEL
+        else:
+            decoy_stances[did] = rng.choice(["innocent_defensive", "innocent_cooperative"])
+
+    motive = spy_motive(
         culprit_id,
-        f"wanted leverage outside {culprit_dept} and passed confidential pricing to PaperPlex",
+        _SPY_MOTIVES.get(
+            culprit_id,
+            f"wanted leverage outside {culprit_dept} and passed confidential pricing to PaperPlex",
+        ),
     )
     secret_text = (
         f"On {date} at {method['download_time'][:5]} I downloaded {method['file_path']}, "
         f"copied it onto unregistered USB {method['usb_serial']} at {method['usb_time'][:5]}, "
         f"and uploaded it to {method['ext_domain']}. Reason: {motive}."
     )
-    stance = "guilty_evasive" if seed % 2 == 0 else "guilty_excuse"
+    persona = get_persona(culprit_id)
+    cover = persona.cover if persona else ("bluster" if seed % 2 == 0 else "over_helpful")
+    stance = "guilty_evasive" if cover in {"bluster", "wounded_pride", "ramble"} else "guilty_excuse"
 
     case_dict: Dict[str, Any] = {
         "case_id": MYSTERY_CASE_ID,
@@ -389,6 +468,7 @@ def _build_session(data_dir: Path, seed: int) -> MysterySession:
         events_by_emp=events_by_emp,
         secret_text=secret_text,
         stance=stance,
+        decoy_stances=decoy_stances,
     )
 
 
@@ -401,6 +481,7 @@ def _sync_mystery_world(session: MysterySession, data_dir: Path) -> AgentWorld:
     for poi in session.case["persons_of_interest"]:
         emp_id = poi["employee_id"]
         agent = world.get_agent(emp_id)
+        agent.mystery_mode = True
         injected = session.events_by_emp.get(emp_id, [])
         if emp_id == session.culprit_id:
             agent.stance = session.stance
@@ -408,8 +489,13 @@ def _sync_mystery_world(session: MysterySession, data_dir: Path) -> AgentWorld:
             agent.mood = DEFAULT_MOOD_BY_STANCE.get(session.stance, "nervous")
             agent.events = (injected + agent.events)[:MAX_SUMMARY_LINES]
         else:
-            agent.stance = "innocent_defensive" if poi["confidence"] >= 0.68 else "innocent_cooperative"
-            agent.secret = ""
+            agent.stance = session.decoy_stances.get(emp_id, "innocent_cooperative")
+            decoy_persona = get_persona(emp_id)
+            agent.secret = (
+                decoy_persona.secret_line
+                if agent.stance == _CONCEAL_SENTINEL and decoy_persona
+                else ""
+            )
             agent.mood = DEFAULT_MOOD_BY_STANCE.get(agent.stance, "calm")
             agent.events = (injected + agent.events)[:MAX_SUMMARY_LINES]
 
@@ -435,6 +521,8 @@ def get_mystery_case(
 def reshuffle_mystery_case(
     data_dir: str | Path = "data/generated",
     seed: Optional[int] = None,
+    culprit_id: Optional[str] = None,
+    decoy_ids: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     """Generate a fresh random spy assignment for CASE-MYSTERY and reset its agent world."""
     base = Path(data_dir)
@@ -447,13 +535,20 @@ def reshuffle_mystery_case(
         next_seed = rng.randint(1000, 999999)
         if prev is not None and next_seed == prev.seed:
             next_seed += 1
-    session = _build_session(base, next_seed)
+    session = _build_session(base, next_seed, culprit_id=culprit_id, decoy_ids=decoy_ids)
     # If random draw hits same culprit on reshuffle without explicit seed, advance once so player feels variety.
-    if seed is None and prev is not None and session.culprit_id == prev.culprit_id:
+    if seed is None and culprit_id is None and prev is not None and session.culprit_id == prev.culprit_id:
         session = _build_session(base, next_seed + 17)
     _MYSTERY_STORE[key] = session
     _sync_mystery_world(session, base)
     return session.case
+
+
+def get_session(data_dir: str | Path = "data/generated") -> MysterySession:
+    """Server-side access to the active session (simulation/testing only; never exposed publicly)."""
+    base = Path(data_dir)
+    get_mystery_case(base)
+    return _MYSTERY_STORE[str(base.resolve())]
 
 
 def verify_mystery_chain(data_dir: str | Path = "data/generated") -> Dict[str, Any]:

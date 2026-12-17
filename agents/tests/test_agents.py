@@ -58,6 +58,8 @@ _PROVIDER_ENV_VARS = (
     "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
     "LLM_MODEL",
+    "AGENT_LLM_MODE",
+    "AGENT_LLM_BUDGET_MS",
 )
 
 
@@ -321,6 +323,7 @@ def _install_fake_boto3(monkeypatch: pytest.MonkeyPatch, client_factory: Callabl
 
 
 def test_llm_azure_openai_path_and_mood_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AGENT_LLM_MODE", "on")
     monkeypatch.setenv("AZURE_OPENAI_API_KEY", "test-azure-key")
     monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://example.openai.azure.com/")
 
@@ -366,6 +369,7 @@ def test_llm_azure_openai_path_and_mood_parsing(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_llm_groq_and_cerebras_paths(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AGENT_LLM_MODE", "on")
     captured: Dict[str, Any] = {}
 
     class _FakeCompletions:
@@ -396,6 +400,7 @@ def test_llm_groq_and_cerebras_paths(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_llm_bedrock_error_falls_back_to_local_ollama_phi(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AGENT_LLM_MODE", "on")
     captured: Dict[str, Any] = {}
 
     def _broken_boto3(service_name: str, **kwargs: Any) -> Any:
@@ -425,6 +430,7 @@ def test_llm_bedrock_error_falls_back_to_local_ollama_phi(monkeypatch: pytest.Mo
 
 
 def test_llm_aws_bedrock_converse_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AGENT_LLM_MODE", "on")
     monkeypatch.setenv("USE_AWS_BEDROCK", "1")
     monkeypatch.setenv("AWS_REGION", "us-east-1")
 

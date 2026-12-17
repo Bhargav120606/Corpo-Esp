@@ -388,7 +388,12 @@ def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run *The Office* multi-agent evaluation harness.")
     parser.add_argument("--data", default="data/generated", help="Path to generated data directory.")
     parser.add_argument("--json", action="store_true", help="Print JSON report output.")
+    parser.add_argument("--sim", choices=["quick", "full"], help="Run the combinatorial simulation (agents.sim.run) instead.")
     args = parser.parse_args(argv)
+    if args.sim:
+        from agents.sim.run import main as sim_main
+
+        return sim_main(["--data", args.data, *(["--quick"] if args.sim == "quick" else [])])
 
     report = run_harness(Path(args.data))
     if args.json:
