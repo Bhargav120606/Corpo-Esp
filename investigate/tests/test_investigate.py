@@ -390,7 +390,8 @@ def test_phase2_story_interrogate_and_accuse_endpoints(tmp_path: Path) -> None:
             "/api/cases/CASE-001/accuse",
             json={"employee_id": "E007", "verdict": "need_more", "evidence_ids": key_ids, "verified_chain": False, "interviewed": False},
         )
-        assert need_more.json()["score"] == 50
+        # No campaigns linked: verdict 16 + evidence 40 = 56
+        assert need_more.json()["score"] == 56
         assert need_more.json()["outcome"] == "partly_solved"
 
         wrong = client.post(
@@ -413,8 +414,8 @@ def test_phase2_story_interrogate_and_accuse_endpoints(tmp_path: Path) -> None:
             "/api/cases/CASE-004/accuse",
             json={"employee_id": "E001", "verdict": "need_more", "evidence_ids": ["EV-001", "EV-002"], "verified_chain": False, "interviewed": False},
         )
-        # 35 + (30 - 5) = 60
-        assert takeover_need_more.json()["score"] == 60
+        # No campaigns linked: verdict 28 + evidence (40 - 5) = 63
+        assert takeover_need_more.json()["score"] == 63
         assert takeover_need_more.json()["outcome"] == "partly_solved"
 
         takeover_accuse = client.post(
