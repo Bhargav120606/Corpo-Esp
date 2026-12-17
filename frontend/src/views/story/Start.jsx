@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createBrawl, MIN_WIDTH, STRIP } from '../../story/pixel/brawl.js';
+import { createBrawl, MIN_WIDTH, TALL } from '../../story/pixel/brawl.js';
 import { toCanvas } from '../../story/pixel/grid.js';
 import { FACE, suspiciousFace } from '../../story/pixel/suspiciousFace.js';
 import '../../styles/start.css';
@@ -43,7 +43,7 @@ export default function Start() {
 const TICK_MS = 80;
 const TEXT_SPACE = 396; // pixels kept free for the title and the blocks
 
-/** Everyone else in the office is fighting. The names are real text, so they stay easy to read. */
+/** Everyone else in the office poses for a photo behind him, and throws paper. */
 function Brawl() {
   const ref = useRef(null);
   const [scene, setScene] = useState(null);
@@ -53,9 +53,9 @@ function Brawl() {
     const measure = () => {
       const { width, height, left } = page.getBoundingClientRect();
       const man = page.querySelector('.watcher');
-      const small = width <= 860; // the man stands below the fight, not beside it
-      const room = small ? width : man.getBoundingClientRect().left - left;
-      const dot = Math.max(2, Math.min(Math.floor(room / (small ? MIN_WIDTH : 270)), small ? 3 : Math.floor((height - TEXT_SPACE) / STRIP)));
+      const small = width <= 860; // the man stands below the group, not beside it
+      const room = small ? width - 28 : man.getBoundingClientRect().left - left;
+      const dot = Math.max(2, Math.min(Math.floor(room / MIN_WIDTH), small ? 3 : Math.floor((height - TEXT_SPACE) / TALL)));
       const w = Math.ceil(width / dot);
       const h = Math.ceil(height / dot);
       setScene({ dot, w, h, ...createBrawl(w, h, Math.floor(room / dot), small ? h - Math.ceil(man.offsetHeight / dot) : h) });
@@ -79,14 +79,7 @@ function Brawl() {
 
   return (
     <div className="brawl" ref={ref} aria-hidden="true">
-      {scene && (
-        <>
-          <canvas width={scene.w} height={scene.h} style={{ width: scene.w * scene.dot, height: scene.h * scene.dot }} />
-          {scene.people.flatMap(({ names, left, right, y }) => names.map((name, i) => (
-            <span key={name} style={{ left: (i ? right : left) * scene.dot, top: (y + 1) * scene.dot }}>{name}</span>
-          )))}
-        </>
-      )}
+      {scene && <canvas width={scene.w} height={scene.h} style={{ width: scene.w * scene.dot, height: scene.h * scene.dot }} />}
     </div>
   );
 }
