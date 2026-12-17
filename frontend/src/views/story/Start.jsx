@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createBrawl, MIN_WIDTH, STRIP } from '../../story/pixel/brawl.js';
 import { toCanvas } from '../../story/pixel/grid.js';
 import { FACE, suspiciousFace } from '../../story/pixel/suspiciousFace.js';
 import '../../styles/start.css';
@@ -15,6 +16,7 @@ const PROBLEMS = [
 export default function Start() {
   return (
     <main className="start">
+      <Brawl />
       <Watcher />
       <div className="start-inner">
         <p className="start-kicker">Operation</p>
@@ -35,6 +37,57 @@ export default function Start() {
         </ol>
       </div>
     </main>
+  );
+}
+
+const TICK_MS = 80;
+const TEXT_SPACE = 396; // pixels kept free for the title and the blocks
+
+/** Everyone else in the office is fighting. The names are real text, so they stay easy to read. */
+function Brawl() {
+  const ref = useRef(null);
+  const [scene, setScene] = useState(null);
+
+  useEffect(() => {
+    const page = ref.current.parentElement;
+    const measure = () => {
+      const { width, height, left } = page.getBoundingClientRect();
+      const man = page.querySelector('.watcher');
+      const small = width <= 860; // the man stands below the fight, not beside it
+      const room = small ? width : man.getBoundingClientRect().left - left;
+      const dot = Math.max(2, Math.min(Math.floor(room / (small ? MIN_WIDTH : 270)), small ? 3 : Math.floor((height - TEXT_SPACE) / STRIP)));
+      const w = Math.ceil(width / dot);
+      const h = Math.ceil(height / dot);
+      setScene({ dot, w, h, ...createBrawl(w, h, Math.floor(room / dot), small ? h - Math.ceil(man.offsetHeight / dot) : h) });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(page);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!scene) return undefined;
+    const canvas = ref.current.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    let tick = 0;
+    const draw = () => scene.draw(ctx, tick);
+    draw();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => { tick += 1; draw(); }, TICK_MS);
+    return () => clearInterval(timer);
+  }, [scene]);
+
+  return (
+    <div className="brawl" ref={ref} aria-hidden="true">
+      {scene && (
+        <>
+          <canvas width={scene.w} height={scene.h} style={{ width: scene.w * scene.dot, height: scene.h * scene.dot }} />
+          {scene.people.flatMap(({ names, left, right, y }) => names.map((name, i) => (
+            <span key={name} style={{ left: (i ? right : left) * scene.dot, top: (y + 1) * scene.dot }}>{name}</span>
+          )))}
+        </>
+      )}
+    </div>
   );
 }
 
