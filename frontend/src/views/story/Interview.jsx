@@ -5,6 +5,7 @@ import { useData, useResource } from '../../DataContext.jsx';
 import { defaultThought, getCharacterProfile, getEmployeeBadge, inferAnswerCheck } from '../../demo/suspects.js';
 import { formatTime, headline } from '../../format.js';
 import { doorCast } from '../../story/doorCast.js';
+import { getProblem } from '../../story/problem.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import { useCase } from '../../story/useCase.js';
@@ -150,7 +151,7 @@ function Room({ c, person, cast, flagged }) {
             <p className="door-sub">Talking with <strong>{person.name}</strong> ({id}) about {c.case_id}</p>
           </div>
           <div className="door-banner-links">
-            <a className="button" href={`#/board/${encodeURIComponent(c.case_id)}`}>Open Board</a>
+            <a className="button" href={getProblem() === 'paper-cut' ? '#/pinboard' : `#/board/${encodeURIComponent(c.case_id)}`}>Open Board</a>
             <a className="button" href="#/office">Office</a>
           </div>
         </div>
