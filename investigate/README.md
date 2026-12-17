@@ -38,6 +38,9 @@ pytest investigate/tests
 - `GET /api/cases/{case_id}/verify` — recomputes the SHA-256 evidence chain from raw CSVs
 - `GET /api/eval` — evaluation metrics from `output/eval.json`
 - `POST /api/run` — runs `detect.run` then `investigate.build` and returns alert/case counts
+- `GET /api/story` — returns `data/generated/story.json` with `stance` and `secret` stripped (`{}` if missing)
+- `POST /api/cases/{case_id}/interrogate` — forwards suspect questioning to `agents.suspect.answer` (returns `501` if not installed)
+- `POST /api/cases/{case_id}/accuse` — scores the investigator's final call (`accuse` / `clear` / `need_more`), evidence citations, chain verification, and interview
 
 ## Scoring Formula (`investigate/scoring.py`)
 
@@ -48,7 +51,8 @@ For each employee in a case:
 3. **Resignation bonus:** `+0.15` if the employee resigned within 14 days of the case window.
 4. **After-hours bonus:** `+0.10` if more than half of alert-linked events occurred outside `09:00–18:00` or on a weekend.
 5. **Single low-alert penalty:** `-0.20` if the case has only a single `low` severity alert.
-6. Clamped to `[0.0, 1.0]`. All scores are investigative leads for human review, never a verdict.
+6. **Account takeover penalty:** `-0.25` when `case_type == "possible_account_takeover"`.
+7. Clamped to `[0.0, 1.0]`. All scores are investigative leads for human review, never a verdict.
 
 ## Tamper-Evident Evidence Chain (`investigate/evidence.py`)
 

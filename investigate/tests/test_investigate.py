@@ -260,3 +260,169 @@ def test_multi_submitter_auth_and_case_comments(tmp_path: Path) -> None:
     finally:
         app.state.data_dir = None
         app.state.output_dir = None
+
+
+def test_phase2_classify_key_evidence_and_narratives() -> None:
+    from investigate.classify import CASE_TYPE_INSIDER, CASE_TYPE_TAKEOVER, classify_case
+    from investigate.correlate import CaseDraft
+    from investigate.loader import load_dataset
+
+    cases = build_cases(SAMPLE_DIR, SAMPLE_ALERTS)
+    assert cases[0]["case_type"] == CASE_TYPE_INSIDER
+    assert cases[0]["chapter_title"].startswith("Case 001:")
+    assert "Ryan Howard" in cases[0]["narrative"]
+    key_items = [ev for ev in cases[0]["evidence"] if ev["key"]]
+    assert 1 <= len(key_items) <= 8
+
+    # Synthetic takeover case: suspicious login alert + exfil alert
+    dataset = load_dataset(SAMPLE_DIR)
+    takeover_draft = CaseDraft(
+        case_id="CASE-099",
+        title="Suspicious foreign login and download by E001",
+        severity="high",
+        employee_ids=["E001"],
+        alerts=[
+            {
+                "alert_id": "A-901",
+                "detector": "rule_suspicious_login",
+                "severity": "high",
+                "score": 0.85,
+                "employee_id": "E001",
+                "event_ids": ["f-00001"],
+                "first_seen": "2026-12-02T14:00:00+05:30",
+                "last_seen": "2026-12-02T14:20:00+05:30",
+                "title": "6 failed logins followed by foreign login",
+            }
+        ],
+        first_seen="2026-12-02T14:00:00+05:30",
+        last_seen="2026-12-02T14:20:00+05:30",
+    )
+    assert classify_case(takeover_draft, dataset) == CASE_TYPE_TAKEOVER
+    takeover_pois = score_persons_of_interest(takeover_draft, dataset, case_type=CASE_TYPE_TAKEOVER)
+    # 0.85 * 0.85 - 0.25 = 0.4725 -> 0.47
+    assert takeover_pois[0]["confidence"] == 0.47
+    assert "taken over" in takeover_pois[0]["reasons"][0].lower()
+
+
+def test_phase2_story_interrogate_and_accuse_endpoints(tmp_path: Path) -> None:
+    data_dir = tmp_path / "data"
+    out_dir = tmp_path / "output"
+    shutil.copytree(SAMPLE_DIR, data_dir)
+    out_dir.mkdir()
+    shutil.copyfile(SAMPLE_ALERTS, out_dir / "alerts.json")
+    cases = build_cases(data_dir, out_dir / "alerts.json", out_dir / "cases.json")
+
+    # Add a takeover case to cases.json to test all verdict combinations
+    cases.append(
+        {
+            "case_id": "CASE-004",
+            "title": "Account takeover test",
+            "case_type": "possible_account_takeover",
+            "severity": "high",
+            "status": "open",
+            "summary": "Takeover summary",
+            "first_seen": "2026-12-02T14:00:00+05:30",
+            "last_seen": "2026-12-02T14:20:00+05:30",
+            "persons_of_interest": [
+                {"employee_id": "E001", "name": "Jim Halpert", "confidence": 0.47, "reasons": [], "note": "Lead"}
+            ],
+            "alert_ids": ["A-901"],
+            "timeline": [],
+            "evidence": [
+                {"evidence_id": "EV-001", "event_id": "f-00001", "source": "file_access", "sha256": "a", "prev_hash": "0" * 64, "summary": "x", "key": True},
+                {"evidence_id": "EV-002", "event_id": "f-00002", "source": "file_access", "sha256": "b", "prev_hash": "a", "summary": "y", "key": False},
+            ],
+        }
+    )
+    (out_dir / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+
+    app.state.data_dir = str(data_dir)
+    app.state.output_dir = str(out_dir)
+    try:
+        client = TestClient(app)
+
+        # Missing story.json returns {}
+        assert client.get("/api/story").json() == {}
+
+        # Present story.json strips stance and secret
+        story_payload = {
+            "company": "Dunder Mifflin",
+            "characters": [
+                {"employee_id": "E007", "bio": "Analyst", "stance": "guilty_evasive", "secret": "Top secret"},
+                {"employee_id": "E001", "bio": "Sales", "speaking_style": "Calm"},
+            ],
+        }
+        (data_dir / "story.json").write_text(json.dumps(story_payload), encoding="utf-8")
+        story_resp = client.get("/api/story")
+        assert story_resp.status_code == 200
+        chars = story_resp.json()["characters"]
+        assert "stance" not in chars[0]
+        assert "secret" not in chars[0]
+        assert chars[0]["bio"] == "Analyst"
+
+        # Interrogate returns 501 when agents.suspect is not installed
+        interrogate_resp = client.post(
+            "/api/cases/CASE-001/interrogate",
+            json={"employee_id": "E007", "question": "Why at 2 AM?", "history": []},
+        )
+        assert interrogate_resp.status_code == 501
+        assert interrogate_resp.json() == {"detail": "AI suspect not installed yet"}
+
+        # Question > 300 chars is rejected
+        too_long = client.post(
+            "/api/cases/CASE-001/interrogate",
+            json={"employee_id": "E007", "question": "x" * 301, "history": []},
+        )
+        assert too_long.status_code == 400
+
+        # Accuse scoring: insider_exfiltration
+        key_ids = [ev["evidence_id"] for ev in cases[0]["evidence"] if ev["key"]]
+        solved = client.post(
+            "/api/cases/CASE-001/accuse",
+            json={"employee_id": "E007", "verdict": "accuse", "evidence_ids": key_ids, "verified_chain": True, "interviewed": True},
+        )
+        assert solved.status_code == 200
+        assert solved.json()["score"] == 100
+        assert solved.json()["outcome"] == "case_solved"
+        assert solved.json()["correct_verdict"] == "accuse"
+
+        need_more = client.post(
+            "/api/cases/CASE-001/accuse",
+            json={"employee_id": "E007", "verdict": "need_more", "evidence_ids": key_ids, "verified_chain": False, "interviewed": False},
+        )
+        assert need_more.json()["score"] == 50
+        assert need_more.json()["outcome"] == "partly_solved"
+
+        wrong = client.post(
+            "/api/cases/CASE-001/accuse",
+            json={"employee_id": "E007", "verdict": "clear", "evidence_ids": [], "verified_chain": False, "interviewed": False},
+        )
+        assert wrong.json()["score"] == 0
+        assert wrong.json()["outcome"] == "wrong_call"
+
+        # Accuse scoring: possible_account_takeover
+        takeover_clear = client.post(
+            "/api/cases/CASE-004/accuse",
+            json={"employee_id": "E001", "verdict": "clear", "evidence_ids": ["EV-001"], "verified_chain": True, "interviewed": True},
+        )
+        assert takeover_clear.json()["score"] == 100
+        assert takeover_clear.json()["outcome"] == "case_solved"
+        assert takeover_clear.json()["correct_verdict"] == "clear"
+
+        takeover_need_more = client.post(
+            "/api/cases/CASE-004/accuse",
+            json={"employee_id": "E001", "verdict": "need_more", "evidence_ids": ["EV-001", "EV-002"], "verified_chain": False, "interviewed": False},
+        )
+        # 35 + (30 - 5) = 60
+        assert takeover_need_more.json()["score"] == 60
+        assert takeover_need_more.json()["outcome"] == "partly_solved"
+
+        takeover_accuse = client.post(
+            "/api/cases/CASE-004/accuse",
+            json={"employee_id": "E001", "verdict": "accuse", "evidence_ids": [], "verified_chain": False, "interviewed": False},
+        )
+        assert takeover_accuse.json()["score"] == 0
+        assert takeover_accuse.json()["outcome"] == "wrong_call"
+    finally:
+        app.state.data_dir = None
+        app.state.output_dir = None
