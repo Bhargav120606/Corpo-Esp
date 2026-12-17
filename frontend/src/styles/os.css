@@ -1,5 +1,5 @@
 /* ShieldOS: the desktop, its windows and its own apps */
-.os { --teal: #2c7a7b; position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; background: var(--teal); }
+.os { --teal: #2c7a7b; position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; background: var(--teal); }
 .os-menu { display: flex; align-items: center; gap: 8px 24px; padding: 5px 14px; color: var(--paper); background: var(--ink); border-bottom: 2px solid #000; white-space: nowrap; }
 .os-menu h1 { font-size: 14px; color: var(--yellow); }
 .os-menu-right { display: flex; align-items: center; gap: 18px; margin-left: auto; }
@@ -7,7 +7,8 @@
 .os-menu :focus-visible { outline-color: var(--yellow); }
 .threats { padding: 2px 10px; font-weight: 600; color: #fff; background: var(--valid); border: 2px solid #000; }
 .threats-on { background: var(--critical); }
-.os-clock { font-weight: 600; min-width: 17ch; text-align: right; }
+.os-clock { flex: none; font-weight: 600; color: var(--paper); white-space: nowrap; }
+.os-back { position: absolute; z-index: 1; top: 12px; right: 14px; padding: 5px 14px; }
 
 .os-area { position: relative; overflow: hidden; background: radial-gradient(#246566 1.2px, transparent 1.2px) 0 0 / 20px 20px; }
 .os-wall { --u: clamp(4px, min(1.1vw, 1.55vh), 18px); position: absolute; inset: 0; display: grid; place-items: center; padding-left: calc(var(--u) * 26); background: radial-gradient(ellipse at 60% 45%, #1d46ff 0%, #0a2fe8 55%, #061a9c 100%); pointer-events: none; overflow: hidden; }
