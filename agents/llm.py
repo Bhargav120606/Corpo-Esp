@@ -52,15 +52,21 @@ def _trim_history(history: Optional[List[Dict[str, str]]]) -> List[Dict[str, str
 
 
 def _parse_mood_and_answer(raw_text: str, default_mood: str = "calm") -> Tuple[str, str]:
-    """Extract optional ``MOOD: <mood>`` prefix from model output."""
-    text = raw_text.strip()
+    """Extract optional ``MOOD: <mood>`` prefix (single-line or multi-line) from model output."""
+    text = raw_text.replace("\\n", "\n").strip()
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     if lines:
-        head = lines[0].strip("*_` ").upper()
-        if head.startswith("MOOD:"):
-            candidate = head.split(":", 1)[1].strip().lower()
-            mood = candidate if candidate in VALID_MOODS else default_mood
-            body = " ".join(lines[1:]).strip().strip('"')
+        first_clean = lines[0].lstrip("*_` ").rstrip("*_` ")
+        if first_clean.upper().startswith("MOOD:"):
+            rest_of_first = first_clean.split(":", 1)[1].strip()
+            tokens = rest_of_first.split(None, 1)
+            raw_mood = tokens[0].strip(".,!?:;*_`\"'").lower() if tokens else ""
+            if raw_mood == "defensive":
+                raw_mood = "angry"
+            mood = raw_mood if raw_mood in VALID_MOODS else default_mood
+            inline_body = tokens[1].strip() if len(tokens) > 1 else ""
+            body_parts = [p for p in (inline_body, *lines[1:]) if p]
+            body = " ".join(body_parts).strip().strip('"')
             return body or "I don't recall.", mood
     return text.strip('"') or "I don't recall.", default_mood
 
