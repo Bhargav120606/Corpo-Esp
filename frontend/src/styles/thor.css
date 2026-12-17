@@ -1,0 +1,22 @@
+/* Thor Browser: the page it shows for a pasted link. */
+.thor-page { --tone: #166534; --wash: #dcfce7; --edge: #16a34a; max-width: 760px; margin: 0 auto; padding: 20px 22px; background: var(--wash); border: 3px solid #181825; box-shadow: 6px 6px 0 #181825; color: #181825; }
+.thor-page.is-forbidden { --tone: #991b1b; --wash: #fef2f2; --edge: #dc2626; background: repeating-linear-gradient(-45deg, var(--wash) 0 22px, #fde4e4 22px 44px); }
+.thor-page-head { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 3px solid var(--edge); }
+.thor-page-head h2 { margin: 2px 0 0; font-size: 24px; color: var(--tone); }
+.thor-page-code { margin: 0; font: 400 12px/1.4 var(--pixel, monospace); letter-spacing: 0.06em; color: #fff; background: var(--tone); display: inline-block; padding: 3px 8px; }
+.thor-page-address { margin: 14px 0 0; padding: 8px 10px; font: 13px/1.5 'IBM Plex Mono', monospace; background: #fff; border: 2px solid #181825; overflow-wrap: anywhere; }
+.thor-page-address mark { background: none; color: var(--tone); font-weight: 700; text-decoration: underline 2px; }
+.thor-page-lead { margin: 12px 0 0; font-size: 15px; line-height: 1.5; }
+.thor-rules { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.thor-rules li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 8px 10px; background: #fff; border: 2px solid #cbd5e1; font-size: 13.5px; line-height: 1.45; }
+.thor-rules li.bad { border-color: #dc2626; }
+.thor-rules strong { display: block; font-size: 14px; }
+.thor-rule-mark { display: grid; place-items: center; width: 24px; height: 24px; font-weight: 800; color: #fff; background: #16a34a; border: 2px solid #181825; }
+.thor-rules li.bad .thor-rule-mark { background: #dc2626; }
+.thor-page-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.thor-history { margin-top: 22px; text-align: left; }
+.thor-history ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.thor-history button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 6px 10px; text-align: left; background: #fff; border: 2px solid #181825; cursor: pointer; font: 12.5px/1.4 'IBM Plex Mono', monospace; overflow-wrap: anywhere; }
+.thor-history button:hover, .thor-history button:focus-visible { background: #faf5e6; }
+.thor-tag { flex: none; padding: 1px 7px; font: 700 11px/1.5 system-ui, sans-serif; color: #fff; background: #16a34a; }
+.thor-tag.bad { background: #dc2626; }

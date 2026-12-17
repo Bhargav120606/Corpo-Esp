@@ -1,3 +1,4 @@
+import db from '../../localDb.js';
 import HomeLink from '../../components/HomeLink.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { createBossRoom, SHOT } from '../../story/pixel/bossRoom.js';
@@ -23,22 +24,14 @@ const ACTS = [
   { pose: 'slam', mood: 'angry', text: '', wait: 1700 },
 ];
 
-const SEEN_KEY = 'branch_shield_cutscene_seen';
-
+// Seen once, the scene is skipped: kept in the local database (table "game").
 function hasSeenCutscene() {
-  try {
-    return window.sessionStorage.getItem(SEEN_KEY) === '1';
-  } catch {
-    return false;
-  }
+  db.adopt('game', 'cutsceneSeen', 'branch_shield_cutscene_seen', (v) => v === '1');
+  return db.get('game', 'cutsceneSeen') === true;
 }
 
 function markCutsceneSeen() {
-  try {
-    window.sessionStorage.setItem(SEEN_KEY, '1');
-  } catch {
-    // ignore storage errors
-  }
+  db.set('game', 'cutsceneSeen', true);
 }
 
 /** Problem statement 1 opens with the boss at his desk. A click, Space or Enter goes to the next line. */

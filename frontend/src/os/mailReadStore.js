@@ -1,15 +1,18 @@
-const KEY = 'branch_shield_mail_read';
+import db from '../localDb.js';
+
+// The mails opened and marked as spam, kept in the local database (table "mail").
 const EVENT = 'shield-mail-read';
-const SPAM_KEY = 'branch_shield_mail_spam';
 const SPAM_EVENT = 'shield-mail-spam';
 
+const adopted = () => {
+  db.adopt('mail', 'read', 'branch_shield_mail_read');
+  db.adopt('mail', 'spam', 'branch_shield_mail_spam');
+};
+
 export function loadReadMail() {
-  try {
-    const raw = JSON.parse(window.sessionStorage.getItem(KEY) ?? '[]');
-    return new Set(Array.isArray(raw) ? raw : []);
-  } catch {
-    return new Set();
-  }
+  adopted();
+  const raw = db.get('mail', 'read', []);
+  return new Set(Array.isArray(raw) ? raw : []);
 }
 
 export function markMailRead(eventId) {
@@ -17,11 +20,7 @@ export function markMailRead(eventId) {
   const read = loadReadMail();
   if (read.has(eventId)) return;
   read.add(eventId);
-  try {
-    window.sessionStorage.setItem(KEY, JSON.stringify([...read]));
-  } catch {
-    // ignore storage errors
-  }
+  db.set('mail', 'read', [...read]);
   window.dispatchEvent(new Event(EVENT));
 }
 
@@ -31,20 +30,13 @@ export function onMailReadChange(cb) {
 }
 
 export function loadUserSpam() {
-  try {
-    const raw = JSON.parse(window.sessionStorage.getItem(SPAM_KEY) ?? '{}');
-    return raw && typeof raw === 'object' ? raw : {};
-  } catch {
-    return {};
-  }
+  adopted();
+  const raw = db.get('mail', 'spam', {});
+  return raw && typeof raw === 'object' ? raw : {};
 }
 
 export function saveUserSpam(nextMap) {
-  try {
-    window.sessionStorage.setItem(SPAM_KEY, JSON.stringify(nextMap));
-  } catch {
-    // ignore storage errors
-  }
+  db.set('mail', 'spam', nextMap);
   window.dispatchEvent(new Event(SPAM_EVENT));
 }
 

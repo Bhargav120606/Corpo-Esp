@@ -75,11 +75,11 @@ export default function Desktop({ route }) {
         <main className="os-area" ref={area}>
           <Wallpaper />
           <div className="os-top"><HomeLink /><a className="button" href="#/office">Back to Office</a></div>
-          <IconGrid open={open} highlight={!booting && showIntro ? new Set(['mail', 'submit-spam']) : null} />
+          <IconGrid open={open} />
           <WindowManager desk={desk} />
           {!booting && showIntro && (
             <BossGuide
-              text="Hey Pam, there's a lot of scams going on, so make sure that whatever is coming, you read the mail and then you submit it as spam."
+              text="Hey Pam, there's a lot of scams going on, so make sure that whatever is coming, you read the mail and then you mark it as spam."
               mood="worried"
             >
               <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
@@ -118,7 +118,7 @@ export default function Desktop({ route }) {
 // These apps stay in the Start menu but are not on the desktop.
 const NOT_ON_DESKTOP = new Set(['html', 'interview', 'locker', 'campaigns']);
 
-function IconGrid({ open, highlight }) {
+function IconGrid({ open }) {
   const [picked, setPicked] = useState(null);
   const mails = useResource((api) => api.mail());
   const [readIds, setReadIds] = useState(loadReadMail);
@@ -133,7 +133,6 @@ function IconGrid({ open, highlight }) {
   return (
     <ul className="os-icons" aria-label="Apps">
       {APPS.filter((app) => !NOT_ON_DESKTOP.has(app.id)).map((app) => {
-        const isHighlighted = Boolean(highlight?.has(app.id));
         return (
           <li key={app.id}>
             <button
@@ -141,11 +140,6 @@ function IconGrid({ open, highlight }) {
               className={`os-icon ${picked === app.id ? 'picked' : ''}`}
               data-guide={`icon-${app.id}`}
               title={`Double click to open ${app.name}`}
-              style={isHighlighted ? {
-                border: '2px solid #facc15',
-                boxShadow: '0 0 0 3px rgba(250, 204, 21, 0.75), 0 0 18px rgba(250, 204, 21, 0.9)',
-                background: 'rgba(24, 24, 37, 0.65)',
-              } : undefined}
               onClick={(e) => {
                 setPicked(app.id);
                 // A tap and the Enter key open at once. A mouse needs a double click.

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Empty, Resource } from '../../components/States.jsx';
+import { copyText } from '../../copyText.js';
 import { useResource } from '../../DataContext.jsx';
+import db from '../../localDb.js';
 import { formatMoment } from '../../format.js';
-import { useOs } from '../OsContext.js';
 import { loadUserSpam, markMailRead, onUserSpamChange, saveUserSpam } from '../mailReadStore.js';
 import { loadReports, saveReport } from '../reportStore.js';
 import SuspectDialog from './SuspectDialog.jsx';
@@ -28,6 +29,8 @@ export const FAKE_INTERN_MAIL = {
   body_snippet:
     'Congratulations from Dunder Mifflin Talent Group! Your internship is approved and you are hired. Please confirm your ID and bank details at dundermifflin-careers.example/onboard today.',
   link_url: 'https://dundermifflin-careers.example/onboard',
+  spf: 'fail',
+  dkim: 'fail',
   risk: 0.94,
   verdict: 'phishing',
 };
@@ -156,12 +159,24 @@ function Mailbox({ mails, params }) {
 }
 
 function Reader({ mail: m, isSpam, report, onToggleSpam, onSubmit, onBack }) {
-  const os = useOs();
   const isSynthetic = m.event_id === FAKE_INTERN_MAIL.event_id;
   const inspection = useResource((api) => (isSynthetic ? Promise.resolve(null) : api.inspect(m.event_id)), [m.event_id, isSynthetic]);
   const link = inspection.data?.link_text || inspection.data?.link_url || m.link_url || '';
   const [asking, setAsking] = useState(false);
   const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+  // Copy gives the real address behind the words, like "Copy link address" in a browser.
+  const href = inspection.data?.link_url || m.link_url || link;
+  const copyLink = async () => {
+    db.set('links', href, {
+      from: m.from_address,
+      spf: inspection.data?.spf ?? m.spf ?? 'none',
+      dkim: inspection.data?.dkim ?? m.dkim ?? 'none',
+      event_id: m.event_id,
+      copied_at: new Date().toISOString(),
+    });
+    setCopied(await copyText(href));
+  };
   const mailText = useMemo(() => ({
     from: `${m.display_name || ''} <${m.from_address}>`.trim(),
     subject: m.subject || '(no subject)',
@@ -181,9 +196,6 @@ function Reader({ mail: m, isSpam, report, onToggleSpam, onSubmit, onBack }) {
             <p className="soft">{formatMoment(m.timestamp)}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="button" onClick={() => os?.open?.('thor', { query: m.display_name || m.from_address })}>
-              Verify in Thor
-            </button>
             <button type="button" className="button" onClick={() => onToggleSpam(m.event_id, !isSpam)}>
               {isSpam ? 'Not Spam' : 'Mark Spam'}
             </button>
@@ -196,7 +208,15 @@ function Reader({ mail: m, isSpam, report, onToggleSpam, onSubmit, onBack }) {
       {sent && <p className="mail-sent" role="status">Report sent. Thank you, the security team will look at it.</p>}
       <div className="letter">
         <p>{m.body_snippet || 'This email has no text.'}</p>
-        {link && <p><span className="fake-link">{link}</span><span className="soft"> Links are switched off here.</span></p>}
+        {link && (
+          <p className="mail-link">
+            <span className="fake-link">{link}</span>
+            <button type="button" className="button" onClick={copyLink}>{copied ? 'Copied' : 'Copy link'}</button>
+            <span className="soft" role="status">
+              {copied ? ' Now paste it in Thor Browser to see if it is official.' : ' Links are switched off here. Copy it and paste it in Thor Browser.'}
+            </span>
+          </p>
+        )}
       </div>
       {asking && (
         <SuspectDialog mail={mailText} onCancel={() => setAsking(false)}

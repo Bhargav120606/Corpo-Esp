@@ -86,7 +86,6 @@
 @container app (max-width: 880px) {
   .embedded .room, .embedded .meet, .embedded .replay, .embedded .office { grid-template-columns: minmax(0, 1fr); height: auto; }
   .embedded .replay .stage, .embedded .office .stage { height: 56cqw; }
-  .embedded .chat-log { height: 340px; }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); row-gap: 18px; }
   .case-heading { flex-direction: column; }
@@ -146,6 +145,8 @@
 .mail-back { display: none; margin-bottom: 8px; }
 .letter { display: grid; gap: 18px; max-width: 70ch; padding: 24px 22px; font-size: 18px; overflow-wrap: anywhere; }
 .fake-link { color: var(--blue); text-decoration: underline; cursor: not-allowed; }
+.mail-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mail-link .button { padding: 3px 10px; font-size: 12px; }
 
 /* Inspector */
 .inspect { display: grid; gap: 20px; padding: 18px 22px 26px; }

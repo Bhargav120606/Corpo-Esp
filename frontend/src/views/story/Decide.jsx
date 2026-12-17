@@ -4,6 +4,7 @@ import { getEmployeeBadge } from '../../demo/suspects.js';
 import { activityOf, checkDecision, NOBODY } from '../../story/decide.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import { useTypewriter } from '../../story/useTypewriter.js';
+import Reveal from './Reveal.jsx';
 
 const BOSS_LINE = "Okay everybody, coffee table. Now. We've heard enough. Let's decide the suspect.";
 const SEATS = ['#ff5470', '#36d6f2', '#86e35b', '#ffb52e', '#b98cff'];
@@ -53,11 +54,13 @@ function CoffeeTable({ c, cast, back }) {
   const { update } = useStory();
   const [answer, setAnswer] = useState(null);
   const [picked, setPicked] = useState(null);
+  const [revealing, setRevealing] = useState(false);
   const top = Math.max(...cast.map((p) => (p.isLead ? p.confidence ?? 0 : 0)));
 
   function decide(id) {
     const next = checkDecision(c, id);
     setAnswer({ ...next, id });
+    if (next.right && id !== NOBODY) setRevealing(true); // the big moment plays first
     update(c.case_id, (old) => {
       if (!next.right) return { missed: true };
       const score = old.firstScore ?? (old.missed ? 50 : 100); // full points only on the first try
@@ -67,6 +70,8 @@ function CoffeeTable({ c, cast, back }) {
 
   const name = (id) => (id === NOBODY ? 'nobody at this table' : getEmployeeBadge(id).name);
   const chosen = picked && (picked === NOBODY ? null : cast.find((p) => p.employee_id === picked));
+
+  if (revealing) return <Reveal c={c} cast={cast} culpritId={answer.id} onDone={() => setRevealing(false)} />;
 
   return (
     <section className="table-room" aria-labelledby="table-title">

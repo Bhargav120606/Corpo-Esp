@@ -12,6 +12,9 @@ a.start-block:hover, a.start-block:focus-visible { background: #ffdf6b; }
 a.start-block:active { transform: translate(6px, 6px); box-shadow: none; }
 .start-block.locked { color: #5f4712; background: #f8e29a; border-style: dashed; border-color: #b08a30; box-shadow: none; }
 .start-block.locked span:first-child { color: inherit; }
+.start-reset { margin-top: 22px; padding: 6px 12px; font: 600 13px/1.4 inherit; color: var(--ink); background: #f8e29a; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
+.start-reset:hover, .start-reset:focus-visible { background: #ffdf6b; }
+.start-reset:active { transform: translate(4px, 4px); box-shadow: none; }
 .start :focus-visible { outline-color: var(--blue); }
 
 @media (max-width: 860px) {

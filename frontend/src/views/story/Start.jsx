@@ -1,3 +1,4 @@
+import db from '../../localDb.js';
 import { CAR, createStakeout } from '../../story/pixel/stakeout.js';
 import PixelScene from '../../story/PixelScene.jsx';
 import '../../styles/start.css';
@@ -34,6 +35,9 @@ export default function Start() {
             );
           })}
         </ol>
+        {db.tables().length > 0 && (
+          <button type="button" className="start-reset" onClick={startOver}>Start over (forget the saved game)</button>
+        )}
       </div>
       <aside
         aria-label="SDG Alignment"
@@ -52,6 +56,13 @@ export default function Start() {
       </aside>
     </main>
   );
+}
+
+/** The game is saved in the browser's local database. This wipes it, so everything plays again from the start. */
+function startOver() {
+  if (!window.confirm('Start over? This forgets your saved game: cases, chats, mails read and links checked.')) return;
+  db.reset();
+  window.location.reload();
 }
 
 function PixelSdg({ src, alt }) {

@@ -1,3 +1,4 @@
+import db from '../../localDb.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { Empty, Resource } from '../../components/States.jsx';
@@ -18,13 +19,6 @@ import '../../styles/papercut.css';
 import Decide from './Decide.jsx';
 
 const TURNS_SENT = 6;
-
-const CHECK_STYLES = {
-  Consistent: { cls: 'check-consistent', label: 'Consistent' },
-  'Nervous partial': { cls: 'check-partial', label: 'Nervous' },
-  Evasive: { cls: 'check-evasive', label: 'Evasive' },
-  Defensive: { cls: 'check-defensive', label: 'Defensive' },
-};
 
 const caseLink = (c, id) => `#/interview/${encodeURIComponent(c.case_id)}${id ? `/${encodeURIComponent(id)}` : ''}`;
 
@@ -68,14 +62,13 @@ const SLOT_COLOURS = ['#ff5470', '#36d6f2', '#86e35b', '#ffb52e'];
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const BRIEFED = 'branch_shield_briefed';
 
+// The cases whose black INVESTIGATION screen was shown, in the local database (table "game").
 function seenBriefing(caseId) {
-  try { return JSON.parse(window.sessionStorage.getItem(BRIEFED) ?? '[]').includes(caseId); } catch { return false; }
+  db.adopt('game', 'briefed', BRIEFED);
+  return (db.get('game', 'briefed') ?? []).includes(caseId);
 }
 function markBriefing(caseId) {
-  try {
-    const seen = JSON.parse(window.sessionStorage.getItem(BRIEFED) ?? '[]');
-    window.sessionStorage.setItem(BRIEFED, JSON.stringify([...new Set([...seen, caseId])]));
-  } catch { /* storage is blocked: the briefing shows again next time */ }
+  db.update('game', 'briefed', (seen) => [...new Set([...(seen ?? []), caseId])]);
 }
 
 /** Calls onDone on Enter, Space or Escape, unless a button or field has the focus. */
@@ -255,7 +248,6 @@ function Room({ c, person, flagged }) {
   const [waiting, setWaiting] = useState(null); // the question being answered
   const [error, setError] = useState(null);
   const [fresh, setFresh] = useState(-1); // index of the line that types itself out
-  const log = useRef(null);
 
   const badge = useMemo(() => getEmployeeBadge(id, person), [id, person]);
   const file = useMemo(() => personFile(c, id), [c, id]);
@@ -277,10 +269,6 @@ function Room({ c, person, flagged }) {
         'Who was using the printer or USB drives?',
         'Where were you when the files moved?',
       ];
-
-  useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [lines.length, waiting, error]);
 
   async function ask(text) {
     const said = text.trim();
@@ -335,7 +323,6 @@ function Room({ c, person, flagged }) {
           <h2>{badge.name}</h2>
           <span className="door-bar-links">
             <a className="button" href={getProblem() === 'paper-cut' ? '#/logs' : '#/os/cases'}>Computer</a>
-            <a className="button" href="#/office">Office</a>
           </span>
         </header>
 
@@ -357,20 +344,13 @@ function Room({ c, person, flagged }) {
           />
         </div>
 
-        <div className="chat-log" ref={log} role="log" aria-live="polite">
-          <div className="line line-suspect line-hello"><p>{hello.text}</p></div>
-          {lines.map((line, i) => (line.role === 'investigator'
-            ? <p key={i} className="line line-investigator">{line.text}</p>
-            : <SuspectLine key={i} line={line} typing={i === fresh} log={log} />
-          ))}
-          {waiting && <p className="line line-investigator">{waiting}</p>}
-          {waiting && <p className="door-thinking" role="status">{first} is thinking<span className="cursor" aria-hidden="true" /></p>}
-          {error && (
-            <p className="chat-error" role="alert">
-              No reply yet. {[404, 405, 501].includes(error.status) ? 'Door chat is not set up on this server.' : error.message}
-            </p>
-          )}
-        </div>
+        {/* The box on stage is hidden from screen readers, so they hear each line here */}
+        <p className="sr-only" aria-live="polite">{waiting ? `${first} is thinking.` : `${badge.name}: ${onStage.guest}`}</p>
+        {error && (
+          <p className="chat-error" role="alert">
+            No reply yet. {[404, 405, 501].includes(error.status) ? 'Door chat is not set up on this server.' : error.message}
+          </p>
+        )}
 
         <form className="ask" onSubmit={(e) => { e.preventDefault(); ask(question); }}>
           <div className="ideas">
@@ -479,22 +459,5 @@ function IdFacts({ badge }) {
         <div className="id-span-2"><dt>Personal email</dt><dd title={badge.personal_email}>{badge.personal_email}</dd></div>
       )}
     </dl>
-  );
-}
-
-function SuspectLine({ line, typing, log }) {
-  const [text, done, skip] = useTypewriter(line.text, { active: typing, speed: 22 });
-  useEffect(() => { if (typing && log.current) log.current.scrollTop = log.current.scrollHeight; }, [text, typing, log]);
-  const check = CHECK_STYLES[line.answer_check || inferAnswerCheck(line.mood, line.text)] ?? CHECK_STYLES.Consistent;
-
-  return (
-    <div className="line line-suspect">
-      <p aria-hidden={!done} onClick={skip}>{text}{!done && <span className="cursor" />}</p>
-      {!done && <p className="sr-only">{line.text}</p>}
-      <div className="line-foot">
-        <span className={`answer-check ${check.cls}`}>{check.label}</span>
-        {line.source === 'scripted' && <span className="badge-scripted">Scripted</span>}
-      </div>
-    </div>
   );
 }

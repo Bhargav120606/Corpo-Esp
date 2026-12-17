@@ -264,8 +264,8 @@
 .file-detail p { line-height: 1.45; }
 .file-detail .button { justify-self: start; }
 
-.meet-main { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px; min-height: 0; }
-.meet-stage { position: relative; height: clamp(420px, 52vh, 520px); overflow: hidden; background: #fdeeb0 repeating-linear-gradient(90deg, transparent 0 94px, #f3dd8e 94px 96px); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.meet-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-height: 0; }
+.meet-stage { position: relative; min-height: 420px; overflow: hidden; background: #fdeeb0 repeating-linear-gradient(90deg, transparent 0 94px, #f3dd8e 94px 96px); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
 .blinds-left { left: 3%; top: 7%; width: 24%; height: 58%; }
 .blinds-right { right: 4%; top: 7%; width: 34%; height: 58%; }
 .meet-actor { position: absolute; bottom: 30px; left: 50%; z-index: 2; margin: 0; transform: translateX(-50%); }
@@ -280,7 +280,6 @@
 .stage-line .mood { padding: 0 7px; font-size: 11px; font-style: normal; }
 .stage-line p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin-top: 3px; font-size: clamp(15px, 1.25vw, 19px); font-weight: 600; line-height: 1.4; }
 .stage-line .cursor { background: var(--ink); }
-.line-hello { opacity: 0.85; }
 @keyframes meet-sit { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .briefing, .briefing-kicker, .briefing-title, .briefing-line, .briefing-cast li, .briefing-skip,
@@ -307,20 +306,7 @@
 .door-bar { display: flex; align-items: center; gap: 12px; }
 .door-bar-links { display: flex; gap: 8px; }
 .door-bar h2 { flex: 1; padding: 8px 14px; text-align: center; background: var(--panel); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-.door-thinking { color: var(--blue); font-weight: 700; }
 
-.chat-log { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding: 16px; color: var(--ink); background: var(--panel); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); min-height: 0; }
-.line { max-width: 80%; padding: 10px 14px; color: var(--ink); background: #fff9e0; border: 2px solid var(--ink); }
-.line-investigator { align-self: flex-end; background: var(--yellow); }
-.line-suspect { align-self: flex-start; }
-.line-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; font-size: 13px; }
-.line-foot button { color: var(--blue); font-weight: 600; }
-.badge-scripted { padding: 0 7px; font-size: 12px; color: var(--ink-soft); border: 2px solid var(--line); }
-.answer-check { padding: 1px 8px; font-size: 12px; font-weight: 700; border: 2px solid var(--ink); }
-.check-consistent { color: #fff; background: var(--valid); }
-.check-partial { color: var(--ink); background: var(--yellow); }
-.check-evasive { color: var(--ink); background: #dbe5fb; }
-.check-defensive { color: #fff; background: var(--critical); }
 .chat-error { align-self: center; padding: 10px 16px; color: var(--critical); background: #fdebe8; border: 2px solid var(--critical); }
 .ask { display: grid; gap: 10px; }
 .ask-row { display: flex; gap: 12px; }
@@ -330,7 +316,6 @@
 @media (max-width: 1000px) {
   .meet { grid-template-columns: minmax(0, 1fr); height: auto; }
   .file-list { max-height: 320px; }
-  .chat-log { height: 360px; }
   .meet-actor .avatar { width: 220px !important; }
   .id-big-body { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .id-big-facts { justify-self: stretch; }
@@ -385,3 +370,40 @@
 /* Problem 1: Michael stands beside the lineup, so the four cards share the rest of the row */
 .lineup-guided .crew-row { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .lineup-guided .crew-photo .avatar { width: 180px !important; }
+
+/* The reveal: Michael names the culprit, points, and fires them */
+.reveal { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; background: #e6e2d3; }
+.reveal .pixel-scene { position: absolute; inset: 0; display: grid; place-items: center; }
+.reveal .pixel-scene canvas { image-rendering: pixelated; }
+.reveal-line { z-index: 6; }
+.reveal-line.is-loud p { font: 400 clamp(22px, 2.6vw, 34px)/1.4 var(--pixel); color: #b3242e; }
+.reveal-skip { position: absolute; top: 16px; right: 16px; z-index: 7; box-shadow: 3px 3px 0 var(--ink); }
+
+/* The point: speed lines, a flash, a shake */
+.reveal-point-stage { position: absolute; inset: 0; animation: reveal-shake 420ms steps(2) 120ms both; }
+.reveal-lines { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg at 72% 42%, #ffd24a 0deg 5deg, #f08a24 5deg 9deg, #ffd24a 9deg 13deg, #c2303a 13deg 15deg); }
+.reveal-michael { position: absolute; left: 4%; bottom: 0; height: 92%; image-rendering: pixelated; animation: reveal-lunge 260ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.reveal-you { position: absolute; right: 5%; top: 14%; padding: 10px 22px 6px; font: 400 clamp(40px, 7vw, 96px)/1.2 var(--pixel); color: #fff; background: #b3242e; border: 6px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); text-shadow: 4px 4px 0 var(--ink); transform: rotate(-6deg); animation: title-slam 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 380ms both; }
+.reveal-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: reveal-flash 380ms ease-out both; }
+@keyframes reveal-shake { 0%, 100% { transform: none; } 25% { transform: translate(-8px, 5px); } 50% { transform: translate(7px, -6px); } 75% { transform: translate(-5px, -3px); } }
+@keyframes reveal-lunge { from { transform: translateX(-12%) scale(0.96); } to { transform: none; } }
+@keyframes reveal-flash { from { opacity: 0.95; } to { opacity: 0; } }
+@keyframes title-slam { from { opacity: 0; transform: rotate(-6deg) scale(1.9); } to { opacity: 1; transform: rotate(-6deg); } }
+
+/* The room: everyone behind the coffee table, the speaker steps forward */
+.reveal-room { position: absolute; inset: 0; background: #fdeeb0 repeating-linear-gradient(90deg, transparent 0 94px, #f3dd8e 94px 96px); }
+.reveal-room .blinds-left { left: 4%; top: 6%; width: 26%; height: 44%; }
+.reveal-room .blinds-right { right: 4%; top: 6%; width: 26%; height: 44%; }
+.reveal-people { position: absolute; left: 0; right: 0; bottom: 214px; z-index: 2; display: flex; justify-content: center; align-items: flex-end; gap: clamp(6px, 2vw, 30px); margin: 0; padding: 0; list-style: none; }
+.reveal-people li { display: grid; justify-items: center; gap: 4px; filter: saturate(0.8) brightness(0.94); transition: transform 260ms cubic-bezier(0.2, 1.3, 0.4, 1), filter 200ms ease; }
+.reveal-people li .avatar { width: clamp(110px, 13vw, 190px) !important; height: auto !important; border: 0; background: transparent; image-rendering: pixelated; }
+.reveal-people li span { order: -1; padding: 2px 10px; font: 400 10px/1.5 var(--pixel); background: var(--panel); border: 2px solid var(--ink); }
+.reveal-people li.is-speaking { z-index: 2; filter: none; transform: translateY(-14px) scale(1.14); }
+.reveal-people li.is-culprit span { color: #fff; background: #b3242e; }
+.reveal-people li.is-culprit.is-speaking { animation: reveal-gasp 360ms ease-out both; }
+@keyframes reveal-gasp { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-28px) scale(1.18); } 100% { transform: translateY(-14px) scale(1.14); } }
+.reveal-table { position: absolute; left: 8%; right: 8%; bottom: 120px; z-index: 3; margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-point-stage, .reveal-michael, .reveal-you, .reveal-flash, .reveal-people li { animation: none; transition: none; }
+  .reveal-flash { display: none; }
+}

@@ -2,7 +2,6 @@
 export const APPS = [
   { id: 'html', name: 'HTML Viewer', file: 'case-dossier.html', size: { w: 1080, h: 610 } },
   { id: 'mail', name: 'Mail', file: 'inbox.mbx', size: { w: 1120, h: 590 } },
-  { id: 'submit-spam', name: 'Submit Spam', file: 'submit-spam.exe', size: { w: 860, h: 560 } },
   { id: 'thor', name: 'Thor Browser', file: 'thor://search', size: { w: 1060, h: 600 } },
   { id: 'campaigns', name: 'Campaigns', file: 'campaigns.db', size: { w: 980, h: 580 } },
   { id: 'cases', name: 'Case Files', file: 'cases/', size: { w: 1080, h: 590 } },

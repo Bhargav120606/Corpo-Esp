@@ -248,3 +248,24 @@ export function createBossRoom(w, h, { pose, mood = 'calm', talk = 0 }) {
     },
   };
 }
+
+/** Where the pointing arm joins him: add this to where the boss is drawn. */
+export const POINT_AT = { x: B.mid + 46, y: 72 };
+
+/** His arm thrown out to the right, one finger pointing, for the moment he names the culprit. */
+export function pointArm() {
+  const g = createGrid(156, 64);
+  const sleeve = (x, y) => ((x + y) % 9 === 0 ? C.stripe : tone(C.suit, 0.06));
+  // Sleeve from the shoulder up to the wrist, a little upward
+  g.poly([[0, 30], [14, 22], [100, 10], [102, 32], [18, 58], [2, 56]], sleeve);
+  g.poly([[18, 58], [102, 32], [102, 35], [20, 61]], C.suitDark);
+  g.poly([[14, 22], [100, 10], [100, 13], [16, 25]], C.suitHi);
+  // Shirt cuff
+  g.poly([[100, 10], [108, 9], [109, 32], [102, 33]], C.shirt).rect(106, 10, 2, 22, C.shirtDark);
+  // Fist, the thumb on top, and the pointing finger
+  g.rect(108, 10, 20, 22, C.skin).rect(108, 29, 20, 3, C.shade);
+  for (const y of [18, 22, 26]) g.rect(118, y, 10, 1, C.shade);
+  g.rect(110, 7, 16, 5, C.skin).rect(110, 11, 14, 1, C.shade);
+  g.rect(128, 11, 24, 6, C.skin).rect(128, 16, 24, 1, C.shade).rect(149, 12, 3, 3, '#f8dcc2').rect(136, 11, 1, 5, C.shade);
+  return edged(g);
+}

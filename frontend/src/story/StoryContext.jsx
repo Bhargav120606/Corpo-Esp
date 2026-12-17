@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useData } from '../DataContext.jsx';
+import db from '../localDb.js';
 
 const StoryContext = createContext(null);
 export const useStory = () => useContext(StoryContext);
 
-const STORAGE_KEY = 'branch_shield_story';
 const EMPTY_CASE = {
   pins: [], // { key }, the evidence that the player relies on
   chats: {}, // employee_id -> [{ role, text, mood, source }]
@@ -15,12 +15,10 @@ const EMPTY_CASE = {
   firstScore: null, // only the first call counts
 };
 
+/** The saved games, one per data mode, from the local database (table "story"). */
 function load() {
-  try {
-    return JSON.parse(window.sessionStorage.getItem(STORAGE_KEY)) ?? {};
-  } catch {
-    return {};
-  }
+  db.adopt('story', 'games', 'branch_shield_story');
+  return db.get('story', 'games') ?? {};
 }
 
 /** The player's progress. Kept per data mode, because demo and live cases share the same IDs. */
@@ -30,9 +28,7 @@ export function StoryProvider({ children }) {
   const game = saved[mode] ?? {};
 
   useEffect(() => {
-    try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    } catch { /* storage is full or blocked: progress lasts until reload */ }
+    if (Object.keys(saved).length || db.get('story', 'games')) db.set('story', 'games', saved); // a new player saves nothing yet
   }, [saved]);
 
   const change = useCallback((fn) => {

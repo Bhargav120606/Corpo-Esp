@@ -1,28 +1,24 @@
-// Which problem statement the player opened, and how far they are in problem statement 1.
-const PROBLEM = 'branch_shield_problem';
-const CHECKED = 'branch_shield_checked';
+import db from '../localDb.js';
 
-// The same page keeps working when the browser blocks storage.
-const memory = new Map();
-const save = (key, value) => {
-  memory.set(key, value);
-  try { window.sessionStorage.setItem(key, value); } catch { /* memory is enough until a reload */ }
-};
+// Which problem statement the player opened, and how far they are in problem statement 1.
+// Kept in the local database (table "game"), so a reload keeps the place.
+const save = (key, value) => db.set('game', key, value);
 const load = (key) => {
-  try { return window.sessionStorage.getItem(key) ?? memory.get(key); } catch { return memory.get(key); }
+  db.adopt('game', key, `branch_shield_${key}`, String);
+  return db.get('game', key);
 };
 
 /** Opens a problem statement from its start, so nobody is checked yet. */
 export function setProblem(name) {
-  save(PROBLEM, name);
-  save(CHECKED, '');
+  save('problem', name);
+  save('checked', '');
 }
-export const getProblem = () => load(PROBLEM) ?? 'paper-cut';
+export const getProblem = () => load('problem') ?? 'paper-cut';
 
 /** The IDs of the people whose logs and emails were both opened. */
-export const getChecked = () => (load(CHECKED) || '').split(',').filter(Boolean);
+export const getChecked = () => (load('checked') || '').split(',').filter(Boolean);
 export function addChecked(id) {
   const all = [...new Set([...getChecked(), id])];
-  save(CHECKED, all.join(','));
+  save('checked', all.join(','));
   return all;
 }

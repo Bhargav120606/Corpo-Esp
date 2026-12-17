@@ -1,15 +1,21 @@
-// Reports made by the person reading the mail. Kept in the browser only, for now.
-const KEY = 'shieldos.mailReports';
+import db from '../localDb.js';
 
+// Reports made by the person reading the mail, in the local database (table "reports", one row per email).
 export function loadReports() {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; }
+  db.adopt('reports', '__old', 'shieldos.mailReports');
+  const old = db.get('reports', '__old');
+  if (old) { // the older build kept every report in one entry
+    for (const [id, r] of Object.entries(old)) db.set('reports', id, r);
+    db.remove('reports', '__old');
+  }
+  return db.all('reports');
 }
 
 /** Saves one report (keyed by event_id) and returns all of them. */
 export function saveReport(report) {
-  const all = { ...loadReports(), [report.event_id]: report };
-  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* storage full or blocked: keep it in memory */ }
-  return all;
+  loadReports();
+  db.set('reports', report.event_id, report);
+  return db.all('reports');
 }
 
 /** Offsets of the selection inside the element that holds it. */

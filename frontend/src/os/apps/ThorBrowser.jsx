@@ -3,7 +3,11 @@ import Avatar from '../../components/Avatar.jsx';
 import { useResource } from '../../DataContext.jsx';
 import { CHARACTER_QUIRKS, EMPLOYEE_DIRECTORY, getEmployeeBadge } from '../../demo/suspects.js';
 import { AppIcon } from '../AppIcon.jsx';
+import db from '../../localDb.js';
+import { checkLink, looksLikeLink } from '../linkCheck.js';
 import { useOs } from '../OsContext.js';
+import ThorLinkPage from './ThorLinkPage.jsx';
+import '../../styles/thor.css';
 
 const DIRECTORY = [
   {
@@ -159,56 +163,10 @@ function searchDirectory(query, campaigns) {
   ];
 }
 
-function inspectAddress(raw) {
-  const value = raw.trim().toLowerCase();
-  if (!value) return null;
-  const domain = value.includes('@')
-    ? value.split('@')[1].split('/')[0]
-    : value.replace(/^https?:\/\//, '').split('/')[0];
-
-  if (domain === 'dundermifflin.example' || domain === 'staplerco.example') {
-    return {
-      verdict: 'SAFE / OFFICIAL',
-      color: '#166534',
-      bg: '#dcfce7',
-      border: '#16a34a',
-      domain,
-      reasons: [
-        `${domain} is a verified official domain.`,
-        'SPF & DKIM authentication expected to pass.',
-      ],
-    };
-  }
-  if (domain.includes('dundermifflin') && domain !== 'dundermifflin.example') {
-    return {
-      verdict: 'LOOK-ALIKE / FAKE COMPANY',
-      color: '#991b1b',
-      bg: '#fef2f2',
-      border: '#dc2626',
-      domain,
-      reasons: [
-        `"${domain}" mimics "dundermifflin.example" by adding a suffix or extra words.`,
-        'Not our official website. Do not enter passwords, OTPs, or bank details.',
-      ],
-    };
-  }
-  return {
-    verdict: 'UNVERIFIED EXTERNAL DOMAIN',
-    color: '#92400e',
-    bg: '#fefce8',
-    border: '#d97706',
-    domain,
-    reasons: [
-      `"${domain}" is not an official Dunder Mifflin domain.`,
-      'Check SPF/DKIM headers and verify the sender before trusting any attachment or link.',
-    ],
-  };
-}
-
 export default function ThorBrowser({ params }) {
   const campaigns = useResource((api) => api.campaigns());
   const os = useOs();
-  const [tab, setTab] = useState('search'); // 'search' | 'guide' | 'spam' | 'checker' | 'portal'
+  const [tab, setTab] = useState('search'); // 'search' | 'link' | 'guide' | 'spam' | 'checker' | 'portal'
   const [input, setInput] = useState(params?.query || '');
   const [query, setQuery] = useState(params?.query || '');
   const [selected, setSelected] = useState(null);
@@ -230,7 +188,18 @@ export default function ThorBrowser({ params }) {
     () => searchDirectory(query, campaigns?.data),
     [query, campaigns?.data],
   );
-  const checkResult = useMemo(() => inspectAddress(checkInput), [checkInput]);
+  // The domains of the phishing campaigns: links to them are forbidden.
+  const flagged = useMemo(() => (campaigns?.data ?? []).map((c) => c.sender_domain).filter(Boolean), [campaigns?.data]);
+  const check = (text) => {
+    const clean = text.trim();
+    const known = db.get('links', clean) ?? db.get('links', clean.replace(/\/$/, ''));
+    return checkLink(clean, { known, flagged });
+  };
+  const checkResult = useMemo(() => check(checkInput), [checkInput, flagged]);
+  const [link, setLink] = useState(null); // the pasted link on show
+  const [history, setHistory] = useState(() => db.all('thorHistory'));
+  useEffect(() => db.onChange('thorHistory', () => setHistory(db.all('thorHistory'))), []);
+  const recent = Object.entries(history).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, 5);
   const portalEmployees = useMemo(() => {
     const q = portalQuery.trim().toLowerCase();
     return Object.keys(EMPLOYEE_DIRECTORY)
@@ -244,8 +213,20 @@ export default function ThorBrowser({ params }) {
       });
   }, [portalQuery, portalDept]);
 
+  // A pasted link goes through the link protocol. Anything else is a search.
+  const openLink = (text) => {
+    const result = check(text);
+    if (!result) return;
+    setInput(result.input);
+    setLink(result);
+    setTab('link');
+    setSelected(null);
+    db.set('thorHistory', result.input, { official: result.official, at: new Date().toISOString() });
+  };
+
   const runSearch = (text) => {
     const clean = (text ?? input).trim();
+    if (looksLikeLink(clean)) { openLink(clean); return; }
     setTab('search');
     setInput(clean);
     setQuery(clean);
@@ -276,8 +257,12 @@ export default function ThorBrowser({ params }) {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Search Thor (like Google) or enter a company / domain..."
-          aria-label="Thor Browser search"
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData('text');
+            if (looksLikeLink(pasted)) { e.preventDefault(); openLink(pasted); }
+          }}
+          placeholder="Paste a link to check it, or search Thor..."
+          aria-label="Thor Browser address or search"
           style={{
             flex: 1,
             padding: '8px 12px',
@@ -289,7 +274,7 @@ export default function ThorBrowser({ params }) {
             color: '#0f172a',
           }}
         />
-        <button type="submit" className="button button-main">Search</button>
+        <button type="submit" className="button button-main">{looksLikeLink(input) ? 'Go' : 'Search'}</button>
       </form>
 
       {/* Bookmarks bar */}
@@ -362,8 +347,33 @@ export default function ThorBrowser({ params }) {
                   </button>
                 ))}
               </div>
+              {recent.length > 0 && (
+                <div className="thor-history">
+                  <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#475569', margin: '0 0 10px' }}>
+                    Links you checked
+                  </p>
+                  <ul>
+                    {recent.map(([url, h]) => (
+                      <li key={url}>
+                        <button type="button" onClick={() => openLink(url)}>
+                          <span className={`thor-tag ${h.official ? '' : 'bad'}`}>{h.official ? 'OFFICIAL' : 'FORBIDDEN'}</span>
+                          {url}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
+        )}
+
+        {tab === 'link' && (
+          <ThorLinkPage
+            result={link}
+            onHome={() => { setTab('search'); setInput(''); setQuery(''); setLink(null); }}
+            onReport={() => os?.open?.('mail')}
+          />
         )}
 
         {tab === 'search' && query && !selected && (
@@ -441,7 +451,7 @@ export default function ThorBrowser({ params }) {
             </p>
             {[
               ['1. Check the Mail Inbox', 'Open the Mail app in ShieldOS. Look for urgent password prompts, CEO requests, or fake internship offers ("Your internship, you are hired").'],
-              ['2. Verify Companies in Thor Browser', 'Copy any suspicious sender, company name, or domain into Thor Search or the URL Checker. Official Dunder Mifflin sites ONLY end in dundermifflin.example.'],
+              ['2. Check Links in Thor Browser', 'In Mail, press Copy link: it copies the real address behind the words. Paste it in the Thor address bar. Thor runs the office link protocol (https only, no name before an @, no bare numbers, no look-alike letters, on the official list, no forwarding, not on the threat list, a real sender) and says OFFICIAL or FORBIDDEN.'],
               ['3. Quarantine & Warn (Containment)', 'In Campaigns or Case Files, quarantine confirmed phishing campaigns and warn affected employees. Remember: employees who clicked are victims to support, not culprits.'],
               ['4. Verify the SHA-256 Evidence Chain', 'Open the Case Dossier / Evidence Locker and run Verify Chain to prove no raw CSV logs were tampered with.'],
               ['5. Interview & Make the Final Call', 'Question suspects at the office door, check for account takeover (failed foreign logins before exfiltration), and submit Accuse, Clear, or Need More Evidence.'],
@@ -482,7 +492,7 @@ export default function ThorBrowser({ params }) {
           <div style={{ maxWidth: 680, margin: '0 auto', display: 'grid', gap: 14 }}>
             <h2 style={{ margin: 0 }}>URL &amp; Sender Verification Tool</h2>
             <p style={{ margin: 0, color: '#475569' }}>
-              Paste any email address or website URL to check whether it belongs to Dunder Mifflin or looks like a fake company:
+              Paste any email address or link. Thor runs the office link protocol on it and says if it is official or forbidden:
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
               <input
@@ -500,21 +510,16 @@ export default function ThorBrowser({ params }) {
                 'michael.scott@dundermifflin-corp.example',
                 'hr@dundermifflin.example',
                 'news@staplerco.example',
+                'https://portal.dundermifflin-helpdesk.example/verify',
+                'https://dundermifflin.example@evil.example/login',
+                'http://portal.dundermifflin.example/maintenance',
               ].map((sample) => (
                 <button key={sample} type="button" className="button" style={{ fontSize: 12 }} onClick={() => setCheckInput(sample)}>
                   {sample}
                 </button>
               ))}
             </div>
-            {checkResult && (
-              <div style={{ padding: 16, borderRadius: 8, border: `2px solid ${checkResult.border}`, background: checkResult.bg }}>
-                <p style={{ margin: '0 0 6px', fontWeight: 700, color: checkResult.color }}>{checkResult.verdict}</p>
-                <p style={{ margin: '0 0 8px', fontSize: 13, color: '#334155' }}>Extracted domain: <strong>{checkResult.domain}</strong></p>
-                <ul style={{ margin: 0, paddingLeft: 18 }}>
-                  {checkResult.reasons.map((r) => <li key={r} style={{ fontSize: 14, color: '#1e293b' }}>{r}</li>)}
-                </ul>
-              </div>
-            )}
+            {checkResult && <ThorLinkPage result={checkResult} onHome={() => setCheckInput('')} onReport={() => os?.open?.('mail')} />}
           </div>
         )}
 

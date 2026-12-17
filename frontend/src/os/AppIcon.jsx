@@ -10,7 +10,6 @@ const ICONS = {
   thor: () => g().oval(11, 11, 9, 9, P.blue).oval(11, 11, 6, 6, P.sky).rect(11, 4, 2, 7, P.yellow).rect(9, 10, 5, 2, P.yellow).rect(10, 12, 2, 7, P.yellow),
   guide: () => g().box(3, 2, 18, 20, P.blue, P.ink).rect(5, 3, 2, 18, P.navy).box(9, 6, 9, 5, P.yellow, P.ink).rect(9, 14, 9, 2, P.cream).rect(9, 17, 6, 1, P.cream),
   spam: () => g().box(2, 5, 20, 15, P.cream, P.ink).rect(4, 7, 2, 2, P.red).rect(18, 7, 2, 2, P.red).rect(10, 8, 4, 6, P.red).rect(10, 15, 4, 2, P.red),
-  'submit-spam': () => g().box(2, 4, 20, 16, P.red, P.ink).box(5, 7, 14, 10, P.cream, P.ink).rect(10, 9, 4, 4, P.red).rect(10, 14, 4, 2, P.red),
   campaigns: () => g().rect(11, 11, 2, 10, P.ink).box(3, 3, 18, 10, P.yellow, P.ink).rect(11, 5, 2, 4, P.red).rect(11, 10, 2, 1, P.red).rect(6, 20, 12, 2, P.ink),
   cases: () => g().box(2, 4, 10, 5, P.yellow, P.ink).box(2, 7, 20, 14, P.yellow, P.ink).rect(5, 11, 12, 1, P.ink).rect(5, 14, 9, 1, P.ink),
   locker: () => g().box(4, 1, 16, 21, P.slate, P.ink).box(6, 3, 12, 5, P.sky, P.ink).box(6, 9, 12, 5, P.sky, P.ink).box(6, 15, 12, 5, P.sky, P.ink).rect(10, 5, 4, 1, P.ink).rect(10, 11, 4, 1, P.ink).rect(10, 17, 4, 1, P.ink),
