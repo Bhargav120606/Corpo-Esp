@@ -133,6 +133,22 @@ def _count_prior_detail_hits(history: Optional[List[Dict[str, str]]], events: Li
     return hits
 
 
+_STOP_WORDS = {
+    "what", "where", "when", "why", "who", "how", "is", "are", "was", "were",
+    "did", "do", "does", "you", "your", "yours", "me", "my", "the", "a", "an",
+    "about", "that", "this", "with", "from", "for", "and", "or", "in", "on",
+    "at", "to", "of", "it", "tell", "say", "know", "really", "actually", "hey",
+}
+
+
+def _extract_question_topic(question: str) -> str:
+    """Pull 1 to 3 meaningful words from ``question`` so suspects can bluff around it."""
+    words = [w for w in re.findall(r"[a-zA-Z0-9_-]{2,}", question.lower()) if w not in _STOP_WORDS]
+    if not words:
+        return "all this office talk"
+    return " ".join(words[:3])
+
+
 def _short_event(ev: EmployeeEvent) -> str:
     return f"{ev.date} at {ev.time} ({ev.description})"
 
@@ -154,6 +170,7 @@ def generate_scripted_reply(
     """Return ``(answer, mood)`` using stance templates, log matching, and office quirks."""
     _ = (mission, pressure, heard_rumors, phishing_context)
     q = question.lower()
+    topic_hint = _extract_question_topic(question)
     matched = _question_matches_events(question, events)
     prior_hits = _count_prior_detail_hits(history, events)
     has_topic = any(tok in q for tok in _GENERIC_TOPICS)
@@ -271,7 +288,7 @@ def generate_scripted_reply(
             )
         return (
             _with_quirk(
-                "Wait, why are you looking at me like that? I don't recall anything shady, ask me something specific.",
+                f"Wait, {topic_hint}? Look, I don't recall anything shady around {topic_hint}, I was just keeping busy at my desk.",
                 office_quirk,
             ),
             "calm",
@@ -299,7 +316,7 @@ def generate_scripted_reply(
             )
         return (
             _with_quirk(
-                "I was just doing routine work prep late because my laptop stalled, honestly ask me something specific if you doubt it.",
+                f"About {topic_hint}, that was just routine work prep when my laptop lagged, nothing to hide there.",
                 office_quirk,
             ),
             "calm",
@@ -326,7 +343,7 @@ def generate_scripted_reply(
             )
         return (
             _with_quirk(
-                "I don't recall that, and I don't appreciate being treated like a suspect without a real log.",
+                f"Why bring up {topic_hint}?! Look, I run a tight ship here, check an actual system log before blaming me.",
                 office_quirk,
             ),
             "angry",
@@ -347,15 +364,15 @@ def generate_scripted_reply(
         ev = events[0]
         return (
             _with_quirk(
-                f"I want to help however I can. My normal work includes things like {ev.date} ({ev.description}), "
-                "though I don't recall the exact detail you mentioned.",
+                f"About {topic_hint}, I was just handling normal work like {ev.date} ({ev.description}). "
+                "Everything on my end is straight in the logs.",
                 office_quirk,
             ),
             "cooperative",
         )
     return (
         _with_quirk(
-            "I'm happy to cooperate, though I don't recall any activity matching that.",
+            f"Regarding {topic_hint}, I was just at my desk in Scranton handling normal branch work.",
             office_quirk,
         ),
         "cooperative",

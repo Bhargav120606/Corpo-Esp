@@ -67,8 +67,8 @@ def _parse_mood_and_answer(raw_text: str, default_mood: str = "calm") -> Tuple[s
             inline_body = tokens[1].strip() if len(tokens) > 1 else ""
             body_parts = [p for p in (inline_body, *lines[1:]) if p]
             body = " ".join(body_parts).strip().strip('"')
-            return body or "I don't recall.", mood
-    return text.strip('"') or "I don't recall.", default_mood
+            return body, mood
+    return text.strip('"'), default_mood
 
 
 def _complete_openai_chat(
@@ -274,6 +274,8 @@ def generate_llm_reply(
         except Exception:
             continue
         if raw:
-            return _parse_mood_and_answer(raw, default_mood=default_mood)
+            parsed = _parse_mood_and_answer(raw, default_mood=default_mood)
+            if parsed[0].strip():
+                return parsed
 
     return None

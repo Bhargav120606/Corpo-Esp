@@ -11,7 +11,16 @@ import pytest
 
 from agents.character_agent import VALID_ANSWER_CHECKS, evaluate_answer_consistency
 from agents.harness import run_harness
-from agents.llm import DEFAULT_AZURE_API_VERSION, DEFAULT_AZURE_MODEL, DEFAULT_BEDROCK_MODEL, DEFAULT_OLLAMA_BASE_URL, DEFAULT_OLLAMA_MODEL, VALID_MOODS, _trim_history
+from agents.llm import (
+    DEFAULT_AZURE_API_VERSION,
+    DEFAULT_AZURE_MODEL,
+    DEFAULT_BEDROCK_MODEL,
+    DEFAULT_OLLAMA_BASE_URL,
+    DEFAULT_OLLAMA_MODEL,
+    VALID_MOODS,
+    _parse_mood_and_answer,
+    _trim_history,
+)
 from agents.logs import MAX_SUMMARY_LINES, load_employee_events, load_employee_info
 from agents.scripted import MAX_REPLY_WORDS
 from agents.suspect import (
@@ -122,6 +131,12 @@ def test_identity_questions_always_answer_with_name() -> None:
         res = answer(eid, "What is your name?", [], data_dir=SAMPLE_DIR, session_id=f"id-{eid}")
         assert expected_first.lower() in res["answer"].lower()
         assert "don't recall" not in res["answer"].lower()
+    body, mood = _parse_mood_and_answer('MOOD: cooperative "Dwight Schrute, Sales Representative."')
+    assert mood == "cooperative"
+    assert body == "Dwight Schrute, Sales Representative."
+
+    improv = answer("E002", "Were you hiding beets near the stapler?", [], data_dir=SAMPLE_DIR, session_id="improv-beets")
+    assert "beets" in improv["answer"].lower() or "stapler" in improv["answer"].lower()
 
 
 def test_trim_history_keeps_last_six_turns() -> None:
