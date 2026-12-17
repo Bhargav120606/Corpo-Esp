@@ -7,7 +7,6 @@ import Boot from './Boot.jsx';
 import { useSimClock } from './clock.js';
 import DemoGuide from './DemoGuide.jsx';
 import { appForHash } from './links.js';
-import { nameFromAddress } from './mailModel.js';
 import { OsContext } from './OsContext.js';
 import { useWindows } from './useWindows.js';
 import WindowManager from './WindowManager.jsx';
@@ -39,8 +38,6 @@ export default function Desktop({ route }) {
     if (target) open(target.app, target.params);
   }, [id, sub, open]);
 
-  useNews({ active: !booting && !guide && !route.id, open, toast });
-
   const os = useMemo(() => ({ open, toast }), [open, toast]);
 
   return (
@@ -69,28 +66,6 @@ export default function Desktop({ route }) {
       </div>
     </OsContext>
   );
-}
-
-/** Once, after the start-up: tell the detective that someone reported an email. */
-function useNews({ active, open, toast }) {
-  const { campaigns, client } = useData();
-  const told = useRef(false);
-  useEffect(() => {
-    if (!active || told.current || campaigns.status !== 'ready') return undefined;
-    const reports = campaigns.data.filter((c) => !c.quarantined).flatMap((c) => c.recipients.filter((r) => r.reported));
-    const report = reports.find((r) => r.employee_id === 'E016') ?? reports[0];
-    if (!report) return undefined;
-    const timer = setTimeout(async () => {
-      told.current = true;
-      const mail = await client.mail().then((list) => list.find((m) => m.event_id === report.event_id), () => null);
-      toast({
-        tone: 'alert', title: 'New report', stay: true,
-        text: `${mail ? nameFromAddress(mail.to_address) : report.employee_id} reported a suspicious email`,
-        action: { label: 'Open Mail', run: () => open('mail', { id: report.event_id }) },
-      });
-    }, 900);
-    return () => clearTimeout(timer);
-  }, [active, campaigns, client, open, toast]);
 }
 
 // These apps stay in the Start menu but are not on the desktop.

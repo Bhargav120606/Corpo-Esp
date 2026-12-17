@@ -19,7 +19,7 @@ export default function Office() {
   function open(place) {
     if (place === 'computer') {
       setDoorPrompt(false);
-      go('#/os/html');
+      go('#/os'); // the desktop, after its start-up screen
       return;
     }
     if (place === 'board') {
