@@ -1,0 +1,19 @@
+{
+  "cases_total": 3,
+  "cases_detected": 3,
+  "decoys_total": 2,
+  "decoys_flagged": 0,
+  "precision": 0.86,
+  "recall": 1,
+  "by_detector": {
+    "rule": {
+      "alerts": 7
+    },
+    "isolation_forest": {
+      "alerts": 4
+    },
+    "autoencoder": {
+      "alerts": 3
+    }
+  }
+}
