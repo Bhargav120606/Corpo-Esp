@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import '../styles/pam.css';
 import PamPortrait from './PamPortrait.jsx';
+import { animate, animateCounter, COUNTER, createCounter, createReception, SCENE } from './pixel/pamOffice.js';
+import { toCanvas } from './pixel/grid.js';
 import { CUTSCENE } from './pamMission.js';
 import { ring, say } from './sfx.js';
 import { useTypewriter } from './useTypewriter.js';
@@ -47,6 +49,25 @@ export function PamGuide({ text, children }) {
   );
 }
 
+/** A pixel picture that is drawn once and then touched up every half second, for the little things that move. */
+function Pixels({ make, size, className, alive }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const ctx = ref.current.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(toCanvas(make()), 0, 0);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let tick = 0;
+    const timer = setInterval(() => { tick += 1; alive(ctx, tick); }, 500);
+    return () => clearInterval(timer);
+  }, [make, alive]);
+  return <canvas ref={ref} className={className} width={size.w} height={size.h} aria-hidden="true" />;
+}
+
+/** The Scranton reception, in pixels: Michael's glass office, the bullpen, the sign, and Pam's round desk in front. */
+const Backdrop = () => <Pixels make={createReception} size={SCENE} className="pam-cut-bg" alive={animate} />;
+const Desk = () => <Pixels make={createCounter} size={COUNTER} className="pam-cut-desk" alive={animateCounter} />;
+
 /** The full-screen talk between Michael and Pam. Click, Space or Enter goes on; the last line ends it. */
 export function PamCutscene({ onDone }) {
   const [at, setAt] = useState(0);
@@ -67,10 +88,13 @@ export function PamCutscene({ onDone }) {
 
   return (
     <main className="pam-cut" onClick={next}>
+      <Backdrop />
+      <div className="pam-cut-glow" aria-hidden="true" />
       <div className="pam-cut-stage" aria-hidden="true">
         <PamPortrait who="michael" mood="worried" talking={act.who === 'michael' && !finished} className={`pam-cut-face ${act.who === 'michael' ? 'on' : ''}`} />
         <PamPortrait who="pam" mood={act.who === 'pam' ? 'annoyed' : 'calm'} talking={act.who === 'pam' && !finished} className={`pam-cut-face ${act.who === 'pam' ? 'on' : ''}`} />
       </div>
+      <Desk />
       <div className="pam-cut-line">
         <strong>{act.who === 'michael' ? 'Michael Scott' : 'Pam Beesly'}</strong>
         <p aria-hidden="true">{shown}{!finished && <span className="cursor" />}</p>

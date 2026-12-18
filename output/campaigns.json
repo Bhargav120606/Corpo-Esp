@@ -70,7 +70,7 @@
       "registered_date": "2026-12-01",
       "note_public": "Registered 1 Dec 2026. Owner hidden by privacy service. Name servers: ns1.fastlane-dns.example, shared with paperplex.example"
     },
-    "quarantined": false
+    "quarantined": true
   },
   {
     "campaign_id": "CAMP-002",
@@ -98,6 +98,6 @@
       "registered_date": "2026-12-05",
       "note_public": "Registered 5 Dec 2026. Owner hidden by privacy service. Name servers: ns1.fastlane-dns.example, shared with paperplex.example"
     },
-    "quarantined": false
+    "quarantined": true
   }
 ]
