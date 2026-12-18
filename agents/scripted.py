@@ -5,7 +5,9 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from agents.fastreply import concealing_reply, cover_up_reply, improvise
 from agents.logs import EmployeeEvent
+from agents.persona_kb import get_persona
 
 MAX_REPLY_WORDS = 60
 
@@ -189,9 +191,14 @@ def generate_scripted_reply(
     heard_rumors: Optional[List[str]] = None,
     phishing_role: str = "",
     phishing_context: Optional[Dict[str, Any]] = None,
+    employee_id: str = "",
+    turns_seen: int = 0,
+    mystery_mode: bool = False,
 ) -> Tuple[str, str]:
     """Return ``(answer, mood)`` using stance templates, log matching, and office quirks."""
-    _ = (mission, pressure, heard_rumors, phishing_context)
+    _ = (mission, heard_rumors, phishing_context)
+    has_persona = get_persona(employee_id) is not None
+    fx = has_persona and mystery_mode  # legacy story cases keep their original guilty scripts
     q = question.lower()
     topic_hint = _extract_question_topic(question)
     matched = _question_matches_events(question, events)
@@ -271,6 +278,32 @@ def generate_scripted_reply(
                 "cooperative",
             )
 
+    if mystery_mode and has_persona and stance in ("guilty_evasive", "guilty_excuse") and not (matched and prior_hits >= 2):
+        if matched:
+            ev = matched[0]
+            return (
+                _with_quirk(
+                    f"Whoa, slow down, look, if the log says {ev.date} at {ev.time}, "
+                    f"maybe I touched {ev.source.replace('_', ' ')} for a quick check, okay? That doesn't prove anything.",
+                    "",
+                ),
+                "nervous",
+            )
+        return _clamp_words(cover_up_reply(question, employee_id, name, _alibi(events), pressure, turns_seen, events)), "nervous"
+
+    if stance == "innocent_concealing":
+        if matched:
+            ev = matched[0]
+            return (
+                _clamp_words(
+                    f"Yes, that was me on {ev.date} at {ev.time} ({ev.description}). Routine work, "
+                    "nothing to do with PaperPlex. Why are you looking so hard at me?"
+                ),
+                "nervous",
+            )
+        text, mood, _revealed = concealing_reply(question, employee_id, pressure, events, turns_seen)
+        return _clamp_words(text), mood
+
     if stance == "guilty_evasive":
         if prior_hits >= 2 and matched:
             ev = matched[0]
@@ -292,6 +325,8 @@ def generate_scripted_reply(
                 "nervous",
             )
         if asking_why:
+            if fx:
+                return _clamp_words(f"{improvise(question, employee_id, name, events)} Ask me something specific instead of guessing."), "nervous"
             return (
                 _with_quirk(
                     "Why? Look, I'm just trying to hit my numbers and move on, okay? "
@@ -300,7 +335,11 @@ def generate_scripted_reply(
                 ),
                 "nervous",
             )
+        if fx and not has_topic:
+            return _clamp_words(cover_up_reply(question, employee_id, name, _alibi(events), pressure, turns_seen)), "calm"
         if has_topic:
+            if fx and pressure >= 25:
+                return _clamp_words(cover_up_reply(question, employee_id, name, _alibi(events), pressure, turns_seen)), "nervous"
             return (
                 _with_quirk(
                     f"Whoa, why are you checking my desk logs? Look, I'm {name}, and {_alibi(events)}. "
@@ -337,6 +376,8 @@ def generate_scripted_reply(
                 ),
                 "calm",
             )
+        if fx:
+            return _clamp_words(cover_up_reply(question, employee_id, name, _alibi(events), pressure, turns_seen)), "calm"
         return (
             _with_quirk(
                 f"About {topic_hint}, nothing to hide there. {_alibi(events).capitalize()}, so it can't have been me.",
@@ -364,6 +405,8 @@ def generate_scripted_reply(
                 ),
                 "angry",
             )
+        if has_persona:
+            return _clamp_words(f"Why bring up {topic_hint}?! {improvise(question, employee_id, name, events)} Check an actual log before blaming me."), "angry"
         return (
             _with_quirk(
                 f"Why bring up {topic_hint}?! Look, I run a tight ship here, check an actual system log before blaming me.",
@@ -383,6 +426,8 @@ def generate_scripted_reply(
             ),
             "cooperative",
         )
+    if has_persona:
+        return _clamp_words(improvise(question, employee_id, name, events)), "cooperative"
     if events:
         ev = events[0]
         return (

@@ -12,3 +12,4 @@ frontend/dist/
 # OS / editor
 .DS_Store
 Prompt-*.md
+output/agent_eval/

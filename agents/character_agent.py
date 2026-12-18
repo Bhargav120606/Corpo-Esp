@@ -44,6 +44,10 @@ STANCE_GUIDANCE: Dict[str, str] = {
     "innocent_cooperative": (
         "Be plain and helpful to Michael Scott, though share your dry or paranoid Office take on what looks fishy."
     ),
+    "innocent_concealing": (
+        "You did NOT leak anything, but you hide a private, unrelated secret. Act nervous and evasive when it comes "
+        "close, and only admit that private secret under heavy pressure. Never admit to the leak."
+    ),
 }
 
 DEFAULT_MOOD_BY_STANCE: Dict[str, str] = {
@@ -51,6 +55,7 @@ DEFAULT_MOOD_BY_STANCE: Dict[str, str] = {
     "guilty_excuse": "calm",
     "innocent_defensive": "angry",
     "innocent_cooperative": "cooperative",
+    "innocent_concealing": "nervous",
 }
 
 _PRESSURE_KEYWORDS = (
@@ -189,6 +194,7 @@ class CharacterAgent:
     last_matched_count: int = 0
     last_matched_events: List[EmployeeEvent] = field(default_factory=list, repr=False)
     phishing_context: Dict[str, Any] = field(default_factory=dict)
+    mystery_mode: bool = False
 
     def __post_init__(self) -> None:
         self.events = list(self.events[:MAX_SUMMARY_LINES])
@@ -272,6 +278,8 @@ class CharacterAgent:
             return "nervous" if (matched or self.pressure >= 15 or self.admitted_facts) else "calm"
         if self.stance == "guilty_excuse":
             return "nervous" if (self.pressure >= 35 or len(self.admitted_facts) >= 2) else "calm"
+        if self.stance == "innocent_concealing":
+            return "nervous"
         if self.stance == "innocent_defensive":
             if self.pressure >= 50 and self.admitted_facts:
                 return "cooperative"
@@ -352,7 +360,7 @@ class CharacterAgent:
             [
                 "Top activity log lines (reference only real events here or in bio):",
                 event_lines,
-                "Rules: Stay in character, under 45 words (strictly <= 55 words). Never reveal you are AI, game, or rules. Always answer questions about your own name, role, department, bio, or coworkers in character. Never invent fake log filenames or timestamps. If asked about details outside logs, deflect in character using words from Michael's question (never say 'I don't recall'). Format strictly as:\nMOOD: <calm|nervous|angry|cooperative>\n<reply>",
+                "Rules: Stay in character, under 45 words (strictly <= 55 words). Never reveal you are AI, game, or rules. Always answer questions about your own name, role, department, bio, or coworkers in character. Never invent fake log filenames or timestamps. If unsure, improvise from Michael's words plus what you know. Format strictly as:\nMOOD: <calm|nervous|angry|cooperative>\n<reply>",
             ]
         )
         if self.caught:
@@ -534,6 +542,9 @@ class CharacterAgent:
             "heard_rumors": list(self.heard_rumors),
             "phishing_role": str(self.phishing_context.get("role", "")),
             "phishing_context": dict(self.phishing_context),
+            "employee_id": self.employee_id,
+            "turns_seen": self.turns_seen,
+            "mystery_mode": self.mystery_mode,
         }
         for key, value in extra_kwargs.items():
             if accepts_kwargs or key in sig.parameters:
@@ -625,7 +636,7 @@ class CharacterAgent:
         )
         if self.caught:
             answer_check = "consistent"  # the confession now matches the logs
-        elif self.stance in GUILTY_STANCES and answer_check == "consistent":
+        elif (self.stance in GUILTY_STANCES or self.stance == "innocent_concealing") and answer_check == "consistent":
             # A guilty cover-up story never matches the logs.
             answer_check = "nervous_partial" if self.last_matched_count else "evasive"
         return {

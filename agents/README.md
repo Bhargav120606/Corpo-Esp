@@ -13,7 +13,24 @@ Phase 2 and CP2 interactive multi-agent suspect interrogation module. Exposes `a
 - `scripted.py`: Deterministic zero-key offline fallback enforcing stance templates, log-detail matching, office quirk flavor, and a 60-word reply cap.
 - `harness.py`: End-to-end evaluation harness (`run_harness`) verifying rumor isolation, cast coverage across all 4 stances, and 3-turn `E007` escalation.
 
+## Fast engine, persona KB and Mystery Spy simulation
+
+- `persona_kb.py`: knowledge base for all 30 employees built from the character briefs and the cutscene script: voice tic, role line, spy motive, an unrelated red-herring secret, cover style, blame targets, and keyword-indexed facts the character really knows.
+- `fastreply.py`: millisecond reply engine (no model call). When a character has no direct answer it improvises from the investigator's own words plus what it knows (intents: whereabouts, "who do you think", coworkers, small talk, topics, lore). It never invents log filenames or times.
+- Mystery Spy: the spy is uniform over E002-E030 (never Michael). POI confidence, reasons, event counts and position carry no guilt signal. 1-2 decoys get `innocent_concealing` (hide an unrelated secret, same nervous tone as the spy). Spy and red herrings differ only through log contradictions: the spy's alibi conflicts with the timeline and cracks after two real log confrontations.
+- Latency: replies come from the fast engine (p95 about 1 ms). The LLM is opt-in: `AGENT_LLM_MODE=on` tries the configured model first with a hard `AGENT_LLM_BUDGET_MS` deadline (default 1200), then falls back to the fast engine.
+
+Evaluate (writes `output/agent_eval/report.json`):
+
+```bash
+python -m agents.sim.run --tier all            # exhaustive (~95k sessions) + battery + detective + live
+python -m agents.sim.run --tier all --quick    # fast pass
+python -m agents.harness --sim quick
+```
+
 ## Environment Variables
+
+- `AGENT_LLM_MODE` (`off` default, `on`) and `AGENT_LLM_BUDGET_MS`: see above. All provider keys below are only used when `AGENT_LLM_MODE=on`.
 
 Set in a git-ignored `.env` at the repo root. If no provider keys/flags are configured (or any provider errors), the module automatically falls back to zero-key offline scripted mode (`source: "scripted"`):
 
