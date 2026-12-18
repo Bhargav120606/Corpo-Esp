@@ -95,7 +95,8 @@ button:disabled { cursor: not-allowed; }
 }
 
 /* Exit to Homepage */
-.home-link { padding: 5px 14px; white-space: nowrap; }
+.home-link { padding: 5px 14px; white-space: nowrap; background: #c0281c; color: #fff; }
+.home-link:hover:not(:disabled) { background: #dc3a2d; }
 .home-float { position: fixed; z-index: 50; top: 12px; right: 14px; }
 .tabs .home-link { margin-left: 8px; }
 .hud .home-link { margin-left: 4px; }

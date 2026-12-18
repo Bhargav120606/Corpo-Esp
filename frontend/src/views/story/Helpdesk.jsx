@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import HomeLink from '../../components/HomeLink.jsx';
-import FilmPlayer from '../../story/FilmPlayer.jsx';
+import { CHAPTER_2_ACTS } from '../../story/openingActs.js';
+import ScriptedScene from '../../story/ScriptedScene.jsx';
 import { besideMemo } from '../../story/besideMemo.js';
 import PixelScene from '../../story/PixelScene.jsx';
 import { createHelpdesk, SIZE } from '../../story/pixel/helpdesk.js';
@@ -14,8 +15,7 @@ function makeHelpdesk(page) {
   return { ...size, ...createHelpdesk(size.w, size.h) };
 }
 
-// Pam and Jim at reception, then the phone call. It plays once per session, like the Chapter 1 film.
-const FILM_SRC = '/cutscenes/chapter2-intro.mp4';
+// Pam and Jim at reception, then the phone call (story/openingActs.js). It plays once per session, like the Chapter 1 opening.
 const FILM_KEY = 'branch_shield_helpdesk_film_seen';
 
 function hasSeenFilm() {
@@ -26,11 +26,11 @@ function markFilmSeen() {
   try { window.sessionStorage.setItem(FILM_KEY, '1'); } catch { /* ignore storage errors */ }
 }
 
-/** Problem statement 2: the film first, then its first page. */
+/** Problem statement 2: the reception scene first, then its first page. */
 export default function Helpdesk() {
   const [filmDone, setFilmDone] = useState(hasSeenFilm);
   if (filmDone) return <HelpdeskPage />;
-  return <FilmPlayer src={FILM_SRC} label="Chapter 2 opening cutscene" onDone={() => { markFilmSeen(); setFilmDone(true); }} />;
+  return <ScriptedScene acts={CHAPTER_2_ACTS} onDone={() => { markFilmSeen(); setFilmDone(true); }} />;
 }
 
 /** The first page of problem statement 2. */

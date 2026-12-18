@@ -1,7 +1,8 @@
 import HomeLink from '../../components/HomeLink.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { createBossRoom, SHOT } from '../../story/pixel/bossRoom.js';
-import FilmPlayer from '../../story/FilmPlayer.jsx';
+import { CHAPTER_1_ACTS } from '../../story/openingActs.js';
+import ScriptedScene from '../../story/ScriptedScene.jsx';
 import PixelScene from '../../story/PixelScene.jsx';
 import { useData } from '../../DataContext.jsx';
 import { setProblem } from '../../story/problem.js';
@@ -44,13 +45,10 @@ function markCutsceneSeen() {
   }
 }
 
-// The opening is a film (Dwight and the jello, Jim, the cabin). It runs once, then the boss scene below takes over.
-const INTRO_SRC = '/cutscenes/chapter1-intro.mp4';
-
-/** Problem statement 1: the film first, then the boss scene. A visit that already saw both goes straight to the office. */
+/** Problem statement 1: Dwight and the jello first (story/openingActs.js), then the boss scene. A visit that already saw both goes straight to the office. */
 export default function Cutscene() {
-  const [filmDone, setFilmDone] = useState(hasSeenCutscene);
-  return filmDone ? <BossScene /> : <FilmPlayer src={INTRO_SRC} label="Chapter 1 opening cutscene" onDone={() => setFilmDone(true)} />;
+  const [openingDone, setOpeningDone] = useState(hasSeenCutscene);
+  return openingDone ? <BossScene /> : <ScriptedScene acts={CHAPTER_1_ACTS} onDone={() => setOpeningDone(true)} />;
 }
 
 /** The boss at his desk. A click, Space or Enter goes to the next line. */

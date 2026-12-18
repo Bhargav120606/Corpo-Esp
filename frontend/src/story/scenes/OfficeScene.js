@@ -129,7 +129,7 @@ export default class OfficeScene extends Scene {
     const front = worker.side === 'front';
     const facing = worker.facing ?? (front ? 'up' : 'down');
     const depth = y - 1;
-    idleOffice(makeOfficeSprite(this, worker.id, { hands: false }).setPosition(x, y).setDepth(depth), facing);
+    idleOffice(makeOfficeSprite(this, worker.id, { hands: false, phone: worker.work === 'phone' }).setPosition(x, y).setDepth(depth), facing);
     const bit = (dx, dy, w, h, colour, over = 30) => this.add.rectangle(x + dx, y + dy, w, h, hex(colour)).setOrigin(0).setDepth(depth + over);
     const skin = skinOf(worker.id);
 
@@ -150,9 +150,7 @@ export default class OfficeScene extends Scene {
         hands[1].y = y - 13 - (on && beat % 2 === 0 ? 1 : 0);
       });
     } else if (worker.work === 'phone') {
-      bit(8, -30, 3, 7, P.ink, 1);
-      bit(8, -27, 4, 3, skin, 1);
-      bit(9, -24, 3, 7, sleeveOf(worker.id), 1);
+      // The raised arm and phone are part of her body picture (see officeActorFrame).
       const mouth = bit(-1, -24, 2, 1, '#7a2b25', 1);
       const light = bit(worker.desk === undefined ? 14 : -15, -2, 2, 2, P.red);
       this.busy.push((beat) => { mouth.setVisible(beat % 14 < 9 && beat % 2 === 0); light.setVisible(beat % 4 < 2); });
@@ -162,12 +160,12 @@ export default class OfficeScene extends Scene {
       const hand = bit(4, -12, 4, 3, skin, 31);
       this.busy.push((beat) => { const dx = beat % 20 < 10 ? Math.floor(beat / 2) % 3 : 0; pencil.x = x + 2 + dx; hand.x = x + 2 + dx; });
     } else if (worker.work === 'mop') {
-      const mop = this.put('mop', art.mop(), x - 23, y - 27, depth + 1);
-      const hands = [bit(-15, -19, 5, 3, skin, 2), bit(-14, -14, 5, 3, skin, 2)];
+      const mop = this.put('mop', art.mop(), x - 18, y - 27, depth + 1);
+      const hands = [bit(-10, -19, 5, 3, skin, 2), bit(-9, -14, 5, 3, skin, 2)];
       this.busy.push((beat) => {
-        const dx = [0, -1, -3, -4, -3, -1][beat % 6];
-        mop.x = x - 22 + dx;
-        hands.forEach((hand, i) => { hand.x = x - 14 + dx + i; });
+        const dx = [0, -1, -2, -2, -2, -1][beat % 6];
+        mop.x = x - 17 + dx;
+        hands.forEach((hand, i) => { hand.x = x - 10 + dx + i; });
       });
     } else if (worker.work === 'copy') {
       const light = this.add.rectangle(424, 184, 3, 4, hex('#c9ffd6')).setOrigin(0).setDepth(216);

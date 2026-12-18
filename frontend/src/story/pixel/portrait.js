@@ -77,7 +77,7 @@ export function portrait(look, { eyes = 'open', look: gaze = 0, mood = 'calm', a
   // Clothes
   if (wear === 'suit') {
     const inner = (y) => Math.max(0, Math.round(12 - (y - 56) * 0.28));
-    for (let y = 56; y < Math.min(98, height); y += 1) row(y, inner(y), WHITE);
+    for (let y = 56; y < Math.min(98, height); y += 1) row(y, inner(y), look.shirt ?? WHITE);
     for (let y = 58; y < Math.min(98, height); y += 1) {
       const wide = y < 76 ? 3 + Math.round((y - 58) * 0.22) : Math.max(2, 8 - Math.round((y - 76) * 0.4));
       both(inner(y), y, wide, 1, lit);

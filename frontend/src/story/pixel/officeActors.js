@@ -207,7 +207,7 @@ function outline(g) {
 }
 
 /** Draw one cel-shaded 26x36 character frame. `facing`: down|up|side (right); `step`: 0..3. */
-export function officeActorFrame(employeeId, facing = 'down', step = 0, hands = true) {
+export function officeActorFrame(employeeId, facing = 'down', step = 0, hands = true, phone = false) {
   const s = bodySpec(employeeId);
   const side = facing === 'left' || facing === 'right';
   const up = facing === 'up';
@@ -276,7 +276,13 @@ export function officeActorFrame(employeeId, facing = 'down', step = 0, hands = 
     const lArmY = ty + 1 + (stride > 0 ? 1 : 0);
     const rArmY = ty + 1 + (stride < 0 ? 1 : 0);
     g.rect(6, lArmY, 2, 6, sleeveHi).rect(6, lArmY + 5, 2, 1, sleeveShade).rect(6, lArmY + 6, 2, 2, s.skin);
-    g.rect(18, rArmY, 2, 6, sleeveHi).rect(18, rArmY + 5, 2, 1, sleeveShade).rect(18, rArmY + 6, 2, 2, s.skin);
+    if (phone) {
+      // Right arm raised to a phone at the ear: upper arm, elbow, forearm straight up, hand, phone.
+      g.rect(18, ty + 1, 2, 4, sleeveHi).rect(18, ty + 3, 4, 3, sleeveHi).rect(20, 10 + breath, 2, 8, sleeveHi);
+      g.rect(20, 7 + breath, 2, 3, s.skin).rect(18, 4 + breath, 2, 6, P.ink);
+    } else {
+      g.rect(18, rArmY, 2, 6, sleeveHi).rect(18, rArmY + 5, 2, 1, sleeveShade).rect(18, rArmY + 6, 2, 2, s.skin);
+    }
   }
 
   // Live character props (mug steam, glowing phone, clipboard, IT tablet). People at work have their hands free.
@@ -360,14 +366,14 @@ export function officeActorFrame(employeeId, facing = 'down', step = 0, hands = 
 
 const officeFrameName = (facing, step = 0) => `${facing}-${step}`;
 
-function officeActorSheet(employeeId, hands) {
+function officeActorSheet(employeeId, hands, phone) {
   const canvas = document.createElement('canvas');
   canvas.width = OFFICE_FRAME.w * TOTAL_STEPS;
   canvas.height = OFFICE_FRAME.h * OFFICE_FACINGS.length;
   const ctx = canvas.getContext('2d');
   OFFICE_FACINGS.forEach((facing, row) => {
     for (let step = 0; step < TOTAL_STEPS; step += 1) {
-      const art = toCanvas(officeActorFrame(employeeId, facing, step, hands));
+      const art = toCanvas(officeActorFrame(employeeId, facing, step, hands, phone));
       ctx.save();
       ctx.translate(step * OFFICE_FRAME.w, row * OFFICE_FRAME.h);
       if (facing === 'left') {
@@ -382,10 +388,10 @@ function officeActorSheet(employeeId, hands) {
 }
 
 /** Add shaded 26x36 Office sprite with live idle + walk animations, standing on its feet. */
-export function makeOfficeSprite(scene, employeeId, { hands = true } = {}) {
-  const key = `office-actor-${employeeId}${hands ? '' : '-work'}`;
+export function makeOfficeSprite(scene, employeeId, { hands = true, phone = false } = {}) {
+  const key = `office-actor-${employeeId}${hands ? '' : '-work'}${phone ? '-phone' : ''}`;
   if (!scene.textures.exists(key)) {
-    const tex = scene.textures.addCanvas(key, officeActorSheet(employeeId, hands));
+    const tex = scene.textures.addCanvas(key, officeActorSheet(employeeId, hands, phone));
     OFFICE_FACINGS.forEach((facing, row) => {
       for (let step = 0; step < TOTAL_STEPS; step += 1) {
         tex.add(officeFrameName(facing, step), 0, step * OFFICE_FRAME.w, row * OFFICE_FRAME.h, OFFICE_FRAME.w, OFFICE_FRAME.h);
