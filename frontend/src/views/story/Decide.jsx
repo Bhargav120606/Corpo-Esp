@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
+import { useData } from '../../DataContext.jsx';
 import { ContinueButton } from '../../story/Campaign.jsx';
 import { getEmployeeBadge } from '../../demo/suspects.js';
 import { arms, boss } from '../../story/pixel/bossRoom.js';
@@ -8,7 +9,8 @@ import { activityOf, checkDecision, NOBODY } from '../../story/decide.js';
 import { suspicion } from '../../story/suspicion.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import { useTypewriter } from '../../story/useTypewriter.js';
-import Reveal from './Reveal.jsx';
+import { restartCampaign } from '../../story/campaign.js';
+import Reveal, { failShots } from './Reveal.jsx';
 
 const BOSS_LINE = "Okay everybody, coffee table. Now. We've heard enough. Let's decide the suspect.";
 const SEATS = ['#ff5470', '#36d6f2', '#86e35b', '#ffb52e', '#b98cff'];
@@ -88,10 +90,11 @@ function BossCall({ onDone }) {
 
 /** Everyone around the coffee table, each with their likely-suspect score and what they did. */
 function CoffeeTable({ c, cast, back }) {
-  const { progress, update } = useStory();
+  const { progress, update, reset } = useStory();
   const [answer, setAnswer] = useState(null);
   const [picked, setPicked] = useState(null);
   const [revealing, setRevealing] = useState(false);
+  const [failed, setFailed] = useState(null); // 'cutscene', then 'screen'
   // The meter the player filled while investigating. With nothing pointed out yet, the case's own lead stands out.
   const mine = progress(c.case_id);
   const scores = Object.fromEntries(cast.map((p) => [p.employee_id, suspicion(mine, p.employee_id).score]));
@@ -99,10 +102,26 @@ function CoffeeTable({ c, cast, back }) {
   const leadTop = Math.max(...cast.map((p) => (p.isLead ? p.confidence ?? 0 : 0)));
   const isObvious = (p) => (top > 0 ? scores[p.employee_id] === top : p.isLead && p.confidence === leadTop && leadTop > 0);
 
-  function decide(id) {
-    const next = checkDecision(c, id);
+  const { client } = useData();
+  const [checking, setChecking] = useState(false);
+
+  // The Mystery Spy is drawn at random on the server, so only the server knows who it is: ask it.
+  async function check(id) {
+    if (!c.is_mystery || !client?.accuse) return checkDecision(c, id);
+    const verdict = id === NOBODY ? 'clear' : 'accuse';
+    const res = await client.accuse(c.case_id, { employee_id: id === NOBODY ? '' : id, verdict, evidence_ids: [], verified_chain: false, interviewed: true });
+    const right = verdict === 'accuse' && res?.outcome !== 'wrong_call';
+    return { right, why: right ? 'The logs, the USB copy and the late-night export all lead to them.' : '' };
+  }
+
+  async function decide(id) {
+    if (checking) return;
+    setChecking(true);
+    let next;
+    try { next = await check(id); } catch { next = { right: false, why: '' }; } finally { setChecking(false); }
     setAnswer({ ...next, id });
     if (next.right && id !== NOBODY) setRevealing(true); // the big moment plays first
+    if (!next.right) { setFailed('cutscene'); return; } // a wrong call loses the whole campaign
     update(c.case_id, (old) => {
       if (!next.right) return { missed: true };
       const score = old.firstScore ?? (old.missed ? 50 : 100); // full points only on the first try
@@ -113,6 +132,8 @@ function CoffeeTable({ c, cast, back }) {
   const name = (id) => (id === NOBODY ? 'nobody at this table' : getEmployeeBadge(id).name);
   const chosen = picked && (picked === NOBODY ? null : cast.find((p) => p.employee_id === picked));
 
+  if (failed === 'cutscene') return <Reveal c={c} cast={cast} culpritId={answer.id} shots={failShots(cast, answer.id)} label="The wrong person is named" onDone={() => setFailed('screen')} />;
+  if (failed === 'screen') return <CampaignFailed name={name(answer.id)} onRestart={() => restartCampaign(reset)} />;
   if (revealing) return <Reveal c={c} cast={cast} culpritId={answer.id} onDone={() => setRevealing(false)} />;
 
   return (
@@ -169,13 +190,10 @@ function CoffeeTable({ c, cast, back }) {
             <button type="button" className={`button nobody ${picked === NOBODY ? 'is-picked' : ''}`} aria-pressed={picked === NOBODY} onClick={() => setPicked(NOBODY)}>
               None of them did it
             </button>
-            <button type="button" className="button button-main" disabled={!picked} onClick={() => decide(picked)}>
+            <button type="button" className="button button-main" disabled={!picked || checking} onClick={() => decide(picked)}>
               {picked ? `Name ${chosen ? chosen.name ?? getEmployeeBadge(picked).name : 'nobody'} as the suspect ▸` : 'Pick a person first'}
             </button>
           </>
-        )}
-        {answer && !answer.right && (
-          <p className="table-wrong"><strong>Not quite.</strong> The logs do not point to {name(answer.id)}. Look at the activity again, or go back and question more.</p>
         )}
         {answer?.right && (
           <div className="table-solved">
@@ -185,6 +203,21 @@ function CoffeeTable({ c, cast, back }) {
             <ContinueButton from={1} />
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+/** After a wrong call: the campaign is lost and starts again from checkpoint 1. */
+function CampaignFailed({ name, onRestart }) {
+  return (
+    <section className="campaign-failed" aria-labelledby="failed-title">
+      <div className="campaign-failed-card">
+        <p className="stamp stamp-fail">CAMPAIGN FAILED</p>
+        <h2 id="failed-title">You named the wrong person</h2>
+        <p>You named <strong>{name}</strong>, but the logs never pointed there. The real spy got away, and Dunder Mifflin Scranton is closed.</p>
+        <p>Your progress is lost. The campaign starts again from Checkpoint 1.</p>
+        <button type="button" className="button button-main" autoFocus onClick={onRestart}>Start the campaign over &gt;</button>
       </div>
     </section>
   );

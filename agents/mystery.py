@@ -574,7 +574,8 @@ def get_mystery_case(
     if key not in _MYSTERY_STORE:
         session = _restore(base) if seed is None else None
         if session is None:
-            init_seed = int(seed if seed is not None else 4242)
+            # No saved case: draw a random seed, so the first spy is not the same person every time.
+            init_seed = int(seed) if seed is not None else random.SystemRandom().randint(1000, 999999)
             session = _build_session(base, init_seed)
             _persist(session, base)
         _MYSTERY_STORE[key] = session

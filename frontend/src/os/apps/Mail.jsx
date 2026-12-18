@@ -3,21 +3,19 @@ import { Empty, Resource } from '../../components/States.jsx';
 import { copyText } from '../../copyText.js';
 import { useResource } from '../../DataContext.jsx';
 import db from '../../localDb.js';
+import { Rng } from '../../story/datareq.js';
+import { mailSeed } from '../mailSeed.js';
 import { formatMoment } from '../../format.js';
 import { isMysteryActive } from '../mysteryMode.js';
 import { loadUserSpam, markMailRead, onUserSpamChange, saveUserSpam } from '../mailReadStore.js';
 import { loadReports, saveReport } from '../reportStore.js';
 import SuspectDialog from './SuspectDialog.jsx';
 
-// The mailbox shows five emails. Nothing on screen says which ones are phishing:
+// The mailbox shows a random handful of emails. Nothing on screen says which ones are phishing:
 // the person reading has to decide, then use "Suspect" to say why.
-const FIVE = [
-  (m) => m.from_address === 'it-support@dundermifflin-helpdesk.example' && m.to_address?.startsWith('pam.'),
-  (m) => m.from_address === 'michael.scott@dundermifflin-corp.example',
-  (m) => m.from_address === 'it-support@dundermifflin.example',
-  (m) => m.from_address === 'news@staplerco.example' && /limited time/i.test(m.subject ?? ''),
-  (m) => m.from_address === 'michael.scott@dundermifflin.example' && /^fwd:/i.test(m.subject ?? ''),
-];
+// The fake helpdesk mail to Pam is always there: the whole chapter is about it.
+const ANCHOR = (m) => m.from_address === 'it-support@dundermifflin-helpdesk.example' && m.to_address?.startsWith('pam.');
+const MAILBOX_SIZE = 6;
 
 export const FAKE_INTERN_MAIL = {
   event_id: 'e-fake-intern',
@@ -36,19 +34,29 @@ export const FAKE_INTERN_MAIL = {
   verdict: 'phishing',
 };
 
+/**
+ * The mailbox of this run: the fake helpdesk mail, one to three other scams and ordinary mail to fill up.
+ * The same seed always deals the same mails, so every screen agrees; a new run deals a new mix.
+ */
 export function pickFive(mails) {
-  const chosen = [];
-  for (const rule of FIVE) {
-    const hit = mails.find((m) => rule(m) && !chosen.includes(m));
-    if (hit) chosen.push(hit);
-  }
-  // A server with other data: fill up to five with ordinary mail.
-  for (const m of mails) {
-    if (chosen.length >= FIVE.length) break;
-    if (!chosen.includes(m)) chosen.push(m);
-  }
-  if (!chosen.some((m) => m.event_id === FAKE_INTERN_MAIL.event_id)) {
-    chosen.push(FAKE_INTERN_MAIL);
+  const rng = new Rng(mailSeed());
+  const anchor = mails.find(ANCHOR);
+  // The same scam sent to many people counts once.
+  const seen = new Set(anchor ? [`${anchor.from_address}|${anchor.subject}`] : []);
+  const pool = [...mails, FAKE_INTERN_MAIL].filter((m) => {
+    const k = `${m.from_address}|${m.subject}`;
+    if (m === anchor || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const bad = rng.shuffle(pool.filter((m) => analyzeMail(m).isSpam));
+  const good = rng.shuffle(pool.filter((m) => !analyzeMail(m).isSpam));
+  const room = MAILBOX_SIZE - (anchor ? 1 : 0);
+  const scams = Math.min(bad.length, 1 + rng.below(3), room);
+  const chosen = [...(anchor ? [anchor] : []), ...bad.slice(0, scams), ...good.slice(0, room - scams)];
+  for (const m of bad.slice(scams)) { // too little ordinary mail: top up with scams
+    if (chosen.length >= MAILBOX_SIZE) break;
+    chosen.push(m);
   }
   return chosen.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
 }

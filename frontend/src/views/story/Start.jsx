@@ -1,6 +1,6 @@
 import db from '../../localDb.js';
 import { CAR, createStakeout } from '../../story/pixel/stakeout.js';
-import { playChapter } from '../../story/campaign.js';
+import { forgetGame, playChapter } from '../../story/campaign.js';
 import PixelScene from '../../story/PixelScene.jsx';
 import '../../styles/start.css';
 
@@ -42,17 +42,7 @@ export default function Start() {
 /** The game is saved in the browser's local database. This wipes it, so everything plays again from the start. */
 function startOver() {
   if (!window.confirm('Start over? This forgets your saved game: cases, chats, mails read and links checked.')) return;
-  db.reset();
-  try { // the opening cutscenes and the INVESTIGATION screen play again too
-    [
-      'branch_shield_cutscene_seen',
-      'branch_shield_briefed',
-      'branch_shield_helpdesk_film_seen',
-      'branch_shield_os_intro_seen',
-      'branch_shield_mail_read',
-      'branch_shield_mail_spam',
-    ].forEach((k) => window.sessionStorage.removeItem(k));
-  } catch { /* storage is blocked: nothing was kept */ }
+  forgetGame(); // the opening cutscenes and the INVESTIGATION screen play again too
   window.location.reload();
 }
 

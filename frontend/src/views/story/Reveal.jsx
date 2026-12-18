@@ -28,9 +28,33 @@ export function revealShots(c, cast, culpritId) {
     { kind: 'boss', pose: 'folded', mood: 'angry', who: MICHAEL.name, text: `I have finally found out. One of you has been leaking our information${leak}.` },
     { kind: 'point', who: MICHAEL.name, text: 'And it is... YOU!', wait: 2400 },
     { kind: 'room', speaker: culpritId, mood: 'nervous', who: culprit.name, text: 'Me?!' },
-    { kind: 'boss', pose: 'up', mood: 'angry', who: MICHAEL.name, text: `Yes, you, ${first}. And you are FIRED!` },
+    { kind: 'boss', pose: 'folded', mood: 'angry', who: MICHAEL.name, text: `Yes, you, ${first}. The logs do not lie.` },
+    { kind: 'room', speaker: culpritId, mood: 'nervous', who: culprit.name, text: '...Okay. Fine. I am the spy.' },
+    { kind: 'boss', pose: 'up', mood: 'angry', who: MICHAEL.name, text: 'And you are FIRED!' },
   ];
   if (mate) shots.push({ kind: 'room', speaker: mate.employee_id, mood: 'calm', who: getEmployeeBadge(mate.employee_id).name, text: 'Always expected this from you, bro.' });
+  return shots;
+}
+
+/** The wrong call: Michael fires the person you named, they were innocent, and the real spy gets away. */
+export function failShots(cast, pickedId) {
+  const shots = [];
+  if (pickedId && pickedId !== 'nobody') {
+    const picked = getEmployeeBadge(pickedId);
+    const mate = colleagueOf(cast, pickedId);
+    shots.push(
+      { kind: 'boss', pose: 'folded', mood: 'angry', who: MICHAEL.name, text: 'I have finally found out who has been leaking our information.' },
+      { kind: 'point', who: MICHAEL.name, text: 'And it is... YOU!', wait: 2400 },
+      { kind: 'room', speaker: pickedId, mood: 'nervous', who: picked.name, text: 'Me?! I was not even here that night. Check the logs!' },
+    );
+    if (mate) shots.push({ kind: 'room', speaker: mate.employee_id, mood: 'calm', who: getEmployeeBadge(mate.employee_id).name, text: `It is true, Michael. ${picked.name.split(' ')[0]} left at six. I saw it.` });
+  } else {
+    shots.push({ kind: 'boss', pose: 'folded', mood: 'worried', who: MICHAEL.name, text: 'So nobody here did it? Then who has been leaking our information?' });
+  }
+  shots.push(
+    { kind: 'boss', pose: 'up', mood: 'worried', who: MICHAEL.name, text: 'Oh no. Oh no, no, no. The real spy is gone, and they took everything with them.' },
+    { kind: 'boss', pose: 'slam', mood: 'angry', who: MICHAEL.name, text: 'Corporate is shutting this branch down. We have to start all over again!' },
+  );
   return shots;
 }
 
@@ -38,8 +62,8 @@ export function revealShots(c, cast, culpritId) {
  * The end of the case, played as a cutscene: Michael names the culprit and points,
  * everyone in the room turns, and the culprit is fired. A click, Space or Enter goes on.
  */
-export default function Reveal({ c, cast, culpritId, onDone }) {
-  const shots = useRef(revealShots(c, cast, culpritId)).current;
+export default function Reveal({ c, cast, culpritId, onDone, shots: given, label = 'The culprit is named' }) {
+  const shots = useRef(given ?? revealShots(c, cast, culpritId)).current;
   const [step, setStep] = useState(0);
   const shot = shots[step];
   const [text, done] = useTypewriter(shot.text, { speed: LETTER_MS });
@@ -65,7 +89,7 @@ export default function Reveal({ c, cast, culpritId, onDone }) {
   }, [shot, next]);
 
   return (
-    <section className={`reveal reveal-${shot.kind}`} onClick={next} aria-label="The culprit is named">
+    <section className={`reveal reveal-${shot.kind}`} onClick={next} aria-label={label}>
       {shot.kind === 'boss' && <BossShot key={step} shot={shot} />}
       {shot.kind === 'point' && <PointShot />}
       {shot.kind === 'room' && <RoomShot cast={cast} culpritId={culpritId} shot={shot} />}

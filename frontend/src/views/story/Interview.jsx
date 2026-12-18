@@ -12,6 +12,7 @@ import { askAboutEmail, askAboutLog, personFile } from '../../story/personFile.j
 import PointOut from '../../story/PointOut.jsx';
 import { getProblem } from '../../story/problem.js';
 import { setMysteryActive } from '../../os/mysteryMode.js';
+import { takeNewSpy } from '../../story/campaign.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import { answerPoints, suspicion } from '../../story/suspicion.js';
@@ -149,6 +150,11 @@ function Crew({ c, cast }) {
       setReshuffling(false);
     }
   }
+
+  // The first time the Mystery line-up opens in a new campaign, a new spy is drawn.
+  useEffect(() => {
+    if (c.case_id === 'CASE-MYSTERY' && client?.reshuffleMystery && takeNewSpy()) handleReshuffle();
+  }, [c.case_id, client]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className={`lineup ${guided ? 'lineup-guided' : ''}`} aria-labelledby="lineup-title">

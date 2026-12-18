@@ -6,6 +6,7 @@ import { demoOfficeThoughts, scriptedAnswer } from './demo/suspects.js';
 import { normaliseInspect } from './os/mailModel.js';
 import { buildReport } from './report.js';
 import * as datareq from './story/datareq.js';
+import { Rng } from './story/datareq.js';
 
 /** The offline Data Request returns null for a session it has never seen (e.g. after a reload). */
 function demoSession(result) {
@@ -189,12 +190,26 @@ const DEMO_MYSTERY_POOL = [
   { employee_id: 'E009', name: 'Oscar Martinez', dept: 'Finance', role: 'Senior Accountant' },
   { employee_id: 'E017', name: 'Kelly Kapoor', dept: 'IT', role: 'Systems Engineer' },
 ];
-let demoMysteryIndex = 0;
+const DEMO_REASONS = [
+  'Active on the floor during the alert window',
+  'Badge swipe near the file room that evening',
+  'Opened several shared spreadsheets this week',
+  'Seen near the printer after hours',
+  'Brief remote session outside normal hours',
+  'Pricing sheet appears in their recent file history',
+];
+const newDemoSeed = () => 1000 + Math.floor(Math.random() * 999000);
+let demoMysterySeed = newDemoSeed(); // a new spy every time the page opens
+
+/** The spy of this demo run. The seed decides it, so every call agrees until the next reshuffle. */
+const demoCulprit = () => DEMO_MYSTERY_POOL[new Rng(demoMysterySeed).below(DEMO_MYSTERY_POOL.length)];
 
 function buildDemoMysteryCase() {
-  const culprit = DEMO_MYSTERY_POOL[demoMysteryIndex % DEMO_MYSTERY_POOL.length];
-  const others = DEMO_MYSTERY_POOL.filter((p) => p.employee_id !== culprit.employee_id);
-  const cast = [culprit, ...others];
+  const culprit = demoCulprit();
+  const rng = new Rng(demoMysterySeed ^ 0x2545f491);
+  // Seat order, scores and reasons are drawn apart from guilt, so neither the first seat nor the top score gives the spy away.
+  const cast = rng.shuffle(DEMO_MYSTERY_POOL);
+  const confidences = rng.shuffle([0.79, 0.74, 0.69, 0.64]);
   const h0 = '0'.repeat(64);
   const h1 = 'a'.repeat(64);
   const h2 = 'b'.repeat(64);
@@ -212,10 +227,8 @@ function buildDemoMysteryCase() {
     persons_of_interest: cast.map((p, idx) => ({
       employee_id: p.employee_id,
       name: p.name,
-      confidence: Number((0.79 - idx * 0.05).toFixed(2)),
-      reasons: idx === 0
-        ? ['Downloaded /sales/bids/scranton_pricing_matrix_v2.xlsx at 01:42', 'Mounted USB-MYST-409']
-        : ['Logged evening branch activity near closing time'],
+      confidence: confidences[idx],
+      reasons: rng.shuffle(DEMO_REASONS).slice(0, 2),
       note: 'Lead for human review, not a verdict.',
     })),
     alert_ids: [],
@@ -229,7 +242,7 @@ function buildDemoMysteryCase() {
       { evidence_id: 'EV-M02', event_id: 'm-90005', source: 'usb', sha256: h2, prev_hash: h1, summary: 'Copied bundle to unregistered USB-MYST-409', key: true },
     ],
     is_mystery: true,
-    mystery_seed: 4242 + demoMysteryIndex * 137,
+    mystery_seed: demoMysterySeed,
   };
 }
 
@@ -401,13 +414,14 @@ const demoClient = {
   }),
   mysteryCase: async () => buildDemoMysteryCase(),
   reshuffleMystery: async () => {
-    demoMysteryIndex += 1;
+    const before = demoCulprit().employee_id;
+    do demoMysterySeed = newDemoSeed(); while (demoCulprit().employee_id === before); // always a different spy
     return buildDemoMysteryCase();
   },
   accuse: async (id, call) => {
     const c = await mockCase(id);
     if (id === 'CASE-MYSTERY') {
-      const culprit = DEMO_MYSTERY_POOL[demoMysteryIndex % DEMO_MYSTERY_POOL.length];
+      const culprit = demoCulprit();
       const right = call.employee_id === culprit.employee_id && call.verdict === 'accuse';
       return {
         score: right ? 100 : 35,
