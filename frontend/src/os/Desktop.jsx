@@ -53,10 +53,28 @@ export default function Desktop({ route, mission = false }) {
   const [booting, setBooting] = useState(!route.id && !mission); // a direct link to an app skips the start-up
   const [guide, setGuide] = useState(false);
   const [showIntro, setShowIntro] = useState(() => !route.id && !mission && !hasSeenOsIntro());
-  const [infecting, setInfecting] = useState(() => !route.id && !mission && !infectionPlayed && stillInfected());
+  const [spamSubmitted, setSpamSubmitted] = useState(false);
+  const [infecting, setInfecting] = useState(false);
 
-  const dismissIntro = useCallback(() => {
+  useEffect(() => {
+    const onSpamDone = () => setSpamSubmitted(true);
+    window.addEventListener('shield-spam-submitted', onSpamDone);
+    return () => window.removeEventListener('shield-spam-submitted', onSpamDone);
+  }, []);
+
+  const submitSpamOpen = desk.windows.some((w) => w.id === 'submit-spam');
+  useEffect(() => {
+    if (spamSubmitted && !submitSpamOpen && !infectionPlayed && stillInfected()) {
+      setInfecting(true);
+    }
+  }, [spamSubmitted, submitSpamOpen]);
+
+  const dismissForever = useCallback(() => {
     markOsIntroSeen();
+    setShowIntro(false);
+  }, []);
+
+  const remindLater = useCallback(() => {
     setShowIntro(false);
   }, []);
 
@@ -85,9 +103,31 @@ export default function Desktop({ route, mission = false }) {
         <main className="os-area" ref={area}>
           <Wallpaper />
           <div className="os-top"><HomeLink /><a className="button" href="#/office">Back to Office</a></div>
-          <IconGrid open={open} mission={mission} />
+          <IconGrid open={open} mission={mission} highlight={!booting && showIntro ? new Set(['mail', 'submit-spam']) : null} />
           <WindowManager desk={desk} />
           {mission && <MissionLayer open={open} toast={toast} />}
+          {!booting && showIntro && (
+            <BossGuide
+              text="Hey Pam, there's a lot of scams going on, so make sure that whatever is coming, you read the mail and then you submit it as spam."
+              mood="worried"
+            >
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                <button
+                  type="button"
+                  className="button button-main"
+                  onClick={() => { remindLater(); open('mail'); }}
+                >
+                  Open Mail
+                </button>
+                <button type="button" className="button" onClick={remindLater}>
+                  Remind me
+                </button>
+                <button type="button" className="button" onClick={dismissForever}>
+                  Okay
+                </button>
+              </div>
+            </BossGuide>
+          )}
           {!booting && infecting && (
             <Infection
               onDone={(scan) => {
@@ -97,25 +137,6 @@ export default function Desktop({ route, mission = false }) {
                 else toast({ tone: 'alert', title: 'Spyware suspected. ', text: 'Open ScanOS to scan this computer and fix it.', action: { label: 'Open ScanOS', run: () => open('scanos') }, stay: true });
               }}
             />
-          )}
-          {!booting && !infecting && showIntro && (
-            <BossGuide
-              text="Hey Pam, there's a lot of scams going on, so make sure that whatever is coming, you read the mail and then you mark it as spam."
-              mood="worried"
-            >
-              <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-                <button
-                  type="button"
-                  className="button button-main"
-                  onClick={() => { dismissIntro(); open('mail'); }}
-                >
-                  Open Mail
-                </button>
-                <button type="button" className="button" onClick={dismissIntro}>
-                  Got it
-                </button>
-              </div>
-            </BossGuide>
           )}
           <div className="toasts" role="status">
             {toasts.map((t) => (
@@ -142,7 +163,7 @@ const NOT_ON_DESKTOP = new Set(['html', 'interview', 'locker', 'campaigns']);
 // Send Message belongs to Pam's mission: it is on the desktop only once Michael has briefed her.
 const onlyInMission = (app, mission) => app.id !== 'sendmsg' || mission;
 
-function IconGrid({ open, mission }) {
+function IconGrid({ open, mission, highlight }) {
   const [picked, setPicked] = useState(null);
   const story = useSyncExternalStore(subscribeMission, getMission);
   const sendVisible = mission && stageAtLeast(story, 'guide');
@@ -159,6 +180,7 @@ function IconGrid({ open, mission }) {
   return (
     <ul className="os-icons" aria-label="Apps">
       {APPS.filter((app) => !NOT_ON_DESKTOP.has(app.id) && (app.id !== 'sendmsg' || sendVisible)).map((app) => {
+        const isHighlighted = Boolean(highlight?.has(app.id));
         return (
           <li key={app.id}>
             <button
@@ -166,6 +188,11 @@ function IconGrid({ open, mission }) {
               className={`os-icon ${picked === app.id ? 'picked' : ''} ${app.id === 'sendmsg' && story?.stage === 'guide' ? 'pc-next' : ''}`}
               data-guide={`icon-${app.id}`}
               title={`Double click to open ${app.name}`}
+              style={isHighlighted ? {
+                border: '2px solid #facc15',
+                boxShadow: '0 0 0 3px rgba(250, 204, 21, 0.75), 0 0 18px rgba(250, 204, 21, 0.9)',
+                background: 'rgba(24, 24, 37, 0.65)',
+              } : undefined}
               onClick={(e) => {
                 setPicked(app.id);
                 // A tap and the Enter key open at once. A mouse needs a double click.

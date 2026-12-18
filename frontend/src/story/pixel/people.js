@@ -260,6 +260,9 @@ export function detailedPortrait(id, mood = 'calm', spec = {}, { backdrop = true
   } else if (mood === 'nervous') {
     g.rect(26, 24, 7, 1, hairDark).rect(39, 24, 7, 1, hairDark);
     g.rect(51, 20, 2, 4, '#8fb4ea').rect(51, 23, 1, 1, '#ffffff');
+  } else if (mood === 'shocked') {
+    g.rect(25, 22, 8, 1, hairDark).rect(39, 22, 8, 1, hairDark);
+    g.rect(51, 20, 2, 4, '#8fb4ea').rect(51, 23, 1, 1, '#ffffff');
   } else {
     g.rect(25, 25, 8, 1, hairDark).rect(39, 25, 8, 1, hairDark);
   }
@@ -287,6 +290,8 @@ export function detailedPortrait(id, mood = 'calm', spec = {}, { backdrop = true
     g.rect(31, 45, 3, 1, skinDark).rect(34, 44, 4, 1, skinDark).rect(38, 45, 3, 1, skinDark);
   } else if (mood === 'angry') {
     g.rect(30, 46, 1, 1, skinDark).rect(41, 46, 1, 1, skinDark).rect(31, 45, 10, 1, skinDark);
+  } else if (mood === 'shocked') {
+    g.box(32, 43, 8, 6, '#5c1f1f', skinDark).rect(34, 44, 4, 1, '#f7f4ea');
   } else {
     g.rect(31, 45, 10, 1, skinDark).rect(32, 46, 8, 1, '#b56a58').rect(34, 49, 4, 1, skinShade);
   }

@@ -15,7 +15,7 @@ function makeHelpdesk(page) {
   return { ...size, ...createHelpdesk(size.w, size.h) };
 }
 
-// Pam and Jim at reception, then the phone call (story/openingActs.js). It plays once per session, like the Chapter 1 opening.
+// Pam and Jim at reception, then the phone call (story/openingActs.js). Plays once after pressing Start investigation, then opens #/os.
 const FILM_KEY = 'branch_shield_helpdesk_film_seen';
 
 function hasSeenFilm() {
@@ -26,15 +26,32 @@ function markFilmSeen() {
   try { window.sessionStorage.setItem(FILM_KEY, '1'); } catch { /* ignore storage errors */ }
 }
 
-/** Problem statement 2: the reception scene first, then its first page. */
+/** Problem statement 2: intro page first, then plays the reception scene once when Start investigation is pressed, then opens #/os. */
 export default function Helpdesk() {
-  const [filmDone, setFilmDone] = useState(hasSeenFilm);
-  if (filmDone) return <HelpdeskPage />;
-  return <ScriptedScene acts={CHAPTER_2_ACTS} onDone={() => { markFilmSeen(); setFilmDone(true); }} />;
+  const [playingFilm, setPlayingFilm] = useState(false);
+
+  const finishFilm = () => {
+    markFilmSeen();
+    window.location.replace('#/os');
+  };
+
+  if (playingFilm) {
+    return <ScriptedScene acts={CHAPTER_2_ACTS} onDone={finishFilm} />;
+  }
+
+  const handleStart = (e) => {
+    setProblem('helpdesk');
+    if (!hasSeenFilm()) {
+      e.preventDefault();
+      setPlayingFilm(true);
+    }
+  };
+
+  return <HelpdeskPage onStart={handleStart} />;
 }
 
 /** The first page of problem statement 2. */
-function HelpdeskPage() {
+function HelpdeskPage({ onStart }) {
   const [text, done] = useTypewriter(STORY);
   return (
     <main className="intro">
@@ -54,7 +71,7 @@ function HelpdeskPage() {
           <p><span>Reported it</span><strong>1</strong></p>
         </div>
         <div className="intro-actions">
-          <a className="button button-main" href="#/os" onClick={() => setProblem('helpdesk')}>Start investigation</a>
+          <a className="button button-main" href="#/os" onClick={onStart}>Start investigation</a>
           <a className="button" href="#/start" aria-label="Back to all problem statements">&lt; Back</a>
         </div>
         <p className="intro-note">All people and data are made up. People who clicked are victims, not suspects.</p>

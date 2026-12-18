@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import Avatar from '../../components/Avatar.jsx';
+import { useEffect, useRef, useState } from 'react';
 import { getEmployeeBadge } from '../../demo/suspects.js';
+import { arms, boss } from '../../story/pixel/bossRoom.js';
+import { toCanvas } from '../../story/pixel/grid.js';
 import { activityOf, checkDecision, NOBODY } from '../../story/decide.js';
 import { suspicion } from '../../story/suspicion.js';
 import { useStory } from '../../story/StoryContext.jsx';
@@ -21,6 +22,39 @@ export default function Decide({ c, cast, back }) {
     : <CoffeeTable c={c} cast={cast} back={back} />;
 }
 
+/** Stock-market Michael Scott sprite (body + folded arms) from the opening boss room. */
+function StockMarketMichael({ talking }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return undefined;
+    ctx.imageSmoothingEnabled = false;
+    const draw = (mouth, blink) => {
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.drawImage(toCanvas(boss({ mood: 'angry', mouth, blink })), 0, 0);
+      ctx.drawImage(toCanvas(arms('folded')), 0, 0);
+    };
+    draw(0, false);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let tick = 0;
+    const timer = setInterval(() => {
+      tick += 1;
+      draw(talking && tick % 2 ? 1 : 0, tick % 28 === 0);
+    }, 120);
+    return () => clearInterval(timer);
+  }, [talking]);
+
+  return (
+    <canvas
+      ref={ref}
+      width={160}
+      height={150}
+      style={{ width: 'min(360px, 60vw)', height: 'auto', imageRendering: 'pixelated', display: 'block' }}
+      aria-hidden="true"
+    />
+  );
+}
+
 /** Michael says it is time to decide, in the box of the opening cutscene. */
 function BossCall({ onDone }) {
   const [text, done] = useTypewriter(BOSS_LINE, { speed: 30 });
@@ -39,7 +73,7 @@ function BossCall({ onDone }) {
       <span className="blinds blinds-left" aria-hidden="true" />
       <span className="blinds blinds-right" aria-hidden="true" />
       <span className="wainscot" aria-hidden="true" />
-      <figure className="boss-call-actor"><Avatar id="E001" mood="angry" size={300} detailed bare /></figure>
+      <figure className="boss-call-actor"><StockMarketMichael talking={!done} /></figure>
       <div className="stage-line boss-line">
         <strong>Michael Scott</strong>
         <p aria-hidden="true">{text}{!done && <span className="cursor" />}</p>

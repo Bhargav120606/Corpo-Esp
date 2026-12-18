@@ -1,5 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
+import Avatar from '../components/Avatar.jsx';
+import { useTypewriter } from '../story/useTypewriter.js';
 import '../styles/infection.css';
+
+const PAM_LINE = 'Oh shoot, a virus in my computer and I want to clear it immediately!';
+
+function PamGuide() {
+  const [shown] = useTypewriter(PAM_LINE, { speed: 26 });
+  return (
+    <aside
+      className="boss"
+      aria-label="Pam Beesly"
+      style={{ position: 'fixed', right: '18px', bottom: 0, zIndex: 95, pointerEvents: 'none' }}
+    >
+      <div className="boss-says">
+        <strong>Pam Beesly</strong>
+        <div className="boss-text" aria-hidden="true">
+          <p className="boss-size">{PAM_LINE}</p>
+          <p>{shown}</p>
+        </div>
+        <p className="sr-only" aria-live="polite">{PAM_LINE}</p>
+      </div>
+      <Avatar id="E016" mood="shocked" size={210} detailed bare className="pam-guide-avatar" />
+    </aside>
+  );
+}
 
 // A pretend infection that plays when ShieldOS opens: hidden terminals flash by and ads pop up.
 // Every line and ad below is made up. Nothing here runs, loads or opens anything.
@@ -94,6 +119,7 @@ export default function Infection({ onDone }) {
               <button type="button" className="button" onClick={() => doneRef.current(false)}>Remind me later</button>
             </div>
           </div>
+          <PamGuide />
         </div>
       )}
     </div>

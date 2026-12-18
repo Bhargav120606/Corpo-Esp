@@ -117,14 +117,24 @@ function BossScene() {
         <div className="cut-line">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <strong>Michael Scott</strong>
-            <button
-              type="button"
-              className="button"
-              style={{ padding: '2px 10px', fontSize: 12 }}
-              onClick={(e) => { e.stopPropagation(); finish(); }}
-            >
-              Skip &gt;&gt;
-            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                className="button"
+                style={{ padding: '2px 10px', fontSize: 12 }}
+                onClick={(e) => { e.stopPropagation(); next(); }}
+              >
+                Next &gt;
+              </button>
+              <button
+                type="button"
+                className="button"
+                style={{ padding: '2px 10px', fontSize: 12 }}
+                onClick={(e) => { e.stopPropagation(); finish(); }}
+              >
+                Skip &gt;&gt;
+              </button>
+            </div>
           </div>
           <p aria-hidden="true">{text}{!done && <span className="cursor" />}</p>
           <p className="sr-only" aria-live="polite">{act.text}</p>

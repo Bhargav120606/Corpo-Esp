@@ -7,6 +7,7 @@ const g = () => createGrid(24, 24);
 const ICONS = {
   html: () => g().box(1, 3, 22, 18, P.cream, P.ink).rect(2, 4, 20, 3, P.blue).rect(4, 5, 2, 1, P.yellow).rect(7, 5, 2, 1, P.cream).rect(5, 11, 2, 4, P.red).rect(7, 10, 2, 2, P.red).rect(7, 14, 2, 2, P.red).rect(11, 10, 2, 6, P.blue).rect(15, 10, 2, 2, P.red).rect(17, 11, 2, 4, P.red).rect(15, 14, 2, 2, P.red),
   mail: () => g().box(1, 5, 22, 15, P.cream, P.ink).rect(3, 7, 2, 2, P.red).rect(5, 9, 2, 2, P.red).rect(7, 11, 3, 2, P.red).rect(10, 12, 4, 2, P.red).rect(14, 11, 3, 2, P.red).rect(17, 9, 2, 2, P.red).rect(19, 7, 2, 2, P.red),
+  'submit-spam': () => g().box(2, 4, 20, 16, P.red, P.ink).box(5, 7, 14, 10, P.cream, P.ink).rect(10, 9, 4, 4, P.red).rect(10, 14, 4, 2, P.red),
   thor: () => g().oval(11, 11, 9, 9, P.blue).oval(11, 11, 6, 6, P.sky).rect(11, 4, 2, 7, P.yellow).rect(9, 10, 5, 2, P.yellow).rect(10, 12, 2, 7, P.yellow),
   guide: () => g().box(3, 2, 18, 20, P.blue, P.ink).rect(5, 3, 2, 18, P.navy).box(9, 6, 9, 5, P.yellow, P.ink).rect(9, 14, 9, 2, P.cream).rect(9, 17, 6, 1, P.cream),
   spam: () => g().box(2, 5, 20, 15, P.cream, P.ink).rect(4, 7, 2, 2, P.red).rect(18, 7, 2, 2, P.red).rect(10, 8, 4, 6, P.red).rect(10, 15, 4, 2, P.red),
