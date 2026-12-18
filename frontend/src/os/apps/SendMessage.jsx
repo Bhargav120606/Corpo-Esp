@@ -36,7 +36,7 @@ export default function SendMessage() {
 
   let view;
   if (stage === 'guide' || stage === 'compose') view = <Compose />;
-  else if (stage === 'maze') view = <Maze seed={mission.seed} />;
+  else if (stage === 'maze') view = <Maze />;
   else if (stage === 'sent') view = <Sent />;
   else if (stage === 'arrived') view = <Arrived />;
   else view = <Reply seed={mission.seed} done={stage === 'done'} />;
@@ -173,9 +173,10 @@ function packet(ctx, cx, cy) { // the message: a yellow envelope floating on the
   ctx.fillStyle = '#e8590c'; ctx.beginPath(); ctx.arc(cx, cy + 2, 2.5, 0, Math.PI * 2); ctx.fill(); // the seal
 }
 
-function Maze({ seed }) {
+function Maze() {
   const { active } = useNav();
-  const maze = useRef(makeMaze(seed)).current;
+  // A new random maze every time the game is opened: a different size, start corner, halls and paths.
+  const [maze] = useState(() => makeMaze(crypto.getRandomValues(new Uint32Array(1))[0]));
   const [pos, setPos] = useState(maze.start);
   const [trail, setTrail] = useState(() => new Set([maze.start.join(',')]));
   const canvas = useRef(null);

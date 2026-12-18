@@ -13,7 +13,7 @@ export function ShieldBadge({ analysis }) {
 }
 
 /** A 0-100 risk meter with the reasons behind the score. */
-export function RiskMeter({ analysis, showSignals = true }) {
+export function RiskMeter({ analysis, showSignals = true, open = false }) {
   if (!analysis) return null;
   const lv = LEVELS[analysis.level];
   return (
@@ -26,7 +26,7 @@ export function RiskMeter({ analysis, showSignals = true }) {
         <i style={{ width: `${analysis.score}%`, background: lv.color }} />
       </div>
       {showSignals && analysis.signals.length > 0 && (
-        <details style={{ marginTop: 10 }}>
+        <details style={{ marginTop: 10 }} open={open}>
           <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>Explain it ({analysis.signals.length} signals)</summary>
           <ul style={{ margin: '8px 0 0', paddingLeft: 18, display: 'grid', gap: 4, fontSize: 13, lineHeight: 1.45 }}>
             {analysis.signals.map((s) => <li key={s.text}><strong>+{s.points}</strong> {s.text}</li>)}

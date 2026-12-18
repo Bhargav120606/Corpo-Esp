@@ -116,7 +116,6 @@ export default function Infection({ onDone }) {
             </p>
             <div className="inf-alert-actions">
               <button type="button" className="button button-main" autoFocus onClick={() => doneRef.current(true)}>Open ScanOS</button>
-              <button type="button" className="button" onClick={() => doneRef.current(false)}>Remind me later</button>
             </div>
           </div>
           <PamGuide />

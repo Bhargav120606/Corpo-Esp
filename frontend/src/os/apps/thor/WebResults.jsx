@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ADVICE, LEVELS, analyzeLink } from './analyze.js';
 import { addLog } from './shieldLog.js';
 import { RiskMeter } from './ShieldUi.jsx';
@@ -10,11 +10,15 @@ import { RiskMeter } from './ShieldUi.jsx';
 export default function WebResults({ query, flagged, onReport }) {
   const [state, setState] = useState({ status: 'loading', results: [], error: '' });
   const [warn, setWarn] = useState(null); // { item, analysis }
+  const [why, setWhy] = useState(''); // the url whose reasons are open
+  const warnRef = useRef(null);
+  useEffect(() => { if (warn) warnRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [warn]);
 
   useEffect(() => {
     const ctrl = new AbortController();
     setState({ status: 'loading', results: [], error: '' });
     setWarn(null);
+    setWhy('');
     fetch(`/thor-api/search?q=${encodeURIComponent(query)}`, { signal: ctrl.signal })
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
@@ -47,13 +51,13 @@ export default function WebResults({ query, flagged, onReport }) {
       </p>
 
       {warn && (
-        <div className="shield-card" style={{ marginBottom: 14, background: LEVELS[warn.analysis.level].wash, borderColor: LEVELS[warn.analysis.level].color }} role="alertdialog">
+        <div ref={warnRef} className="shield-card" style={{ marginBottom: 14, background: LEVELS[warn.analysis.level].wash, borderColor: LEVELS[warn.analysis.level].color }} role="alertdialog">
           <strong style={{ color: LEVELS[warn.analysis.level].color }}>
             {warn.analysis.level === 'dangerous' ? 'Blocked by Thor Shield' : 'Thor Shield warning'}
           </strong>
           <p style={{ margin: '6px 0', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12.5, overflowWrap: 'anywhere' }}>{warn.item.url}</p>
           <p style={{ margin: '0 0 8px', fontSize: 13.5 }}>{ADVICE[warn.analysis.level]}</p>
-          <RiskMeter analysis={warn.analysis} />
+          <RiskMeter analysis={warn.analysis} open />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
             <button type="button" className="button button-main" onClick={() => setWarn(null)}>Go back</button>
             {warn.analysis.level === 'dangerous'
@@ -74,9 +78,17 @@ export default function WebResults({ query, flagged, onReport }) {
             <article key={item.url} style={{ padding: 12, border: '1px solid #cbd5e1', background: '#fff' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
                 <span style={{ fontSize: 12, color: '#475569', overflowWrap: 'anywhere' }}>{item.url}</span>
-                <span className="shield-badge" style={{ background: lv.color, padding: '1px 7px', fontSize: 10 }} title={ADVICE[item.analysis.level]}>
-                  {lv.label} · {item.analysis.score}
-                </span>
+                {item.analysis.signals.length > 0 && !item.analysis.base.official ? (
+                  <button type="button" className="shield-badge" aria-expanded={why === item.url} aria-controls={`why-${item.url}`}
+                    style={{ background: lv.color, padding: '1px 7px', fontSize: 10, border: 0, cursor: 'pointer' }} title="Click to see why"
+                    onClick={() => setWhy(why === item.url ? '' : item.url)}>
+                    {lv.label} · {item.analysis.score} {why === item.url ? '▴' : '▾'}
+                  </button>
+                ) : (
+                  <span className="shield-badge" style={{ background: lv.color, padding: '1px 7px', fontSize: 10 }} title={ADVICE[item.analysis.level]}>
+                    {lv.label} · {item.analysis.score}
+                  </span>
+                )}
               </div>
               <h3 style={{ margin: '2px 0 4px', fontSize: 17 }}>
                 <button type="button" className="link-button" style={{ color: '#1d4ed8', fontWeight: 600, textAlign: 'left' }} onClick={() => choose(item)}>
@@ -84,6 +96,20 @@ export default function WebResults({ query, flagged, onReport }) {
                 </button>
               </h3>
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45, color: '#334155' }}>{item.snippet}</p>
+              {item.analysis.level !== 'safe' && item.analysis.signals.length > 0 && (
+                <p style={{ margin: '8px 0 0', fontSize: 12.5, color: lv.color, fontWeight: 600 }}>
+                  Why flagged: {item.analysis.signals[0].text}{item.analysis.signals.length > 1 ? ` (and ${item.analysis.signals.length - 1} more)` : ''}
+                </p>
+              )}
+              {why === item.url && (
+                <div id={`why-${item.url}`} className="shield-card" style={{ marginTop: 8, background: lv.wash }}>
+                  <strong style={{ color: lv.color, fontSize: 13 }}>Why Thor Shield rated this {lv.label.toLowerCase()} ({item.analysis.score}/100)</strong>
+                  <ul style={{ margin: '6px 0 8px', paddingLeft: 18, display: 'grid', gap: 3, fontSize: 13, lineHeight: 1.45 }}>
+                    {item.analysis.signals.map((sg) => <li key={sg.text}><strong>+{sg.points}</strong> {sg.text}</li>)}
+                  </ul>
+                  <p style={{ margin: 0, fontSize: 13 }}>{ADVICE[item.analysis.level]}</p>
+                </div>
+              )}
             </article>
           );
         })}

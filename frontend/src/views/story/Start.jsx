@@ -32,6 +32,7 @@ export default function Start() {
         }}
       >
         <PixelSdg src="/sdg/sdg9.webp" alt="SDG 9: Industry, Innovation and Infrastructure" />
+        <PixelSdg src="/sdg/sdg12.webp" alt="SDG 12: Responsible Consumption and Production" />
         <PixelSdg src="/sdg/sdg16.webp" alt="SDG 16: Peace, Justice and Strong Institutions" />
       </aside>
     </main>

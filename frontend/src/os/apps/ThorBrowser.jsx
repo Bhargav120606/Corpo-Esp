@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { useResource } from '../../DataContext.jsx';
 import { CHARACTER_QUIRKS, EMPLOYEE_DIRECTORY, getEmployeeBadge } from '../../demo/suspects.js';
@@ -177,6 +177,7 @@ export default function ThorBrowser({ params }) {
   const os = useOs();
   const [tab, setTab] = useState('search'); // 'search' | 'link' | 'guide' | 'spam' | 'checker' | 'portal'
   const [input, setInput] = useState(params?.query || '');
+  const inputRef = useRef(null);
   const [query, setQuery] = useState(params?.query || '');
   const [selected, setSelected] = useState(null);
   const [checkInput, setCheckInput] = useState('talent@dundermifflin-careers.example');
@@ -255,6 +256,8 @@ export default function ThorBrowser({ params }) {
     setSelected(null);
   };
 
+  const clearSearch = () => { setInput(''); setQuery(''); setSelected(null); inputRef.current?.focus(); };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#ffffff', color: '#1e293b', fontFamily: 'system-ui, sans-serif' }}>
       {/* Browser toolbar */}
@@ -275,27 +278,43 @@ export default function ThorBrowser({ params }) {
             &lt; Results
           </button>
         )}
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onPaste={(e) => {
-            const pasted = e.clipboardData.getData('text');
-            if (looksLikeLink(pasted)) { e.preventDefault(); openLink(pasted); }
-          }}
-          placeholder="Paste a link to check it, or search Thor..."
-          aria-label="Thor Browser address or search"
-          style={{
-            flex: 1,
-            padding: '8px 12px',
-            borderRadius: 0,
-            border: '2px solid #cbd5e1',
-            outline: 'none',
-            fontSize: 14,
-            background: '#fff',
-            color: '#0f172a',
-          }}
-        />
+        <div style={{ position: 'relative', flex: 1, display: 'flex' }}>
+          <input
+            ref={inputRef}
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape' && input) { e.preventDefault(); clearSearch(); } }}
+            onPaste={(e) => {
+              const pasted = e.clipboardData.getData('text');
+              if (looksLikeLink(pasted)) { e.preventDefault(); openLink(pasted); }
+            }}
+            placeholder="Paste a link to check it, or search Thor..."
+            aria-label="Thor Browser address or search"
+            style={{
+              width: '100%',
+              boxSizing: 'border-box',
+              padding: '8px 72px 8px 12px',
+              borderRadius: 0,
+              border: '2px solid #cbd5e1',
+              outline: 'none',
+              fontSize: 14,
+              background: '#fff',
+              color: '#0f172a',
+            }}
+          />
+          {input && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              aria-label="Clear search"
+              title="Clear"
+              style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', padding: '3px 10px', border: '1px solid #94a3b8', background: '#e2e8f0', color: '#1e293b', fontSize: 12, lineHeight: 1.3, fontWeight: 700, cursor: 'pointer' }}
+            >
+              Clear
+            </button>
+          )}
+        </div>
         <ShieldBadge analysis={liveAnalysis} />
         <button type="submit" className="button button-main">{looksLikeLink(input) ? 'Go' : 'Search'}</button>
       </form>

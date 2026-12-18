@@ -102,7 +102,7 @@ export default function Desktop({ route, mission = false }) {
         {booting && <Boot onDone={() => setBooting(false)} />}
         <main className="os-area" ref={area}>
           <Wallpaper />
-          <div className="os-top"><HomeLink /><a className="button" href="#/office">Back to Office</a></div>
+          <div className="os-top"><HomeLink /></div>
           <IconGrid open={open} mission={mission} highlight={!booting && showIntro ? new Set(['mail', 'submit-spam']) : null} />
           <WindowManager desk={desk} />
           {mission && <MissionLayer open={open} toast={toast} />}
@@ -118,9 +118,6 @@ export default function Desktop({ route, mission = false }) {
                   onClick={() => { remindLater(); open('mail'); }}
                 >
                   Open Mail
-                </button>
-                <button type="button" className="button" onClick={remindLater}>
-                  Remind me
                 </button>
                 <button type="button" className="button" onClick={dismissForever}>
                   Okay

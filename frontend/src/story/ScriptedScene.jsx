@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import HomeLink from '../components/HomeLink.jsx';
 import { createFilmScene, WORLD } from './pixel/filmShots.js';
 import PixelScene from './PixelScene.jsx';
 import { useTypewriter } from './useTypewriter.js';
@@ -50,24 +49,21 @@ export default function ScriptedScene({ acts, onDone }) {
   return (
     <main className="cut" onClick={next}>
       <PixelScene make={make} />
-      <HomeLink floating />
       <a className="button cut-back" href="#/start" aria-label="Back to all problem statements" onClick={(e) => e.stopPropagation()}>&lt; Back</a>
+      <button type="button" className="button" style={{ position: 'fixed', right: 16, top: 16, zIndex: 4, boxShadow: '3px 3px 0 var(--ink)' }} onClick={(e) => { e.stopPropagation(); onDone(); }}>
+        Skip &gt;&gt;
+      </button>
       {text && (
         <div className="cut-line">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <strong>{act.who}</strong>
-            <button type="button" className="button" style={{ padding: '2px 10px', fontSize: 12 }} onClick={(e) => { e.stopPropagation(); onDone(); }}>
-              Skip &gt;&gt;
+            <button type="button" className="button" style={{ padding: '2px 10px', fontSize: 12 }} onClick={(e) => { e.stopPropagation(); next(); }}>
+              Next &gt;
             </button>
           </div>
           <p aria-hidden="true">{typed}{!done && <span className="cursor" />}</p>
           <p className="sr-only" aria-live="polite">{text}</p>
         </div>
-      )}
-      {!text && (
-        <button type="button" className="button" style={{ position: 'fixed', right: 16, top: 16, zIndex: 4 }} onClick={(e) => { e.stopPropagation(); onDone(); }}>
-          Skip &gt;&gt;
-        </button>
       )}
     </main>
   );
