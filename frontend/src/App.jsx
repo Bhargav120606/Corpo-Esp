@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import LevelAudio from './components/LevelAudio.jsx';
 import { Empty, Loading } from './components/States.jsx';
 import Window from './components/Window.jsx';
+import { ChapterFade, Finale } from './story/Campaign.jsx';
 import { StoryProvider } from './story/StoryContext.jsx';
 import { useRoute } from './useRoute.js';
 import Alerts from './views/Alerts.jsx';
@@ -38,6 +39,7 @@ const STORY_VIEWS = {
   pam: lazy(() => import('./views/story/PamMission.jsx')),
   vault: lazy(() => import('./views/story/Vault.jsx')),
   replay: lazy(() => import('./views/story/Replay.jsx')),
+  finale: Finale,
 };
 const opening = <div className="story"><main className="story-main"><Loading what="the office" /></main></div>;
 
@@ -57,6 +59,7 @@ export default function App() {
       {StoryView
         ? <Suspense fallback={opening}><StoryView key={route.view === 'os' ? 'os' : `${route.view}:${route.id}`} route={route} /></Suspense>
         : <Classic view={route.view}>{View && <View route={route} />}</Classic>}
+      <ChapterFade />
     </StoryProvider>
   );
 }

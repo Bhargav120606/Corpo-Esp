@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../../DataContext.jsx';
 import { useOs } from '../OsContext.js';
 import { FIX_ALL_CMD, SEVERITY, buildThreats, quarantineCmd, clearScan, loadScan, onScanChange, openCount, planScan, saveScan } from '../scanos/threats.js';
+import { ContinueButton } from '../../story/Campaign.jsx';
 import '../../styles/scanos.css';
 
 // What the scan "looks at", stage by stage. Names are part of the game's pretend computer.
@@ -65,6 +66,9 @@ export default function ScanOS() {
           ? <><strong>{open_.length} threat{open_.length === 1 ? '' : 's'} found.</strong> Copy each command, open the Terminal, paste it and press Enter.</>
           : <><strong>System clean.</strong> Every threat found by the scan has been fixed.</>}
       </div>
+      {!open_.length && saved.scannedAt && window.location.hash.startsWith('#/os') && (
+        <p className="scanos-foot"><ContinueButton from={2} /></p>
+      )}
 
       <ul className="scanos-list">
         {threats.map((t) => (

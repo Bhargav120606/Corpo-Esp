@@ -28,3 +28,26 @@ a.start-block:active { transform: translate(6px, 6px); box-shadow: none; }
   .start h1 { font-size: clamp(12px, 4.6vw, 22px); }
   .start-kicker { font-size: 12px; }
 }
+
+/* Story mode: one button starts the campaign */
+.start-campaign { display: block; width: fit-content; padding: 16px 30px; font: 400 18px/1.6 var(--pixel); color: var(--ink); background: #ffdf6b; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); cursor: pointer; }
+.start-campaign:hover, .start-campaign:focus-visible { background: #fff1a8; }
+.start-campaign:active { transform: translate(6px, 6px); box-shadow: none; }
+
+/* The black screen between chapters */
+.chapter-fade { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #000; pointer-events: all; }
+.chapter-fade-out { animation: chapter-dark 800ms ease-in forwards; }
+.chapter-fade-in { animation: chapter-dark 800ms ease-out reverse forwards; }
+.chapter-card { display: grid; gap: 10px; text-align: center; color: #fdeeb0; opacity: 0; }
+.chapter-fade-hold .chapter-card { animation: chapter-card 1100ms ease-in-out forwards; }
+.chapter-card p { font: 400 14px/1.5 var(--pixel); color: #ffdf6b; }
+.chapter-card strong { font: 400 clamp(18px, 2.4vw, 30px)/1.5 var(--pixel); }
+@keyframes chapter-dark { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chapter-card { 0% { opacity: 0; } 25%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .chapter-fade-out, .chapter-fade-in, .chapter-fade-hold .chapter-card { animation-duration: 1ms; }
+  .chapter-fade-hold .chapter-card { opacity: 1; }
+}
+
+/* The ending, still to be made */
+.finale { min-height: 100vh; background: #000; }

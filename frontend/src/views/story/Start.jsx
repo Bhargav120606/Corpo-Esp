@@ -1,18 +1,10 @@
 import db from '../../localDb.js';
 import { CAR, createStakeout } from '../../story/pixel/stakeout.js';
-import { startMission } from '../../story/pamMission.js';
+import { playChapter } from '../../story/campaign.js';
 import PixelScene from '../../story/PixelScene.jsx';
 import '../../styles/start.css';
 
-// To open a new problem statement, give it a name, a topic and an address.
-const PROBLEMS = [
-  { name: 'Operation Paper Cut', topic: 'Who leaked the price plan?', href: '#/cutscene' },
-  { name: 'The Fake Helpdesk', topic: 'Who sent the phishing email?', href: '#/helpdesk' },
-  { name: 'Mystery Spy', topic: 'Catch a random undercover mole', href: '#/pam', onOpen: () => startMission() },
-  { name: 'The Insider Threat & Corporate Vault', topic: 'Catch the leak, lock the vault', href: '#/vault' },
-];
-
-/** The first page: pick one of four problem statements. */
+/** The first page: one button starts the campaign, which plays every checkpoint in order. */
 export default function Start() {
   return (
     <main className="start">
@@ -22,20 +14,7 @@ export default function Start() {
           <p className="start-kicker">Operation</p>
           <h1>Employee Espionage</h1>
         </div>
-        <ol className="start-blocks">
-          {PROBLEMS.map(({ name, topic, href, onOpen }, i) => {
-            const Block = href ? 'a' : 'div';
-            return (
-              <li key={i}>
-                <Block className={`start-block ${href ? '' : 'locked'}`} href={href} onClick={onOpen}>
-                  <span>Checkpoint {i + 1}</span>
-                  <strong>{name}</strong>
-                  <span>{topic}</span>
-                </Block>
-              </li>
-            );
-          })}
-        </ol>
+        <button type="button" className="start-campaign" onClick={() => playChapter(0)}>Start Campaign</button>
         {db.tables().length > 0 && (
           <button type="button" className="start-reset" onClick={startOver}>Start over (forget the saved game)</button>
         )}

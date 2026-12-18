@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { GUIDE_LINES, getMission, setStage, startMission, subscribeMission, TO_BRANCH } from '../story/pamMission.js';
+import { ContinueButton } from '../story/Campaign.jsx';
 import { PamGuide, WebcamPam } from '../story/PamMissionUi.jsx';
 
 const REPLY_AFTER_MS = 5000; // how long the branch takes to answer
@@ -33,6 +34,7 @@ export default function MissionLayer({ open, toast }) {
   if (stage === 'done') {
     return (
       <PamGuide text={GUIDE_LINES.done}>
+        <ContinueButton from={3} />
         <button type="button" className="button" onClick={() => startMission()}>Play again</button>
       </PamGuide>
     );

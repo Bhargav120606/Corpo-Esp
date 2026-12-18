@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
+import { ContinueButton } from '../../story/Campaign.jsx';
 import { getEmployeeBadge } from '../../demo/suspects.js';
 import { arms, boss } from '../../story/pixel/bossRoom.js';
 import { toCanvas } from '../../story/pixel/grid.js';
@@ -181,7 +182,7 @@ function CoffeeTable({ c, cast, back }) {
             <p className="stamp stamp-valid">CASE SOLVED</p>
             <p>You named <strong>{name(answer.id)}</strong>. {answer.why}</p>
             <p className="who-note">This is a lead for a person to check, not a final verdict.</p>
-            <a className="button button-main" href="#/start">Back to all problems</a>
+            <ContinueButton from={1} />
           </div>
         )}
       </div>

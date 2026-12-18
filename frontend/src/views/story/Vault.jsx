@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ContinueButton } from '../../story/Campaign.jsx';
 import PamPortrait from '../../story/PamPortrait.jsx';
 import { blip } from '../../story/sfx.js';
 import {
@@ -216,8 +217,8 @@ function Done({ points, lives, failedLocks, onAgain }) {
           <li>Staplers left: {lives} of {LIVES}</li>
           <li>Failed pen-tests: {failedLocks}</li>
         </ul>
-        <button type="button" className="button button-main" onClick={onAgain}>Play again (new night)</button>
-        <a className="button" href="#/start">Back to the checkpoints</a>
+        <button type="button" className="button" onClick={onAgain}>Play again (new night)</button>
+        <ContinueButton from={4} />
       </div>
       <Boss text="That is why I hired you. Well, Dwight did. Anyway, great job!" />
     </section>
