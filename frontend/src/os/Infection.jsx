@@ -3,7 +3,7 @@ import Avatar from '../components/Avatar.jsx';
 import { useTypewriter } from '../story/useTypewriter.js';
 import '../styles/infection.css';
 
-const PAM_LINE = 'Oh shoot, a virus in my computer and I want to clear it immediately!';
+const PAM_LINE = 'Oh shit, a virus in my computer and I want to clear it immediately!';
 
 function PamGuide() {
   const [shown] = useTypewriter(PAM_LINE, { speed: 26 });
