@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Avatar from '../../components/Avatar.jsx';
 import { getEmployeeBadge } from '../../demo/suspects.js';
 import { arms, boss } from '../../story/pixel/bossRoom.js';
 import { toCanvas } from '../../story/pixel/grid.js';
