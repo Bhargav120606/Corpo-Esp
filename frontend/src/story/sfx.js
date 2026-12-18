@@ -36,3 +36,25 @@ export function say(text, { pitch = 0.8, rate = 1 } = {}) {
     synth.speak(line);
   } catch { /* no voice */ }
 }
+
+/** A short "ding" for a right answer or a low "buzz" for a wrong one (checkpoint 4). */
+export function blip(good = true) {
+  try {
+    const Ctx = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    ctx.resume?.();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = good ? 'square' : 'sawtooth';
+    osc.frequency.setValueAtTime(good ? 660 : 150, ctx.currentTime);
+    if (good) osc.frequency.setValueAtTime(880, ctx.currentTime + 0.09);
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.1, ctx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (good ? 0.25 : 0.35));
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.4);
+    setTimeout(() => ctx.close?.(), 700);
+  } catch { /* no sound */ }
+}

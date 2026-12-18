@@ -1,0 +1,73 @@
+/* Checkpoint 4: The Insider Threat & Corporate Vault (office security desk mini game). */
+.vault { min-height: 100vh; padding: 0 0 80px; color: var(--ink); font-family: var(--mono); background: linear-gradient(#e9e3cf 0 70%, #cdbf98 70% 100%); }
+.vault-top { display: flex; align-items: center; gap: 16px; padding: 10px 18px; color: #fff; background: #23264a; border-bottom: 4px solid var(--ink); }
+.vault-logo { font: 11px var(--pixel); letter-spacing: 1px; }
+.vault-step { display: flex; gap: 6px; margin-left: auto; }
+.vault-step i { display: grid; place-items: center; width: 24px; height: 24px; font: normal 12px var(--mono); color: #b9bde0; border: 2px solid #b9bde0; }
+.vault-step i.on { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
+.vault-exit { background: #c62828; color: #fff; }
+
+.vault-brief, .vault-play { position: relative; width: min(1180px, calc(100% - 32px)); margin: 28px auto 0; }
+.vault-brief { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: end; }
+.vault-card, .vault-side, .vault-logwrap { padding: 18px 20px; background: var(--panel); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.vault-card h1 { margin: 0 0 6px; font: 16px/1.5 var(--pixel); }
+.vault-card h2 { margin: 16px 0 6px; font-size: 14px; }
+.vault-card ul { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; }
+.vault-sub { margin: 0; color: var(--ink-soft); }
+.vault-note { padding: 8px 12px; background: var(--yellow-soft); border-left: 4px solid var(--yellow); font-size: 13px; }
+.vault-card .button { margin: 6px 8px 0 0; }
+.vault-score { margin: 14px 0 0; font: 22px var(--pixel); color: var(--valid); }
+.vault-rank { margin: 6px 0 12px; font-weight: 700; }
+
+.vault-boss { display: grid; justify-items: center; gap: 10px; }
+.vault-bubble { position: relative; padding: 12px 14px; background: var(--panel); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.vault-bubble::after { content: ''; position: absolute; left: 50%; top: 100%; width: 14px; height: 14px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.vault-bubble strong { color: #9a3d0c; }
+.vault-bubble p { margin: 4px 0 0; font-weight: 600; line-height: 1.4; }
+.vault-face { width: 240px; height: auto; image-rendering: pixelated; }
+.vault-play > .vault-boss { position: fixed; right: 18px; bottom: 0; width: 280px; z-index: 30; }
+.vault-play > .vault-boss .vault-face { width: 180px; }
+
+.vault-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-bottom: 14px; }
+.vault-bar h2 { margin: 0 auto 0 0; font: 14px var(--pixel); }
+.stapler { display: inline-block; width: 22px; height: 10px; margin-left: 5px; background: #c62828; border: 2px solid var(--ink); border-radius: 2px 6px 2px 2px; vertical-align: middle; }
+.stapler.gone { background: #bbb; opacity: 0.4; }
+
+.vault-split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.vault-logwrap { padding: 0; overflow-x: auto; }
+.vault-matrix + .vault-note, .vault-logwrap > .vault-note { margin: 12px; }
+.vault-log, .vault-matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vault-log th, .vault-matrix thead th { padding: 8px; text-align: left; color: #fff; background: #23264a; }
+.vault-log td { padding: 8px; vertical-align: middle; border-bottom: 2px dotted var(--line); }
+.vault-log td small { display: block; color: var(--ink-soft); }
+.vault-log tr:hover td { background: var(--yellow-soft); }
+.vault-log tr.hit td { background: #fbd5d5; }
+.vault-log tr.miss td { background: #e3e6f2; color: var(--ink-soft); }
+.tag { padding: 2px 8px; font-size: 11px; color: #fff; }
+.tag.bad { background: var(--critical); }
+.tag.ok { background: var(--valid); }
+
+.vault-side { display: grid; gap: 12px; }
+.vault-side h3 { margin: 0; font-size: 13px; }
+.vault-side ul { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.5; }
+.vault-verdict { padding: 10px 12px; font-size: 13px; background: var(--panel-alt); border: 2px solid var(--ink); }
+.vault-verdict.good { background: #d7f0dd; }
+.vault-verdict.bad { background: #fbe0d4; }
+.vault-verdict p { margin: 4px 0 0; }
+.vault-lost { padding: 10px; background: #fbd5d5; border: 2px solid var(--critical); }
+
+.vault-matrix th[scope='row'] { padding: 8px; text-align: left; background: var(--panel-alt); white-space: nowrap; }
+.vault-matrix td { padding: 6px; text-align: center; border-bottom: 2px dotted var(--line); }
+.cell { width: 82px; padding: 8px 0; font: 700 11px var(--mono); color: #fff; border: 2px solid var(--ink); cursor: pointer; }
+.cell.yes { background: var(--valid); }
+.cell.no { background: var(--critical); }
+.cell:hover { filter: brightness(1.15); }
+.vault-results { list-style: none; padding: 0 !important; }
+.vault-results li { padding: 4px 0; border-bottom: 1px dotted var(--line); }
+.vault-results li.pass { color: var(--valid); }
+.vault-results li.fail { color: var(--critical); font-weight: 700; }
+
+@media (max-width: 860px) {
+  .vault-brief, .vault-split { grid-template-columns: minmax(0, 1fr); }
+  .vault-play > .vault-boss { display: none; }
+}

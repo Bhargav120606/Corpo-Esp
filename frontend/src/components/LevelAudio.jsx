@@ -12,7 +12,7 @@ function selectTrack(route, currentCase) {
   if (HOME_VIEWS.has(view)) {
     return '/audio/home.mp3';
   }
-  if (view === 'os' || view === 'logs' || view === 'pam') {
+  if (view === 'os' || view === 'logs' || view === 'pam' || view === 'vault') {
     return '/audio/computer.mp3';
   }
   if (view === 'interview') {

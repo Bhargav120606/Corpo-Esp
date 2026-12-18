@@ -9,7 +9,7 @@ const PROBLEMS = [
   { name: 'Operation Paper Cut', topic: 'Who leaked the price plan?', href: '#/cutscene' },
   { name: 'The Fake Helpdesk', topic: 'Who sent the phishing email?', href: '#/helpdesk' },
   { name: 'Mystery Spy', topic: 'Catch a random undercover mole', href: '#/pam', onOpen: () => startMission() },
-  { name: 'Classified', topic: 'Opens soon' },
+  { name: 'The Insider Threat & Corporate Vault', topic: 'Catch the leak, lock the vault', href: '#/vault' },
 ];
 
 /** The first page: pick one of four problem statements. */
