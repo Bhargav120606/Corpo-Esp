@@ -5,7 +5,8 @@
 .vault-step { display: flex; gap: 6px; margin-left: auto; }
 .vault-step i { display: grid; place-items: center; width: 24px; height: 24px; font: normal 12px var(--mono); color: #b9bde0; border: 2px solid #b9bde0; }
 .vault-step i.on { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
-.vault-exit { background: #c62828; color: #fff; }
+.vault-exit { display: flex; gap: 8px; }
+.vault-exit a.button { background: #c62828; color: #fff; }
 
 .vault-brief, .vault-play { position: relative; width: min(1180px, calc(100% - 32px)); margin: 28px auto 0; }
 .vault-brief { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: end; }

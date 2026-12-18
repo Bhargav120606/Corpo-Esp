@@ -54,15 +54,9 @@ export function forgetGame() {
   try { SEEN_KEYS.forEach((k) => window.sessionStorage.removeItem(k)); } catch { /* storage is blocked: nothing was kept */ }
 }
 
-/**
- * The campaign is lost: wipe the progress and play it again from checkpoint 1.
- * resetStory clears the story progress React still holds in memory.
- */
-export function restartCampaign(resetStory) {
-  forgetGame();
-  resetStory?.();
-  playChapter(0);
-}
+// Which checkpoint the campaign is on (0 based), or null outside a campaign. Start over forgets it.
+const CHAPTER_KEY = 'campaignChapter';
+export const currentChapter = () => db.get('game', CHAPTER_KEY) ?? null;
 
 /** Fades to black, opens chapter `index` (0 based) behind the black, then lights the screen up again. */
 export function playChapter(index) {
@@ -70,6 +64,7 @@ export function playChapter(index) {
   if (!chapter || fade) return;
   set({ phase: 'out', index, chapter });
   setTimeout(() => {
+    db.set('game', CHAPTER_KEY, index);
     chapter.onOpen?.();
     window.location.hash = chapter.href;
     set({ phase: 'hold', index, chapter });

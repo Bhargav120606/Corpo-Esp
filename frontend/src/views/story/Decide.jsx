@@ -5,11 +5,10 @@ import { ContinueButton } from '../../story/Campaign.jsx';
 import { getEmployeeBadge } from '../../demo/suspects.js';
 import { arms, boss } from '../../story/pixel/bossRoom.js';
 import { toCanvas } from '../../story/pixel/grid.js';
-import { activityOf, checkDecision, NOBODY } from '../../story/decide.js';
+import { activityOf, checkDecision, culpritOf, NOBODY } from '../../story/decide.js';
 import { suspicion } from '../../story/suspicion.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import { useTypewriter } from '../../story/useTypewriter.js';
-import { restartCampaign } from '../../story/campaign.js';
 import { recordSuspect } from '../../story/campaignStats.js';
 import Reveal, { failShots } from './Reveal.jsx';
 
@@ -91,7 +90,7 @@ export function BossCall({ onDone }) {
 
 /** Everyone around the coffee table, each with their likely-suspect score and what they did. */
 function CoffeeTable({ c, cast, back }) {
-  const { progress, update, reset } = useStory();
+  const { progress, update } = useStory();
   const [answer, setAnswer] = useState(null);
   const [picked, setPicked] = useState(null);
   const [revealing, setRevealing] = useState(false);
@@ -122,8 +121,9 @@ function CoffeeTable({ c, cast, back }) {
     try { next = await check(id); } catch { next = { right: false, why: '' }; } finally { setChecking(false); }
     setAnswer({ ...next, id });
     if (next.right && id !== NOBODY) setRevealing(true); // the big moment plays first
-    if (!next.right) { setFailed('cutscene'); return; } // a wrong call loses the whole campaign
-    if (id !== NOBODY) recordSuspect(c.case_id, id); // for the score card at the end
+    // For the score card at the end: who was named, and whether it was right. A wrong call loses this case, not the campaign.
+    recordSuspect(c.case_id, { picked: id, right: next.right, culprit: c.is_mystery ? null : culpritOf(c) });
+    if (!next.right) { setFailed('cutscene'); return; }
     update(c.case_id, (old) => {
       if (!next.right) return { missed: true };
       const score = old.firstScore ?? (old.missed ? 50 : 100); // full points only on the first try
@@ -135,7 +135,7 @@ function CoffeeTable({ c, cast, back }) {
   const chosen = picked && (picked === NOBODY ? null : cast.find((p) => p.employee_id === picked));
 
   if (failed === 'cutscene') return <Reveal c={c} cast={cast} culpritId={answer.id} shots={failShots(cast, answer.id)} label="The wrong person is named" onDone={() => setFailed('screen')} />;
-  if (failed === 'screen') return <CampaignFailed name={name(answer.id)} onRestart={() => restartCampaign(reset)} />;
+  if (failed === 'screen') return <CaseLost name={name(answer.id)} caseId={c.case_id} back={back} />;
   if (revealing) return <Reveal c={c} cast={cast} culpritId={answer.id} onDone={() => setRevealing(false)} />;
 
   return (
@@ -210,16 +210,19 @@ function CoffeeTable({ c, cast, back }) {
   );
 }
 
-/** After a wrong call: the campaign is lost and starts again from checkpoint 1. */
-function CampaignFailed({ name, onRestart }) {
+/** After a wrong call: this case is lost, but the campaign goes on. The miss shows on the score card at the end. */
+function CaseLost({ name, caseId, back }) {
+  const checkpoint = caseId === 'CASE-001' ? 1 : null; // the Mystery case is not a campaign checkpoint
   return (
     <section className="campaign-failed" aria-labelledby="failed-title">
       <div className="campaign-failed-card">
-        <p className="stamp stamp-fail">CAMPAIGN FAILED</p>
+        <p className="stamp stamp-fail">CASE LOST</p>
         <h2 id="failed-title">You named the wrong person</h2>
-        <p>You named <strong>{name}</strong>, but the logs never pointed there. The real spy got away, and Dunder Mifflin Scranton is closed.</p>
-        <p>Your progress is lost. The campaign starts again from Checkpoint 1.</p>
-        <button type="button" className="button button-main" autoFocus onClick={onRestart}>Start the campaign over &gt;</button>
+        <p>You named <strong>{name}</strong>, but the logs never pointed there. The real spy got away this time.</p>
+        <p>It goes on your record: the score card at the end will show this miss.</p>
+        {checkpoint
+          ? <ContinueButton from={checkpoint}>On to the next checkpoint</ContinueButton>
+          : <a className="button button-main" href={back}>Back to the case</a>}
       </div>
     </section>
   );

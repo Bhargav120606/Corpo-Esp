@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import HomeLink from '../components/HomeLink.jsx';
 import BossGuide from '../story/BossGuide.jsx';
+import { SkipCheckpoint } from '../story/Campaign.jsx';
 import { getMission, stageAtLeast, subscribeMission } from '../story/pamMission.js';
 import { useData, useResource } from '../DataContext.jsx';
 import '../styles/os.css';
@@ -102,7 +103,7 @@ export default function Desktop({ route, mission = false }) {
         {booting && <Boot onDone={() => setBooting(false)} />}
         <main className="os-area" ref={area}>
           <Wallpaper />
-          <div className="os-top"><HomeLink /></div>
+          <div className="os-top"><HomeLink /><SkipCheckpoint /></div>
           <IconGrid open={open} mission={mission} highlight={!booting && showIntro ? new Set(['mail', 'submit-spam']) : null} />
           <WindowManager desk={desk} />
           {mission && <MissionLayer open={open} toast={toast} />}

@@ -53,7 +53,7 @@ export function failShots(cast, pickedId) {
   }
   shots.push(
     { kind: 'boss', pose: 'up', mood: 'worried', who: MICHAEL.name, text: 'Oh no. Oh no, no, no. The real spy is gone, and they took everything with them.' },
-    { kind: 'boss', pose: 'slam', mood: 'angry', who: MICHAEL.name, text: 'Corporate is shutting this branch down. We have to start all over again!' },
+    { kind: 'boss', pose: 'slam', mood: 'angry', who: MICHAEL.name, text: 'This is going on your permanent record. Now get back to work. We still have a branch to save!' },
   );
   return shots;
 }

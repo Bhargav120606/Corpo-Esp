@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ContinueButton } from '../../story/Campaign.jsx';
+import { useEffect, useMemo, useState } from 'react';
+import { ContinueButton, SkipCheckpoint } from '../../story/Campaign.jsx';
 import { recordStat } from '../../story/campaignStats.js';
 import PamPortrait from '../../story/PamPortrait.jsx';
 import { blip } from '../../story/sfx.js';
@@ -28,10 +28,10 @@ export default function Vault() {
         <span className="vault-step">
           {['brief', 'audit', 'done'].map((p, i) => <i key={p} className={phase === p ? 'on' : ''}>{i + 1}</i>)}
         </span>
-        <a className="button vault-exit" href="#/start">Exit to Homepage</a>
+        <span className="vault-exit"><SkipCheckpoint /> <a className="button" href="#/start">Exit to Homepage</a></span>
       </header>
       {phase === 'brief' && <Brief onStart={() => setPhase('audit')} />}
-      {phase === 'audit' && <Audit key={seed} seed={seed} onLost={again} onWon={(left) => { setLives(left); recordStat({ vault: { points: score({ lives: left }), lives: left } }); setPhase('done'); }} />}
+      {phase === 'audit' && <Audit key={seed} seed={seed} onLost={again} onWon={(left) => { setLives(left); recordStat({ vault: { points: score({ lives: left }), lives: left, caught: THREATS } }); setPhase('done'); }} />}
       {phase === 'done' && <Done points={score({ lives })} lives={lives} onAgain={again} />}
     </main>
   );
@@ -78,6 +78,8 @@ function Audit({ seed, onWon, onLost }) {
   };
   const won = auditWon(state, log);
   const lost = auditLost(state);
+  // Out of staplers counts as a miss on the score card, unless a new night is won later.
+  useEffect(() => { if (lost) recordStat({ vault: { points: 0, lives: 0, caught: state.found.length, lost: true } }); }, [lost]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="vault-play">
@@ -124,8 +126,9 @@ function Audit({ seed, onWon, onLost }) {
           {won && <button type="button" className="button button-main" onClick={() => onWon(state.lives)}>Finish the shift &gt;</button>}
           {lost && (
             <div className="vault-lost">
-              <p>Out of staplers! Michael sends you home. A new night, a new log.</p>
-              <button type="button" className="button button-main" onClick={onLost}>Try again</button>
+              <p>Out of staplers! Michael sends you home. You caught {state.found.length} of {THREATS} leaks.</p>
+              <button type="button" className="button button-main" onClick={onLost}>Try again (new night)</button>
+              <ContinueButton from={4} className="button">Move on to the ending</ContinueButton>
             </div>
           )}
         </aside>

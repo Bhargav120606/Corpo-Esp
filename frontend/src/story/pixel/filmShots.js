@@ -402,13 +402,13 @@ function bannerShot(t, says, a) {
  * The last shot, drawn after Jim's famous "Nobody has said anything in... 14 min!" note: Jim to the camera, holding up a legal pad.
  * lines: what is written on the pad, one string per line (the score goes here). Empty leaves the pad blank.
  */
-/** Someone (Michael at the end of the campaign) holds up the SCORE CARD, with up to six short lines on it. */
+/** Jim holds up the SCORE CARD at the end of the campaign, with up to six short lines on it, and reads it out. */
 function scoreNote(t, lines = [], holder = 'jim', says = 0) {
   r(0, 0, W, H, '#d2bfae');
   box(-4, -4, 150, 64, '#cfd6da', '#2c2a30'); for (let j = 0; j < 60; j += 5) { r(0, j, 146, 3, '#e8e6dc'); r(0, j + 3, 146, 1, '#9a978a'); }
   r(146, 0, 22, 70, '#3a3b40'); // the window frame behind
   const blink = tickOf(t) % 46 < 2 ? 'closed' : 'open';
-  person(holder, 270, 30, { eyes: blink, gaze: 0, mood: holder === 'michael' ? 'calm' : 'annoyed', mouth: holder === 'michael' ? (talking(t, says, false) ?? 'smile') : null }, 1.4);
+  person(holder, 270, 30, { eyes: blink, gaze: 0, mood: holder === 'michael' ? 'calm' : 'annoyed', mouth: talking(t, says, false) }, 1.4);
   const bob = Math.round(Math.sin(t * 2.2) * 1.5);
   g.save(); g.translate(112, 108 + bob); g.rotate(-0.025);
   box(-64, -68, 128, 136, '#f8f1c4', '#8a7a4a');

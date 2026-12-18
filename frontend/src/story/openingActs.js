@@ -75,5 +75,5 @@ export const FINALE_ACTS = [
   { shot: 'closeSnap', char: 'michael', bg: 'board', who: 'Michael Scott', text: "That's what she said!" },
   { shot: 'banner', who: 'Dwight', text: 'I made a banner.' },
   { shot: 'banner', who: 'Michael Scott', text: 'Would I rather be feared or loved? Easy. Both. But today, I am loved.' },
-  { shot: 'scoreNote', holder: 'michael', who: 'Michael Scott', text: 'The report.', lines: [] }, // Michael holds up the SCORE CARD. Finale.jsx fills `lines` and `text` with what the player did.
+  { shot: 'scoreNote', holder: 'jim', who: 'Jim Halpert', text: 'Your score card.', lines: [] }, // Jim holds up the SCORE CARD. Finale.jsx fills `lines` and `text` with the player's score, misses included.
 ];
