@@ -50,17 +50,21 @@ export default function Cutscene() {
   return openingDone ? <BossScene /> : <ScriptedScene acts={CHAPTER_1_ACTS} onDone={() => setOpeningDone(true)} />;
 }
 
-/** The boss at his desk. A click, Space or Enter goes to the next line. */
-function BossScene() {
+/**
+ * The boss at his desk. A click, Space or Enter goes to the next line.
+ * With onDone (the admin preview) it only plays: no saved progress changes and no jump to the office.
+ */
+export function BossScene({ onDone } = {}) {
   const [step, setStep] = useState(0);
   const act = ACTS[step];
   const [text, done] = useTypewriter(act.text, { speed: LETTER_MS });
   const last = step === ACTS.length - 1;
 
   const finish = useCallback(() => {
+    if (onDone) { onDone(); return; }
     markCutsceneSeen();
     window.location.replace('#/office'); // so Back goes to the first page
-  }, []);
+  }, [onDone]);
 
   const next = useCallback(() => {
     if (last) finish();
@@ -71,10 +75,12 @@ function BossScene() {
   const { mode } = useData();
   const { update } = useStory();
   useEffect(() => {
+    if (onDone) return;
     if (mode !== 'checking') update(CASE_ID, { chats: {}, interviewed: false, missed: false, result: null });
   }, [mode]);
 
   useEffect(() => {
+    if (onDone) return;
     setProblem('paper-cut');
     if (hasSeenCutscene()) {
       window.location.replace('#/office');

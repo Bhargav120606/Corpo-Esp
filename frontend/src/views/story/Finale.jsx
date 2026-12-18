@@ -15,7 +15,7 @@ function checkpoint1Culprit() {
 }
 
 /** Case Closed: plays after Checkpoint 3. Michael thanks Pam and the whole office, then it is back to the start page. */
-export default function Finale() {
+export default function Finale({ onDone }) {
   const acts = useMemo(() => {
     const { first, char } = checkpoint1Culprit();
     const fill = (s) => s?.replaceAll('{culprit}', first);
@@ -24,5 +24,5 @@ export default function Finale() {
       ? { ...a, lines: report.card, text: report.text }
       : { ...a, char: a.char === 'culprit' ? char : a.char, who: fill(a.who), text: fill(a.text) }));
   }, []);
-  return <ScriptedScene acts={acts} onDone={() => { window.location.hash = '#/start'; }} />;
+  return <ScriptedScene acts={acts} onDone={onDone ?? (() => { window.location.hash = '#/start'; })} />;
 }

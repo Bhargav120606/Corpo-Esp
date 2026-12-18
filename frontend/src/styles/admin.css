@@ -1,0 +1,17 @@
+/* The admin page: every checkpoint and cutscene */
+.admin { min-height: 100vh; padding: 28px 4vw 48px; color: var(--ink); background: #2b1a3a; }
+.admin-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 26px; padding: 14px 18px; background: #fdeeb0; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.admin-kicker { font: 400 13px/1.5 var(--pixel); color: #9a3d0c; }
+.admin h1 { font: 400 clamp(18px, 2.2vw, 28px)/1.5 var(--pixel); }
+.admin h2 { margin: 26px 0 12px; font: 400 16px/1.5 var(--pixel); color: #fdeeb0; }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; padding: 0; list-style: none; }
+.admin-card { display: grid; gap: 6px; align-content: start; padding: 12px 14px; background: var(--panel); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.admin-card strong { font: 400 13px/1.6 var(--pixel); }
+.admin-card code { font-size: 12px; color: #5f4712; }
+.admin-card-extra { background: #f8e29a; border-style: dashed; }
+.admin-tag { font-weight: 600; color: var(--blue); }
+.admin-where { font-size: 13px; color: #4a4458; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.admin-play { position: relative; min-height: 100vh; background: #000; }
+.admin-back { position: fixed; left: 16px; bottom: 16px; z-index: 1000; box-shadow: 3px 3px 0 var(--ink); }
+.admin-loading { padding: 40px; color: #fdeeb0; font: 400 14px/1.5 var(--pixel); }

@@ -61,7 +61,7 @@ function StockMarketMichael({ talking }) {
 }
 
 /** Michael says it is time to decide, in the box of the opening cutscene. */
-function BossCall({ onDone }) {
+export function BossCall({ onDone }) {
   const [text, done] = useTypewriter(BOSS_LINE, { speed: 30 });
   useEffect(() => {
     const onKey = (e) => {
