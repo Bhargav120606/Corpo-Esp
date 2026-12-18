@@ -3,7 +3,7 @@ import Header from './components/Header.jsx';
 import LevelAudio from './components/LevelAudio.jsx';
 import { Empty, Loading } from './components/States.jsx';
 import Window from './components/Window.jsx';
-import { ChapterFade, Finale } from './story/Campaign.jsx';
+import { ChapterFade } from './story/Campaign.jsx';
 import { StoryProvider } from './story/StoryContext.jsx';
 import { useRoute } from './useRoute.js';
 import Alerts from './views/Alerts.jsx';
@@ -38,8 +38,8 @@ const STORY_VIEWS = {
   os: lazy(() => import('./os/Desktop.jsx')),
   pam: lazy(() => import('./views/story/PamMission.jsx')),
   vault: lazy(() => import('./views/story/Vault.jsx')),
+  finale: lazy(() => import('./views/story/Finale.jsx')),
   replay: lazy(() => import('./views/story/Replay.jsx')),
-  finale: Finale,
 };
 const opening = <div className="story"><main className="story-main"><Loading what="the office" /></main></div>;
 

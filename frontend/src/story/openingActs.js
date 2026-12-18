@@ -49,3 +49,31 @@ export const CHAPTER_2_ACTS = [
   { shot: 'putDown', wait: 2200 },
   { shot: 'screen', wait: 2000 },
 ];
+
+/** Checkpoint 5, Case Closed: Michael thanks Pam and the whole office. Only a cutscene. `char` is who the close-up shows.
+ * 'culprit' and {culprit} become whoever leaked the price plan in Checkpoint 1 (see views/story/Finale.jsx). */
+export const FINALE_ACTS = [
+  { shot: 'confWide', who: 'Michael Scott', text: 'Okay, everybody. Conference room. Gather round.' },
+  { shot: 'close', char: 'michael', bg: 'board', who: 'Michael Scott', text: 'As you know, it has been a crazy few weeks. Scams. A fake helpdesk. A spy. A stapler in jello.' },
+  { shot: 'closeLoud', char: 'dwight', mood: 'angry', loud: true, who: 'Dwight', text: 'Identity theft is not a joke, Michael! Millions of families suffer every year!' },
+  { shot: 'close', char: 'michael', bg: 'board', mood: 'annoyed', who: 'Michael Scott', text: 'Thank you, Dwight. Sit down.' },
+  { shot: 'close', char: 'michael', bg: 'board', mouth: 'smile', who: 'Michael Scott', text: 'But today I have good news. We caught them. All of them.' },
+  { shot: 'close', char: 'pam', mouth: 'smile', gaze: 1, who: 'Michael Scott', text: 'And we could not have done it without Pam.' },
+  { shot: 'crowdPan', who: 'Michael Scott', text: 'And without all of you. Every single one of you.', wait: 4600 },
+  { shot: 'closeSnap', char: 'kevin', who: 'Kevin', text: 'Even me?' },
+  { shot: 'close', char: 'michael', bg: 'board', mouth: 'smile', who: 'Michael Scott', text: 'Even you, Kevin.' },
+  { shot: 'close', char: 'kevin', mouth: 'smile', who: 'Kevin', text: 'I brought my famous chili to celebrate.' },
+  { shot: 'chili', wait: 2200 },
+  { shot: 'closeSnap', char: 'kevin', eyes: 'ouch', mouth: 'talk', wait: 1600 },
+  { shot: 'close', char: 'culprit', bg: 'wall', eyes: 'half', who: '{culprit}', text: 'I have to say something. I was the spy from Checkpoint 1. I leaked the price plan.' },
+  { shot: 'crowdEnd', wait: 1800 },
+  { shot: 'closeSnap', char: 'michael', bg: 'board', mood: 'annoyed', who: 'Michael Scott', text: 'We know, {culprit}. We caught you.' },
+  { shot: 'toby', who: 'Toby', text: 'Hey, everyone. HR just wanted to say great job, and-' },
+  { shot: 'closeLoud', char: 'michael', bg: 'board', mood: 'angry', loud: true, who: 'Michael Scott', text: 'NO! GOD! NO, GOD, PLEASE, NO! NO! NOOOOO!' },
+  { shot: 'jimLook', wait: 2200 },
+  { shot: 'close', char: 'pam', gaze: 1, who: 'Pam', text: 'That was a lot of hard work, Michael.' },
+  { shot: 'closeSnap', char: 'michael', bg: 'board', who: 'Michael Scott', text: "That's what she said!" },
+  { shot: 'banner', who: 'Dwight', text: 'I made a banner.' },
+  { shot: 'banner', who: 'Michael Scott', text: 'Would I rather be feared or loved? Easy. Both. But today, I am loved.' },
+  { shot: 'scoreNote', wait: 6000, lines: [] }, // Jim holds up the SCORE CARD. Put the score lines to write on it in `lines`.
+];

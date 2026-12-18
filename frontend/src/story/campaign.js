@@ -1,13 +1,14 @@
 // Story mode: the checkpoints play one after another, with a fade to black between them.
 import { startMission } from './pamMission.js';
 
-/** The chapters, in play order. The last entry is the ending, still to be made. */
+/** The chapters, in play order. The last entry is the ending cutscene. */
 export const CHAPTERS = [
   { name: 'Operation Paper Cut', href: '#/cutscene' },
   { name: 'The Fake Helpdesk', href: '#/helpdesk' },
   { name: 'Mystery Spy', href: '#/pam', onOpen: () => startMission() },
-  { name: 'The Insider Threat & Corporate Vault', href: '#/vault' },
-  { name: 'The End', href: '#/finale', ending: true },
+  // Hidden for now, so Case Closed plays right after Checkpoint 3 (the Vault page still works at #/vault):
+  // { name: 'The Insider Threat & Corporate Vault', href: '#/vault' },
+  { name: 'Case Closed', href: '#/finale', ending: true }, // the ending cutscene: views/story/Finale.jsx
 ];
 
 export const FADE_MS = 800; // how long the screen takes to go black, and again to light up

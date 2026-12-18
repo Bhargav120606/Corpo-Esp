@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CHAPTER_1_ACTS, CHAPTER_2_ACTS } from '../src/story/openingActs.js';
+import { CHAPTER_1_ACTS, CHAPTER_2_ACTS, FINALE_ACTS } from '../src/story/openingActs.js';
 import { SHOTS } from '../src/story/pixel/filmShots.js';
 
-const SETS = { 'Chapter 1': CHAPTER_1_ACTS, 'Chapter 2': CHAPTER_2_ACTS };
+const SETS = { 'Chapter 1': CHAPTER_1_ACTS, 'Chapter 2': CHAPTER_2_ACTS, 'Case Closed': FINALE_ACTS };
 
 for (const [name, acts] of Object.entries(SETS)) {
   test(`${name} opening: every act names a picture that exists`, () => {
