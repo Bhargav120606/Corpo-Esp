@@ -1,0 +1,15 @@
+/* The credits roll at the very end */
+.credits { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #0b0b14; color: #fdeeb0; cursor: pointer; }
+.credits-roll { position: absolute; left: 0; right: 0; top: 100%; display: grid; justify-items: center; gap: 18px; padding: 0 20px; text-align: center; animation: credits-up linear forwards; }
+.credits h1 { font: 400 clamp(20px, 3vw, 40px)/1.5 var(--pixel); color: #ffdf6b; }
+.credits h2 { margin-top: 48px; font: 400 clamp(13px, 1.4vw, 18px)/1.5 var(--pixel); color: #ffdf6b; }
+.credits ul { display: grid; gap: 16px; padding: 0; list-style: none; }
+.credits li { font: 400 clamp(14px, 1.8vw, 24px)/1.5 var(--pixel); }
+.credits-kicker, .credits-sub { font: 400 14px/1.5 var(--pixel); color: #e6e2d3; }
+.credits-note { max-width: 520px; font-size: 15px; color: #c9c4b2; }
+.credits-end { margin-top: 60px; font: 400 clamp(18px, 2.4vw, 30px)/1.5 var(--pixel); color: #ffdf6b; }
+.credits-skip { position: fixed; right: 16px; top: 16px; z-index: 2; box-shadow: 3px 3px 0 var(--ink); }
+@keyframes credits-up { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 100vh)); } }
+@media (prefers-reduced-motion: reduce) {
+  .credits-roll { top: 50%; transform: translateY(-50%); animation: none; }
+}

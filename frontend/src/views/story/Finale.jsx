@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { CORRECT } from '../../demo/scoring.js';
 import { EMPLOYEE_DIRECTORY } from '../../demo/suspects.js';
 import { campaignReport } from '../../story/campaignStats.js';
 import { FINALE_ACTS } from '../../story/openingActs.js';
 import { CHARS } from '../../story/pixel/filmChars.js';
+import Credits from '../../story/Credits.jsx';
 import ScriptedScene from '../../story/ScriptedScene.jsx';
 
 /** Whoever leaked the price plan in Checkpoint 1 (CASE-001): their first name and the cutscene character that plays them. */
@@ -14,7 +15,7 @@ function checkpoint1Culprit() {
   return { first, char };
 }
 
-/** Case Closed: plays after Checkpoint 4, the Vault. Michael thanks Pam and the whole office, then it is back to the start page. */
+/** Case Closed: plays after Checkpoint 4, the Vault. Michael thanks Pam and the whole office, Jim shows the score card, then the credits roll and it is back to the start page. */
 export default function Finale({ onDone }) {
   const acts = useMemo(() => {
     const { first, char } = checkpoint1Culprit();
@@ -24,5 +25,7 @@ export default function Finale({ onDone }) {
       ? { ...a, lines: report.card, text: report.text }
       : { ...a, char: a.char === 'culprit' ? char : a.char, who: fill(a.who), text: fill(a.text) }));
   }, []);
-  return <ScriptedScene acts={acts} onDone={onDone ?? (() => { window.location.hash = '#/start'; })} />;
+  const [rolling, setRolling] = useState(false);
+  const finish = useCallback(() => (onDone ? onDone() : window.location.assign('#/start')), [onDone]);
+  return rolling ? <Credits onDone={finish} /> : <ScriptedScene acts={acts} onDone={() => setRolling(true)} />;
 }

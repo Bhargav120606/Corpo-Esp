@@ -11,6 +11,7 @@ const BossCall = lazy(() => import('./Decide.jsx').then((m) => ({ default: m.Bos
 const Reveal = lazy(() => import('./Reveal.jsx'));
 const Finale = lazy(() => import('./Finale.jsx'));
 const Infection = lazy(() => import('../../os/Infection.jsx'));
+const Credits = lazy(() => import('../../story/Credits.jsx'));
 const loadFailShots = () => import('./Reveal.jsx').then((m) => m.failShots);
 
 // The Checkpoint 1 table, for the reveal previews: Ryan is the one who leaked.
@@ -35,7 +36,8 @@ const CUTSCENES = [
   { id: 'infection', checkpoint: 2, name: 'Spyware infection', where: 'After the spam is submitted', play: (done) => <Infection onDone={done} /> },
   { id: 'ch3-webcam', checkpoint: 3, name: 'Pam on her webcam', where: 'Opens Checkpoint 3', play: (done) => <WebcamPam onDone={done} /> },
   { id: 'ch3-call', checkpoint: 3, name: 'Michael calls Pam over', where: 'After the webcam', play: (done) => <PamCutscene onDone={done} /> },
-  { id: 'finale', checkpoint: 'End', name: 'Case Closed and the score card', where: 'After Checkpoint 4', play: (done) => <Finale onDone={done} /> },
+  { id: 'finale', checkpoint: 'End', name: 'Case Closed, the score card and the credits', where: 'After Checkpoint 4', play: (done) => <Finale onDone={done} /> },
+  { id: 'credits', checkpoint: 'End', name: 'Credits only', where: 'The very end', play: (done) => <Credits onDone={done} /> },
 ];
 
 // Pages that are not in the campaign order but still exist.
