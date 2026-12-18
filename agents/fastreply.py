@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from agents.mystery_mail import describe_mail_event, is_mail_question, own_mail_events
 from agents.persona_kb import NAMES, WORLD_FACTS, Persona, get_persona
 
 _STOP = {
@@ -20,9 +21,6 @@ _STOP = {
     "i", "we", "he", "she", "his", "her", "not", "please", "explain", "think", "ever", "also",
 }
 
-_ACCUSE = ("did you", "you leaked", "you did it", "are you the", "you are the", "it was you", "were you the", "you sold", "you stole")
-_ALIBI_Q = ("where were you", "alibi", "what were you doing", "who were you with", "where was")
-_WHO_Q = ("who do you think", "who did it", "who is the", "who leaked", "who is the spy", "suspect", "who could")
 _INTRO_Q = ("your name", "who are you", "what's your name", "whats your name", "what do you do", "your job", "your role", "your department")
 
 def _pick(seed_text: str, options: Sequence[str]) -> str:
@@ -128,17 +126,45 @@ def is_whereabouts(question: str) -> bool:
     return any(p in q for p in _WHERE_Q)
 
 
-def content_words(question: str, limit: int = 3) -> List[str]:  # noqa: F811 (refined)
+def content_words(question: str, limit: int = 3) -> List[str]:
     words = [w for w in re.findall(r"[a-zA-Z0-9_'-]{3,}", question.lower()) if w not in _STOP and w not in _NOISE]
     return words[:limit]
 
 
-def topic_phrase(question: str) -> str:  # noqa: F811
+def topic_phrase(question: str) -> str:
     words = content_words(question)
     return _cap(" ".join(words)) if words else "That"
 
 
-def improvise(question: str, employee_id: str, name: str = "", events: Sequence = (), alibi: str = "") -> str:
+_EVASIVE_MAIL = {
+    "bluster": "My mail is my business, and none of it breaks any policy",
+    "over_helpful": "Happy to help, but it was only routine follow-ups, nothing worth your time",
+    "blame_shift": "It was ordinary correspondence, and others send far odder things than I do",
+    "wounded_pride": "I can't believe my own inbox is being questioned after all I've done here",
+    "ramble": "Mail, mail, I send so much of it, mostly follow-ups and small favours really",
+    "procedural": "Everything I sent follows normal process, and I'd want that request in writing",
+}
+
+
+def mail_line(question: str, employee_id: str, events: Sequence, evasive: bool) -> str:
+    """Answer a question about the person's own mail from their real mail events, never invented ones."""
+    persona = get_persona(employee_id)
+    mails = own_mail_events(events)
+    if evasive:
+        return _EVASIVE_MAIL.get(persona.cover if persona else "", _EVASIVE_MAIL["procedural"])
+    if not mails:
+        return "I only send routine work mail, nothing I'd call unusual"
+    q = question.lower()
+    chosen = next((e for e in mails if any(k and k in q for k in e.keywords)), None)
+    if chosen is None:
+        chosen = max(mails, key=lambda e: (e.date, e.time))
+    addr, subject, outbound = describe_mail_event(chosen)
+    verb = "sent" if outbound else "got"
+    prep = "to" if outbound else "from"
+    return f'The one I remember is the mail I {verb} {prep} {addr or "a contact"} about "{subject or "work"}", {chosen.time} on {chosen.date}, ordinary stuff'
+
+
+def improvise(question: str, employee_id: str, name: str = "", events: Sequence = (), alibi: str = "", evasive: bool = False) -> str:
     """Compose a short in-voice reply from the question's own words plus what the character knows."""
     persona = get_persona(employee_id)
     tic = persona.tic if persona else ""
@@ -160,6 +186,8 @@ def improvise(question: str, employee_id: str, name: str = "", events: Sequence 
         return say(f"I'm {who}. {_cap(role)}.")
     if is_whereabouts(question):
         return say(f"{alibi or truthful_alibi(events)}.")
+    if is_mail_question(question):
+        return say(f"{mail_line(question, employee_id, events, evasive)}.")
     if any(p in q for p in ("how was your", "how are you", "how's it going", "hows it going", "how have you been")):
         role = persona.role_line if persona else "I handle my own work at the Scranton branch"
         return say(f"{_pick(question, ('busy, honestly', 'long, but fine', 'same as always, a lot of stock talk'))}. {_cap(role)}.")
@@ -212,7 +240,7 @@ def concealing_reply(question: str, employee_id: str, pressure: int, events: Seq
     q = question.lower()
     if persona is None:
         return "Why does everyone keep poking at me? Ask me something about the actual leak.", "nervous", False
-    touches = any(k and k in q for k in persona.secret_kw)
+    touches = any(k and k in q for k in persona.secret_kw) or is_mail_question(question)
     if touches and pressure >= 35:
         return (
             f"Fine. {_cap(persona.secret_line)}. That's all it is, and I never gave PaperPlex anything.",
@@ -231,7 +259,7 @@ def concealing_reply(question: str, employee_id: str, pressure: int, events: Seq
 def blended_reply(question: str, employee_id: str, name: str, pressure: int, turns: int, events: Sequence, guilty: bool, alibi: str = "") -> str:
     """Same tone for the spy and the red herrings: only log contradictions can tell them apart."""
     persona = get_persona(employee_id)
-    base = improvise(question, employee_id, name, events, alibi=alibi if (guilty and is_whereabouts(question)) else "")
+    base = improvise(question, employee_id, name, events, alibi=alibi if (guilty and is_whereabouts(question)) else "", evasive=guilty)
     parts = [base]
     if persona is not None and pressure >= 25 and turns >= 2 and not is_whereabouts(question):
         parts.append(blame_line(persona, pressure) + ".")

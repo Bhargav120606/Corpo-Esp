@@ -520,6 +520,31 @@ def get_mystery() -> Dict[str, Any]:
     return get_mystery_case(_data_dir())
 
 
+@app.get("/api/mystery/mail")
+def list_mystery_mail(employee_id: str = "", verdict: str = "") -> List[Dict[str, Any]]:
+    """Mails for the active Mystery Spy case, scored by the real Email Shield (no roles or culprit flags)."""
+    try:
+        from agents.mystery import get_mystery_mail
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
+    rows = get_mystery_mail(_data_dir())
+    emp, ver = employee_id.strip(), verdict.strip().lower()
+    return [r for r in rows if (not emp or r["employee_id"] == emp) and (not ver or r["verdict"] == ver)]
+
+
+@app.get("/api/mystery/mail/{event_id}/inspect")
+def inspect_mystery_mail_route(event_id: str) -> Dict[str, Any]:
+    """Full inspection detail for one Mystery Spy mail."""
+    try:
+        from agents.mystery import inspect_mystery_mail
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
+    detail = inspect_mystery_mail(event_id, _data_dir())
+    if detail is None:
+        raise HTTPException(status_code=404, detail=f"Email '{event_id}' not found")
+    return detail
+
+
 @app.post("/api/mystery/reshuffle")
 def reshuffle_mystery() -> Dict[str, Any]:
     """Assign a fresh random Office employee as the undercover Mystery Spy."""

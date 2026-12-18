@@ -30,10 +30,12 @@ from agents.mystery import (
     MYSTERY_CASE_ID,
     _build_session,
     _sha256_link,
+    _personal_map,
     eligible_spies,
     get_session,
     reshuffle_mystery_case,
 )
+from agents.mystery_mail import in_leak_window, score_with_shield
 from agents.persona_kb import NAMES, PERSONAS
 from agents.suspect import answer_with_meta
 from agents.world import get_world
@@ -54,6 +56,8 @@ GENERIC_QS = [
     "Did you leak the bid numbers?",
     "What's the deal with the quarterly parking permits?",
     "Explain why you were in the office so late.",
+    "What did you email recently?",
+    "Why did you send that attachment so late at night?",
 ]
 
 
@@ -86,6 +90,8 @@ def run_exhaustive(data_dir: Path, limit_triples: int | None = None) -> Dict[str
     conf_rank_counter: Counter = Counter()
     cast_size_counter: Counter = Counter()
     key_events = Counter()
+    mail_pos_counter: Counter = Counter()
+    mail_newest_spy = 0
     for culprit in spies:
         others = [e for e in spies if e != culprit]
         triples = itertools.combinations(others, 3)
@@ -117,6 +123,25 @@ def run_exhaustive(data_dir: Path, limit_triples: int | None = None) -> Dict[str
                 violations.append(f"decoy stances missing {culprit}")
             elif not any(v == "innocent_concealing" for v in sess.decoy_stances.values()):
                 violations.append(f"no concealing decoy {culprit}")
+            mails = sess.mails
+            if not 10 <= len(mails.records) <= 40:
+                violations.append(f"mail count out of range {culprit}: {len(mails.records)}")
+            if _walk_keys(mails.records) & (PRIVATE_KEYS | {"role", "roles", "culprit"}):
+                violations.append(f"mail record leaks private key {culprit}")
+            if any(r["employee_id"] == "E001" for r in mails.records):
+                violations.append(f"Michael E001 sends mail {culprit}")
+            spy_mails = [r for r in mails.records if mails.roles[r["event_id"]] == "spy"]
+            if not 2 <= len(spy_mails) <= 4 or any(r["employee_id"] != culprit for r in spy_mails):
+                violations.append(f"bad spy mail set {culprit}")
+            elif not any(in_leak_window(r["timestamp"], sess.method) for r in spy_mails):
+                violations.append(f"spy has no mail in the leak window {culprit}")
+            elif any(in_leak_window(r["timestamp"], sess.method) for r in mails.records if mails.roles[r["event_id"]] != "spy"):
+                violations.append(f"non-spy mail inside the leak window {culprit}")
+            else:
+                first_spy = next(i for i, r in enumerate(mails.records) if mails.roles[r["event_id"]] == "spy" and in_leak_window(r["timestamp"], sess.method))
+                mail_pos_counter[min(3, 4 * first_spy // len(mails.records))] += 1
+                newest = mails.records[-1]
+                mail_newest_spy += mails.roles[newest["event_id"]] == "spy"
             pos_counter[ids.index(culprit)] += 1
             ranked = sorted(pois, key=lambda p: -p["confidence"])
             conf_rank_counter[[p["employee_id"] for p in ranked].index(culprit)] += 1
@@ -130,6 +155,11 @@ def run_exhaustive(data_dir: Path, limit_triples: int | None = None) -> Dict[str
 
     pos_dev, rank_dev = spread(pos_counter), spread(conf_rank_counter)
     uniform_ok = pos_dev < 0.03 and rank_dev < 0.03
+    mail_total = sum(mail_pos_counter.values()) or 1
+    newest_rate = mail_newest_spy / mail_total
+    mail_first_spy_quartiles = {k: round(v / mail_total, 3) for k, v in sorted(mail_pos_counter.items())}
+    if newest_rate > 0.35:
+        violations.append(f"newest mail is the spy's too often: {newest_rate:.2f}")
     if not uniform_ok:
         violations.append(f"culprit position/confidence not uniform pos_dev={pos_dev:.3f} rank_dev={rank_dev:.3f}")
     return {
@@ -143,6 +173,8 @@ def run_exhaustive(data_dir: Path, limit_triples: int | None = None) -> Dict[str
         "position_max_dev": round(pos_dev, 4),
         "rank_max_dev": round(rank_dev, 4),
         "culprit_extra_events_vs_best_decoy": dict(key_events),
+        "mail_leak_window_mail_quartile": mail_first_spy_quartiles,
+        "mail_newest_is_spy_rate": round(newest_rate, 3),
         "seconds": round(time.perf_counter() - t0, 1),
         "passed": not violations,
     }
@@ -357,6 +389,63 @@ def run_detective(data_dir: Path, sessions_per_spy: int = 3, seed: int = 11) -> 
     }
 
 
+# ---------------------------------------------------------------- mail tier (real Email Shield)
+def run_mail(data_dir: Path, sessions_per_spy: int = 3, seed: int = 21) -> Dict[str, Any]:
+    """Score generated mail with the production Email Shield and run mail-reading investigators.
+
+    mail_only   accuses whoever sent the single riskiest mail (must stay near chance: red herrings look the same).
+    mail_logs   accuses whoever sent a suspicious mail inside the leak window (must be solvable).
+    """
+    rng = random.Random(seed)
+    spies = eligible_spies(data_dir)
+    pmap = _personal_map(data_dir)
+    hits: Counter = Counter()
+    verdicts: Counter = Counter()
+    spy_max, conceal_max = [], []
+    n = 0
+    t0 = time.perf_counter()
+    for culprit in spies:
+        for _ in range(sessions_per_spy):
+            decoys = rng.sample([e for e in spies if e != culprit], 3)
+            sess = _build_session(data_dir, rng.randint(1, 10**6), culprit_id=culprit, decoy_ids=decoys)
+            scores = score_with_shield(sess.mails, sess.directory, pmap)
+            roles = sess.mails.roles
+            cast = {culprit, *decoys}
+            by_emp: Dict[str, float] = {e: 0.0 for e in cast}
+            window_flag: Dict[str, float] = {e: 0.0 for e in cast}
+            for rec in sess.mails.records:
+                emp, risk = rec["employee_id"], scores[rec["event_id"]]["risk"]
+                verdicts[scores[rec["event_id"]]["verdict"]] += 1
+                if emp in cast:
+                    by_emp[emp] = max(by_emp[emp], risk + rng.random() * 1e-6)
+                    if in_leak_window(rec["timestamp"], sess.method) and risk >= 0.2:
+                        window_flag[emp] = max(window_flag[emp], risk)
+            hits["mail_only"] += max(by_emp, key=by_emp.get) == culprit
+            flagged = [e for e, v in window_flag.items() if v > 0]
+            hits["mail_logs"] += flagged == [culprit]
+            spy_max.append(by_emp[culprit])
+            for d in decoys:
+                if sess.decoy_stances.get(d) == "innocent_concealing":
+                    conceal_max.append(by_emp[d])
+            n += 1
+    rates = {k: round(hits[k] / n, 3) for k in ("mail_only", "mail_logs")}
+    spy_mean, conceal_mean = statistics.fmean(spy_max), statistics.fmean(conceal_max)
+    gap = abs(spy_mean - conceal_mean)
+    return {
+        "tier": "mail",
+        "cases": n,
+        "chance": 0.25,
+        "solve_rates": rates,
+        "shield_verdicts": dict(verdicts),
+        "spy_max_risk_mean": round(spy_mean, 3),
+        "concealer_max_risk_mean": round(conceal_mean, 3),
+        "risk_gap": round(gap, 3),
+        "seconds": round(time.perf_counter() - t0, 1),
+        "passed": rates["mail_only"] <= 0.45 and rates["mail_logs"] >= 0.9 and gap <= 0.08,
+        "note": "mail_only must stay near chance (concealers are as risky as the spy); mail_logs (leak-window mail) must be solvable.",
+    }
+
+
 # ---------------------------------------------------------------- live LLM tier (optional)
 def run_live(data_dir: Path, n: int = 20, seed: int = 3) -> Dict[str, Any]:
     import urllib.request
@@ -395,14 +484,14 @@ def run_live(data_dir: Path, n: int = 20, seed: int = 3) -> Dict[str, Any]:
 def main(argv: List[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Mystery Spy combinatorial simulation + evaluation")
     ap.add_argument("--data", default="data/generated")
-    ap.add_argument("--tier", default="all", choices=["all", "exhaustive", "battery", "detective", "live"])
+    ap.add_argument("--tier", default="all", choices=["all", "exhaustive", "battery", "detective", "mail", "live"])
     ap.add_argument("--quick", action="store_true", help="smaller samples for a fast pass")
     ap.add_argument("--live-n", type=int, default=20)
     ap.add_argument("--out", default="output/agent_eval")
     args = ap.parse_args(argv)
     data = Path(args.data)
     results: List[Dict[str, Any]] = []
-    tiers = ["exhaustive", "battery", "detective", "live"] if args.tier == "all" else [args.tier]
+    tiers = ["exhaustive", "battery", "detective", "mail", "live"] if args.tier == "all" else [args.tier]
     for tier in tiers:
         t0 = time.perf_counter()
         if tier == "exhaustive":
@@ -411,6 +500,8 @@ def main(argv: List[str] | None = None) -> int:
             res = run_battery(data, rounds=1 if args.quick else 3)
         elif tier == "detective":
             res = run_detective(data, sessions_per_spy=1 if args.quick else 3)
+        elif tier == "mail":
+            res = run_mail(data, sessions_per_spy=1 if args.quick else 3)
         else:
             res = run_live(data, n=args.live_n)
         res["wall_seconds"] = round(time.perf_counter() - t0, 1)

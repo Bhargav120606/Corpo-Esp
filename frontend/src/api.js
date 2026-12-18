@@ -131,7 +131,11 @@ const liveClient = {
   reshuffleMystery: () => request(`${BASE}/api/mystery/reshuffle`, { method: 'POST' }),
   accuse: (id, body) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/accuse`, { method: 'POST', body }),
   mail: () => listOrEmpty(`${BASE}/api/mail`),
-  inspect: async (id) => normaliseInspect(await request(`${BASE}/api/mail/${encodeURIComponent(id)}/inspect`)),
+  mysteryMail: () => listOrEmpty(`${BASE}/api/mystery/mail`),
+  inspect: async (id) => {
+    const path = String(id).startsWith('m-mail-') ? 'mystery/mail' : 'mail';
+    return normaliseInspect(await request(`${BASE}/api/${path}/${encodeURIComponent(id)}/inspect`));
+  },
   campaigns: () => listOrEmpty(`${BASE}/api/campaigns`),
   quarantine: (id) => request(`${BASE}/api/campaigns/${encodeURIComponent(id)}/quarantine`, { method: 'POST' }),
   warn: (id, employee_ids) => request(`${BASE}/api/campaigns/${encodeURIComponent(id)}/warn`, { method: 'POST', body: { employee_ids } }),
@@ -377,6 +381,7 @@ const demoClient = {
     return scoreCall(c, call, (c.campaign_ids ?? []).every((x) => demoQuarantined.has(x)));
   },
   mail: () => mock('mail'),
+  mysteryMail: async () => [],
   inspect: async (id) => {
     const found = (await mock('mail-inspect'))[id];
     if (!found) throw new ApiError(`There is no email called ${id}.`, 'http', 404);

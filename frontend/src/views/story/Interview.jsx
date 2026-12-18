@@ -11,6 +11,7 @@ import { doorCast } from '../../story/doorCast.js';
 import { askAboutEmail, askAboutLog, personFile } from '../../story/personFile.js';
 import PointOut from '../../story/PointOut.jsx';
 import { getProblem } from '../../story/problem.js';
+import { setMysteryActive } from '../../os/mysteryMode.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import StoryShell from '../../story/StoryShell.jsx';
 import { answerPoints, suspicion } from '../../story/suspicion.js';
@@ -133,6 +134,7 @@ function Crew({ c, cast }) {
   const { progress } = useStory();
   const [reshuffling, setReshuffling] = useState(false);
   const mine = progress(c.case_id);
+  useEffect(() => { setMysteryActive(c.case_id === 'CASE-MYSTERY'); }, [c.case_id, c.mystery_seed]);
   const { chats } = mine;
   const talked = cast.filter((p) => chats[p.employee_id]?.length).length;
   const guided = c.case_id === 'CASE-001' && getProblem() === 'paper-cut';

@@ -4,6 +4,7 @@ import { copyText } from '../../copyText.js';
 import { useResource } from '../../DataContext.jsx';
 import db from '../../localDb.js';
 import { formatMoment } from '../../format.js';
+import { isMysteryActive } from '../mysteryMode.js';
 import { loadUserSpam, markMailRead, onUserSpamChange, saveUserSpam } from '../mailReadStore.js';
 import { loadReports, saveReport } from '../reportStore.js';
 import SuspectDialog from './SuspectDialog.jsx';
@@ -54,11 +55,19 @@ export function pickFive(mails) {
 
 /** params: { id } opens one email. */
 export default function Mail({ params }) {
-  const mails = useResource((api) => api.mail());
+  const mystery = isMysteryActive();
+  const mails = useResource(async (api) => {
+    // Mystery Spy: the mailbox holds the generated, Shield-scored mail of this case.
+    if (mystery) {
+      const generated = await api.mysteryMail();
+      if (generated.length) return { mystery: true, list: generated };
+    }
+    return { mystery: false, list: await api.mail() };
+  }, [mystery]);
   return (
     <Resource from={mails} what="the mailbox">
-      {(list) => (list.length
-        ? <Mailbox mails={pickFive(list)} params={params} />
+      {({ list, mystery: isCase }) => (list.length
+        ? <Mailbox mails={isCase ? [...list].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)) : pickFive(list)} params={params} />
         : <div className="app-pad"><Empty>No mail yet.</Empty></div>)}
     </Resource>
   );

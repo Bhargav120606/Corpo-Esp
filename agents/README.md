@@ -73,3 +73,25 @@ Quick CLI check:
 ```bash
 python -c "from agents.suspect import answer; print(answer('E007', 'Why did you download files at 02:10?', []))"
 ```
+
+## Persona-driven Mystery Spy mail
+
+`agents/mystery_mail.py` generates each session's mail from who the character is and the role they play:
+
+| Role | Mail |
+| --- | --- |
+| Spy | 2-4 outbound mails from a personal address, worded in their cover style (`persona.cover`); exactly one is sent inside the leak window and names the leaked file |
+| Concealing red herring | 2-4 equally suspicious mails about their own unrelated secret (`persona.secret_kw`), never in the leak window |
+| Other decoys / bystanders | ordinary work mail, one urgent-but-real notice, an occasional job-hunt mail to the rival |
+| Random victims | 1-2 look-alike-domain phish per session |
+
+Everything is seeded (`seed` -> same mails) and re-randomised on `POST /api/mystery/reshuffle`. Mail is scored by the real Email Shield
+(`detect.mail_shield.score_emails`, shared TF-IDF model), so risk, verdict and signals are genuine. Roles live server-side only.
+
+- API: `GET /api/mystery/mail` and `GET /api/mystery/mail/{id}/inspect` (same shapes as `/api/mail`).
+- Characters answer mail questions from their own mail events (`fastreply.mail_line`): innocents describe a real mail, the spy and
+  concealers deflect in their cover style. Concealers admit only their own secret under pressure, never the leak.
+- The Mail app switches to this mailbox while a Mystery Spy case is the active one (`frontend/src/os/mysteryMode.js`).
+
+Evaluation: `python -m agents.sim.run --tier mail` (mail-only bot must stay near chance, leak-window bot must solve). The exhaustive
+tier also checks mail count, E001 never sends, no private keys, and that the newest mail is not the spy's too often.

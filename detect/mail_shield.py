@@ -29,14 +29,18 @@ def _mail_severity(risk: float) -> str:
 def score_emails(
     dataset: LogDataset,
     seed: int = 42,
+    classifier: MailTextClassifier | None = None,
 ) -> tuple[list[dict[str, Any]], list[Alert]]:
-    """Score every email in ``dataset`` and emit alerts for phishing or impersonation."""
+    """Score every email in ``dataset`` and emit alerts for phishing or impersonation.
+
+    Pass a pre-fitted ``classifier`` to skip re-training (used by per-session Mystery Spy mail).
+    """
     context = prepare_mail_context(dataset)
     resolved_rows: list[dict[str, str]] = context["resolved_rows"]
     if not resolved_rows:
         return [], []
 
-    classifier = MailTextClassifier(seed=seed)
+    classifier = classifier or MailTextClassifier(seed=seed)
     mail_scores: list[dict[str, Any]] = []
     alerts: list[Alert] = []
 

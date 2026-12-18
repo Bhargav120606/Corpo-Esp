@@ -205,7 +205,7 @@ def generate_scripted_reply(
     prior_hits = _count_prior_detail_hits(history, events)
     has_topic = any(tok in q for tok in _GENERIC_TOPICS)
     asking_why = "why" in q or "reason" in q or "motive" in q
-    asking_phishing = any(tok in q for tok in _PHISHING_TOPICS) or ("email" in q and bool(phishing_role))
+    asking_phishing = any(tok in q for tok in _PHISHING_TOPICS) or ("email" in q and bool(phishing_role) and not mystery_mode)
     asking_identity = any(
         phrase in q
         for phrase in ("your name", "who are you", "who am i talking", "whats your name", "what's your name", "ur name")

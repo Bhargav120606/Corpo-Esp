@@ -13,28 +13,11 @@ from typing import Any, Dict, List, Optional, Sequence
 from agents.character_agent import DEFAULT_MOOD_BY_STANCE
 from agents.fastreply import spy_motive
 from agents.logs import MAX_SUMMARY_LINES, EmployeeEvent
+from agents.mystery_mail import MailBundle, build_mails, score_with_shield
 from agents.persona_kb import SPY_ELIGIBLE, get_persona
 from agents.world import AgentWorld, _load_public_directory, get_world, reset_world
 
 MYSTERY_CASE_ID = "CASE-MYSTERY"
-
-_SPY_MOTIVES: Dict[str, str] = {
-    "E002": "wanted leverage to prove Scranton security was sloppy until PaperPlex paid for sample sheets",
-    "E003": "got reckless during a prank bet and accidentally forwarded internal bid numbers to an outside contact",
-    "E004": "needed extra commission cash after losing two regional accounts to PaperPlex",
-    "E005": "quietly brokered the price table so he could fund an early Florida retirement",
-    "E006": "tried to impress a rival executive recruiter after a rough quarterly sales review",
-    "E007": "wanted fast startup cash and planned to blame an outdated intern login",
-    "E008": "kept old Stamford contacts warm and shared pricing sheets behind Michael's back",
-    "E009": "wanted PaperPlex's CFO role and leaked margin figures as proof of inside access",
-    "E010": "cut a side consulting deal over invoice spreadsheets while judging everyone else",
-    "E011": "sold Dunder Mifflin client numbers out of pure Creed opportunism and forgot half of it",
-    "E012": "thought he was exporting a fantasy cookie vendor list and sent the real pricing workbook instead",
-    "E016": "accepted a secret freelance offer to test remote file transfers from the IT desk",
-    "E017": "traded client pricing details for VIP vendor perks and backstage fashion invites",
-    "E021": "quietly passed HR and sales spreadsheets to a rival while updating compliance binders",
-    "E025": "felt overlooked in Operations and traded warehouse route and price sheets",
-}
 
 _METHODS: Sequence[Dict[str, str]] = (
     {
@@ -92,6 +75,10 @@ class MysterySession:
     secret_text: str = ""
     stance: str = "guilty_evasive"
     decoy_stances: Dict[str, str] = field(default_factory=dict)
+    method: Dict[str, str] = field(default_factory=dict)
+    mails: MailBundle = field(default_factory=MailBundle)
+    mail_scores: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    directory: List[Dict[str, str]] = field(default_factory=list)
 
 
 _MYSTERY_STORE: Dict[str, MysterySession] = {}
@@ -105,6 +92,26 @@ def _cached_directory(data_dir: Path) -> List[Dict[str, str]]:
     if key not in _DIR_CACHE:
         _DIR_CACHE[key] = [r for r in _load_public_directory(data_dir) if r.get("employee_id")]
     return _DIR_CACHE[key]
+
+
+_PERSONAL_CACHE: Dict[str, Dict[str, str]] = {}
+
+
+def _personal_map(data_dir: Path) -> Dict[str, str]:
+    """employee_id -> personal address from employees.csv (a public directory column)."""
+    key = str(data_dir.resolve())
+    if key not in _PERSONAL_CACHE:
+        mapping: Dict[str, str] = {}
+        try:
+            import pandas as pd
+
+            df = pd.read_csv(data_dir / "employees.csv", dtype=str).fillna("")
+            if "personal_email" in df.columns:
+                mapping = {str(r["employee_id"]).strip(): str(r["personal_email"]).strip() for _, r in df.iterrows()}
+        except (OSError, ValueError):
+            mapping = {}
+        _PERSONAL_CACHE[key] = mapping
+    return _PERSONAL_CACHE[key]
 
 
 def eligible_spies(data_dir: str | Path = "data/generated") -> List[str]:
@@ -191,19 +198,19 @@ def _build_session(
         {
             "event_id": "m-90002",
             "timestamp": decoy_ts2,
-            "source": "email",
+            "source": "file_access",
             "employee_id": d2["employee_id"],
             "employee_name": d2["name"],
             "key": False,
-            "summary": "Outbound email to staples-vendor@staplerco.example with delivery schedule",
-            "description": "Outbound email to staples-vendor@staplerco.example with attachment route_eta.pdf",
+            "summary": "Opened /operations/pallet_delivery_schedule.xlsx for the evening dock handover",
+            "description": "Opened /operations/pallet_delivery_schedule.xlsx (internal, 96 KB)",
             "payload": {
                 "event_id": "m-90002",
                 "timestamp": decoy_ts2,
                 "employee_id": d2["employee_id"],
-                "direction": "outbound",
-                "to_address": "staples-vendor@staplerco.example",
-                "subject": "Re: Pallet delivery window",
+                "file_path": "/operations/pallet_delivery_schedule.xlsx",
+                "sensitivity": "internal",
+                "action": "open",
             },
         },
         {
@@ -417,15 +424,20 @@ def _build_session(
 
     motive = spy_motive(
         culprit_id,
-        _SPY_MOTIVES.get(
-            culprit_id,
-            f"wanted leverage outside {culprit_dept} and passed confidential pricing to PaperPlex",
-        ),
+        f"wanted leverage outside {culprit_dept} and passed confidential pricing to PaperPlex",
+    )
+    pmap = _personal_map(data_dir)
+    mails = build_mails(seed, culprit_row, decoys, decoy_stances, method, directory, pmap, conceal_sentinel=_CONCEAL_SENTINEL)
+    for emp, mevents in mails.events_by_emp.items():
+        events_by_emp.setdefault(emp, []).extend(mevents)
+    tie = next((r for r in mails.records if mails.roles[r["event_id"]] == "spy" and r["employee_id"] == culprit_id), None)
+    mail_ref = (
+        f' I also mailed {tie["to_address"]} from my personal address at {tie["timestamp"][11:16]}.' if tie else ""
     )
     secret_text = (
         f"On {date} at {method['download_time'][:5]} I downloaded {method['file_path']}, "
         f"copied it onto unregistered USB {method['usb_serial']} at {method['usb_time'][:5]}, "
-        f"and uploaded it to {method['ext_domain']}. Reason: {motive}."
+        f"and uploaded it to {method['ext_domain']}. Reason: {motive}.{mail_ref}"
     )
     persona = get_persona(culprit_id)
     cover = persona.cover if persona else ("bluster" if seed % 2 == 0 else "over_helpful")
@@ -469,6 +481,9 @@ def _build_session(
         secret_text=secret_text,
         stance=stance,
         decoy_stances=decoy_stances,
+        method=dict(method),
+        mails=mails,
+        directory=[dict(r) for r in directory],
     )
 
 
@@ -542,6 +557,47 @@ def reshuffle_mystery_case(
     _MYSTERY_STORE[key] = session
     _sync_mystery_world(session, base)
     return session.case
+
+
+def get_mystery_mail(data_dir: str | Path = "data/generated") -> List[Dict[str, Any]]:
+    """Public mail list for the active case, scored by the real Email Shield. No roles, stances or culprit flags."""
+    session = get_session(data_dir)
+    if not session.mail_scores:
+        session.mail_scores = score_with_shield(session.mails, session.directory, _personal_map(Path(data_dir)))
+    out: List[Dict[str, Any]] = []
+    for rec in session.mails.public():
+        sc = session.mail_scores.get(rec["event_id"], {})
+        out.append({
+            "event_id": rec["event_id"], "employee_id": rec["employee_id"], "timestamp": rec["timestamp"],
+            "from_address": rec["from_address"], "display_name": rec["display_name"], "to_address": rec["to_address"],
+            "subject": rec["subject"], "body_snippet": rec["body_snippet"],
+            "risk": float(sc.get("risk", 0.0)), "verdict": str(sc.get("verdict", "safe")).lower(),
+        })
+    return out
+
+
+def inspect_mystery_mail(event_id: str, data_dir: str | Path = "data/generated") -> Optional[Dict[str, Any]]:
+    """Full inspection detail for one mystery mail, shaped like ``/api/mail/{id}/inspect``."""
+    session = get_session(data_dir)
+    get_mystery_mail(data_dir)
+    rec = next((r for r in session.mails.records if r["event_id"] == event_id), None)
+    if rec is None:
+        return None
+    sc = session.mail_scores.get(event_id, {})
+    addr = rec["from_address"]
+    dom = addr.split("@", 1)[1].lower() if "@" in addr else ""
+    dom_row = next((d for d in session.mails.domains if d["domain"] == dom), {})
+    return {
+        "event_id": event_id, "employee_id": rec["employee_id"], "timestamp": rec["timestamp"],
+        "to_address": rec["to_address"], "subject": rec["subject"], "body_snippet": rec["body_snippet"],
+        "attachment_name": rec["attachment_name"],
+        "headers": {"from_address": addr, "display_name": rec["display_name"], "reply_to": rec["reply_to"], "spf": rec["spf"], "dkim": rec["dkim"]},
+        "link": {"link_text": rec["link_text"], "link_url": rec["link_url"]},
+        "clicked": False, "clicked_at": "", "reported": False,
+        "risk": float(sc.get("risk", 0.0)), "verdict": str(sc.get("verdict", "safe")).lower(), "signals": sc.get("signals", []),
+        "domain_info": {"domain": dom, "registered_date": dom_row.get("registered_date", ""), "registrar": dom_row.get("registrar", ""), "note_public": dom_row.get("note_public", "")},
+        "linked_campaign_ids": [], "linked_case_ids": [MYSTERY_CASE_ID],
+    }
 
 
 def get_session(data_dir: str | Path = "data/generated") -> MysterySession:

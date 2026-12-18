@@ -22,8 +22,6 @@ NAMES: Dict[str, str] = {
     "E029": "Val Johnson", "E030": "Mose Schrute",
 }
 
-COVER_STYLES = ("bluster", "over_helpful", "blame_shift", "wounded_pride", "ramble", "procedural")
-
 # Shared lore from the cutscene script: (keywords, neutral line any employee may say).
 WORLD_FACTS: Tuple[Tuple[Tuple[str, ...], str], ...] = (
     (("stock", "price", "rs 420", "290", "share"), "Our stock slid from Rs 420 to Rs 290 in a week, and everyone in the office has noticed"),
