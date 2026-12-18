@@ -1,0 +1,24 @@
+{
+  "val_acc": 0.7333,
+  "adversarial_acc": 0.6279,
+  "baseline_val_acc": 0.66,
+  "baseline_adversarial_acc": 0.4186,
+  "latency_ms_p95": 0.3029,
+  "train_seconds": 34.0,
+  "train_size": 4980,
+  "val_size": 150,
+  "adversarial_size": 43,
+  "intents": [
+    "intro",
+    "whereabouts",
+    "mail",
+    "who_guess",
+    "coworker",
+    "accusation",
+    "evidence_confront",
+    "small_talk",
+    "world_lore",
+    "other"
+  ],
+  "beats_baseline": true
+}

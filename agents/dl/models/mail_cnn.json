@@ -1,0 +1,65 @@
+{
+  "results": {
+    "paraphrase": {
+      "neural": {
+        "auc": 1.0,
+        "f1": 0.9767,
+        "ece": 0.1955
+      },
+      "tfidf": {
+        "auc": 0.9773,
+        "f1": 0.9778,
+        "ece": 0.1845
+      },
+      "ensemble": {
+        "auc": 1.0,
+        "f1": 0.9767,
+        "ece": 0.2501
+      }
+    },
+    "mystery_unseen": {
+      "neural": {
+        "auc": 1.0,
+        "f1": 1.0,
+        "ece": 0.0306
+      },
+      "tfidf": {
+        "auc": 0.9472,
+        "f1": 0.9475,
+        "ece": 0.2395
+      },
+      "ensemble": {
+        "auc": 1.0,
+        "f1": 1.0,
+        "ece": 0.2145
+      }
+    },
+    "heldout_templates": {
+      "neural": {
+        "auc": 0.8514,
+        "f1": 0.7297,
+        "ece": 0.1494
+      },
+      "tfidf": {
+        "auc": 1.0,
+        "f1": 0.9333,
+        "ece": 0.2087
+      },
+      "ensemble": {
+        "auc": 0.9949,
+        "f1": 0.9211,
+        "ece": 0.186
+      }
+    }
+  },
+  "latency_ms_p95": 0.552,
+  "train_size": 2537,
+  "train_seconds": 31.0,
+  "classes": [
+    "benign",
+    "phishing",
+    "impersonation",
+    "exfil"
+  ],
+  "beats_baseline": true
+}

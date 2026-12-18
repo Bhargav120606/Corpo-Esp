@@ -95,3 +95,28 @@ Everything is seeded (`seed` -> same mails) and re-randomised on `POST /api/myst
 
 Evaluation: `python -m agents.sim.run --tier mail` (mail-only bot must stay near chance, leak-window bot must solve). The exhaustive
 tier also checks mail count, E001 never sends, no private keys, and that the newest mail is not the spy's too often.
+
+## Deep learning and persistence
+
+Torch is used for **training only**; every runtime path is numpy, a pre-built pool, or SQLite, so replies stay in milliseconds and
+everything falls back to the earlier rule/template behaviour if weights are missing. Reproduce: `python -m agents.dl.train --all`
+(or `--only intent|mail|mailgen|difficulty`). A model is written to `agents/dl/models/` only if it beats its baseline.
+
+| Component | Model | Baseline it must beat | Used by |
+| --- | --- | --- | --- |
+| `dl/intent.py` | wide-and-deep: hashed EmbeddingBag + keyword flags, MLP over 10 intents | keyword routing, on held-out cores and a hand-written paraphrase set | `fastreply.improvise` (about 0.2 ms) |
+| `dl/mail_cnn.py` | TextCNN (benign / phishing / impersonation / exfil), averaged with TF-IDF | TF-IDF alone, on paraphrases and unseen mystery seeds | Email Shield text signal (`detect.mail_ml.load_best_classifier`) |
+| `dl/mailgen.py` | control-token GRU language model, used offline; validated phrase pool | template banks (distinct bigrams, validators, compositional hold-out) | `mystery_mail._text` (about half of all bodies) |
+| `dl/difficulty.py` | MLP on structural features predicting measured difficulty | predicting the mean | `reshuffle_mystery_case(difficulty=...)` |
+
+Difficulty: `POST /api/mystery/reshuffle?difficulty=easy|normal|hard|auto|0.0-1.0`. The spy is still drawn uniformly (E002-E030, never
+E001); difficulty only chooses among that spy's candidate decoys, seeds and methods. `auto` uses recent win rate from the database.
+
+### SQLite (`agents/store.py`)
+`GAME_DB_PATH` (default `data/runtime/game.db`, gitignored; `:memory:` in tests; `off` disables). Tables: `sessions`, `mails`,
+`transcripts` (async writes, never on the reply path), `outcomes`, `eval_runs`, `model_runs`, `phrases`, `difficulty_samples`.
+Sessions survive restarts: the builder is deterministic, and if the phrase pool was retrained since a session was saved its mails are
+restored from the stored rows so the player sees exactly what they saw. `GET /api/mystery/history` lists past sessions and names the
+spy only once a case has an outcome. Simulations use `data/runtime/sim.db`, never the player's database.
+
+Evaluate: `python -m agents.sim.run --tier dl` (intent, mail, generator, difficulty gates plus measured easy-vs-hard difficulty).

@@ -37,6 +37,7 @@ from agents.mystery import (
 )
 from agents.mystery_mail import in_leak_window, score_with_shield
 from agents.persona_kb import NAMES, PERSONAS
+from agents.store import get_store
 from agents.suspect import answer_with_meta
 from agents.world import get_world
 
@@ -446,6 +447,62 @@ def run_mail(data_dir: Path, sessions_per_spy: int = 3, seed: int = 21) -> Dict[
     }
 
 
+# ---------------------------------------------------------------- deep-learning tier
+def run_dl(data_dir: Path, n_cases: int = 24, seed: int = 31) -> Dict[str, Any]:
+    """Report every neural component against its baseline, then check difficulty steering end to end with the real Shield."""
+    import numpy as np
+
+    from agents.dl import difficulty as dmod
+    from agents.dl import intent as imod
+    from agents.dl import mail_cnn, mailgen
+    from agents.mystery import _personal_map
+    from agents.mystery_mail import score_with_shield
+
+    def read(path: Path) -> Dict[str, Any]:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+    intent_m, mail_m, diff_m = read(imod.MODEL_DIR / "intent.json"), read(mail_cnn.MODEL_DIR / "mail_cnn.json"), read(dmod.MODEL_DIR / "difficulty.json")
+    pool = mailgen.load_pool()
+    pool_ok = bool(pool) and all(mailgen.validate("decoy" if k.startswith(("decoy", "bystander")) else k.split("|")[0], t) for k, v in pool.items() for t in v)
+
+    # difficulty steering: measured difficulty (real Shield + noisy public-cue detectives) of easy vs hard picks
+    pmap, rng = _personal_map(data_dir), random.Random(seed)
+    measured: Dict[str, List[float]] = {"easy": [], "hard": []}
+    spies = Counter()
+    for label in ("easy", "hard"):
+        for i in range(n_cases):
+            sd, culprit, decoys, _p = dmod.pick_case(data_dir, label, rng)
+            spies[culprit] += 1
+            sess = _build_session(data_dir, sd, culprit_id=culprit, decoy_ids=decoys)
+            measured[label].append(dmod.measure_difficulty(sess, score_with_shield(sess.mails, sess.directory, pmap), seed=i))
+    gap = float(np.mean(measured["hard"]) - np.mean(measured["easy"]))
+    t0 = time.perf_counter()
+    for _ in range(300):
+        imod.classify("Why did you send that attachment so late at night?")
+    intent_ms = (time.perf_counter() - t0) / 300 * 1000
+    gates = {
+        "intent_beats_baseline": bool(intent_m.get("beats_baseline")),
+        "mail_ensemble_beats_tfidf": bool(mail_m.get("beats_baseline")),
+        "mailgen_pool_valid": pool_ok,
+        "difficulty_model_ranks": bool(diff_m.get("beats_baseline")),
+        "hard_harder_than_easy_measured": gap > 0.1,
+        "no_michael": "E001" not in spies,
+        "intent_under_1ms": intent_ms < 1.0,
+    }
+    return {
+        "tier": "dl",
+        "intent": {k: intent_m.get(k) for k in ("val_acc", "baseline_val_acc", "adversarial_acc", "baseline_adversarial_acc")},
+        "mail": {k: {m: v[m]["auc"] for m in v} for k, v in mail_m.get("results", {}).items()},
+        "mailgen": {"pool_phrases": sum(len(v) for v in pool.values()), "keys": len(pool)},
+        "difficulty_model": {k: diff_m.get(k) for k in ("val_spearman", "val_mae", "baseline_mae")},
+        "measured_difficulty": {k: round(float(np.mean(v)), 3) for k, v in measured.items()},
+        "measured_gap_hard_minus_easy": round(gap, 3),
+        "intent_ms": round(intent_ms, 4),
+        "gates": gates,
+        "passed": all(gates.values()),
+    }
+
+
 # ---------------------------------------------------------------- live LLM tier (optional)
 def run_live(data_dir: Path, n: int = 20, seed: int = 3) -> Dict[str, Any]:
     import urllib.request
@@ -484,14 +541,15 @@ def run_live(data_dir: Path, n: int = 20, seed: int = 3) -> Dict[str, Any]:
 def main(argv: List[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Mystery Spy combinatorial simulation + evaluation")
     ap.add_argument("--data", default="data/generated")
-    ap.add_argument("--tier", default="all", choices=["all", "exhaustive", "battery", "detective", "mail", "live"])
+    ap.add_argument("--tier", default="all", choices=["all", "exhaustive", "battery", "detective", "mail", "dl", "live"])
     ap.add_argument("--quick", action="store_true", help="smaller samples for a fast pass")
     ap.add_argument("--live-n", type=int, default=20)
     ap.add_argument("--out", default="output/agent_eval")
     args = ap.parse_args(argv)
+    os.environ.setdefault("GAME_DB_PATH", "data/runtime/sim.db")      # simulations never write into the player's game database
     data = Path(args.data)
     results: List[Dict[str, Any]] = []
-    tiers = ["exhaustive", "battery", "detective", "mail", "live"] if args.tier == "all" else [args.tier]
+    tiers = ["exhaustive", "battery", "detective", "mail", "dl", "live"] if args.tier == "all" else [args.tier]
     for tier in tiers:
         t0 = time.perf_counter()
         if tier == "exhaustive":
@@ -502,10 +560,13 @@ def main(argv: List[str] | None = None) -> int:
             res = run_detective(data, sessions_per_spy=1 if args.quick else 3)
         elif tier == "mail":
             res = run_mail(data, sessions_per_spy=1 if args.quick else 3)
+        elif tier == "dl":
+            res = run_dl(data, n_cases=8 if args.quick else 24)
         else:
             res = run_live(data, n=args.live_n)
         res["wall_seconds"] = round(time.perf_counter() - t0, 1)
         results.append(res)
+        get_store().save_eval_run(tier, {k: v for k, v in res.items() if k not in ("failure_samples", "violation_samples")}, bool(res.get("passed")))
         print(json.dumps({k: v for k, v in res.items() if k not in ("failure_samples", "violation_samples")}, indent=2))
         if res.get("failure_samples"):
             print("failure samples:\n  " + "\n  ".join(res["failure_samples"][:8]))

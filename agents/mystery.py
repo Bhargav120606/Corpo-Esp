@@ -13,8 +13,9 @@ from typing import Any, Dict, List, Optional, Sequence
 from agents.character_agent import DEFAULT_MOOD_BY_STANCE
 from agents.fastreply import spy_motive
 from agents.logs import MAX_SUMMARY_LINES, EmployeeEvent
-from agents.mystery_mail import MailBundle, build_mails, score_with_shield
+from agents.mystery_mail import MailBundle, build_mails, bundle_from_rows, pool_version, score_with_shield
 from agents.persona_kb import SPY_ELIGIBLE, get_persona
+from agents.store import get_store
 from agents.world import AgentWorld, _load_public_directory, get_world, reset_world
 
 MYSTERY_CASE_ID = "CASE-MYSTERY"
@@ -79,6 +80,10 @@ class MysterySession:
     mails: MailBundle = field(default_factory=MailBundle)
     mail_scores: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     directory: List[Dict[str, str]] = field(default_factory=list)
+    culprit_arg: Optional[str] = None
+    decoy_args: Optional[List[str]] = None
+    difficulty: Optional[float] = None
+    pk: int = 0
 
 
 _MYSTERY_STORE: Dict[str, MysterySession] = {}
@@ -143,6 +148,7 @@ def _build_session(
     decoy_ids: Optional[Sequence[str]] = None,
 ) -> MysterySession:
     rng = random.Random(seed)
+    culprit_arg, decoy_args = culprit_id, list(decoy_ids) if decoy_ids else None
     directory = [row for row in _cached_directory(data_dir) if row["employee_id"] != "E001"]
     if len(directory) < 2:
         raise ValueError("Not enough employees in employees.csv to create Mystery Spy case")
@@ -481,9 +487,11 @@ def _build_session(
         secret_text=secret_text,
         stance=stance,
         decoy_stances=decoy_stances,
-        method=dict(method),
+        method={**method, "_pool": pool_version()},
         mails=mails,
         directory=[dict(r) for r in directory],
+        culprit_arg=culprit_arg,
+        decoy_args=decoy_args,
     )
 
 
@@ -518,16 +526,57 @@ def _sync_mystery_world(session: MysterySession, data_dir: Path) -> AgentWorld:
     return world
 
 
+def _persist(session: MysterySession, base: Path) -> None:
+    """Write the session and its mails to SQLite (never on the simulation path)."""
+    st = get_store()
+    if not st.enabled:
+        return
+    session.pk = st.save_session(
+        case_id=MYSTERY_CASE_ID, data_key=str(base.resolve()), seed=session.seed, culprit_arg=session.culprit_arg,
+        decoy_args=session.decoy_args, culprit_id=session.culprit_id,
+        decoy_ids=[p["employee_id"] for p in session.case["persons_of_interest"] if p["employee_id"] != session.culprit_id],
+        stances=session.decoy_stances, method=session.method, difficulty=session.difficulty,
+    )
+    st.save_mails(session.pk, session.mails.records, session.mails.roles)
+
+
+def _restore(base: Path) -> Optional[MysterySession]:
+    """Rebuild the last stored session after a restart (the builder is deterministic given its stored arguments)."""
+    rec = get_store().latest_session(str(base.resolve()))
+    if rec is None:
+        return None
+    try:
+        session = _build_session(base, rec["seed"], culprit_id=rec["culprit_arg"], decoy_ids=rec["decoy_args"])
+    except ValueError:
+        return None
+    if session.culprit_id != rec["culprit_id"]:
+        return None
+    session.pk, session.difficulty = rec["id"], rec["difficulty"]
+    if rec["method"].get("_pool") != pool_version():
+        # The phrase pool was retrained since this session was saved: show the mails exactly as stored.
+        rows = get_store().mails(rec["id"])
+        if rows:
+            session.mails = bundle_from_rows(rows)
+            for emp in list(session.events_by_emp):
+                session.events_by_emp[emp] = [e for e in session.events_by_emp[emp] if e.source != "email"]
+            for emp, evs in session.mails.events_by_emp.items():
+                session.events_by_emp.setdefault(emp, []).extend(evs)
+    return session
+
+
 def get_mystery_case(
     data_dir: str | Path = "data/generated",
     seed: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Return the active CASE-MYSTERY dict, creating it on first access."""
+    """Return the active CASE-MYSTERY dict, restoring it from SQLite or creating it on first access."""
     base = Path(data_dir)
     key = str(base.resolve())
     if key not in _MYSTERY_STORE:
-        init_seed = int(seed if seed is not None else 4242)
-        session = _build_session(base, init_seed)
+        session = _restore(base) if seed is None else None
+        if session is None:
+            init_seed = int(seed if seed is not None else 4242)
+            session = _build_session(base, init_seed)
+            _persist(session, base)
         _MYSTERY_STORE[key] = session
         _sync_mystery_world(session, base)
     return _MYSTERY_STORE[key].case
@@ -538,11 +587,26 @@ def reshuffle_mystery_case(
     seed: Optional[int] = None,
     culprit_id: Optional[str] = None,
     decoy_ids: Optional[Sequence[str]] = None,
+    difficulty: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Generate a fresh random spy assignment for CASE-MYSTERY and reset its agent world."""
+    """Generate a fresh random spy assignment for CASE-MYSTERY and reset its agent world.
+
+    ``difficulty`` ("easy" | "normal" | "hard" | "auto" | a float in [0, 1]) steers the case with the learned difficulty
+    model. The spy is still drawn uniformly; difficulty only chooses among that spy's candidate decoys, seeds and methods.
+    """
     base = Path(data_dir)
     key = str(base.resolve())
     prev = _MYSTERY_STORE.get(key)
+    if difficulty is not None and seed is None and culprit_id is None and not decoy_ids:
+        from agents.dl.difficulty import auto_target, pick_case
+        target = auto_target(get_store().recent_win_rate()) if difficulty == "auto" else difficulty
+        d_seed, d_culprit, d_decoys, predicted = pick_case(base, target)
+        session = _build_session(base, d_seed, culprit_id=d_culprit, decoy_ids=d_decoys)
+        session.difficulty = round(predicted, 3)
+        _persist(session, base)
+        _MYSTERY_STORE[key] = session
+        _sync_mystery_world(session, base)
+        return session.case
     if seed is not None:
         next_seed = int(seed)
     else:
@@ -554,6 +618,7 @@ def reshuffle_mystery_case(
     # If random draw hits same culprit on reshuffle without explicit seed, advance once so player feels variety.
     if seed is None and culprit_id is None and prev is not None and session.culprit_id == prev.culprit_id:
         session = _build_session(base, next_seed + 17)
+    _persist(session, base)
     _MYSTERY_STORE[key] = session
     _sync_mystery_world(session, base)
     return session.case
@@ -564,6 +629,7 @@ def get_mystery_mail(data_dir: str | Path = "data/generated") -> List[Dict[str, 
     session = get_session(data_dir)
     if not session.mail_scores:
         session.mail_scores = score_with_shield(session.mails, session.directory, _personal_map(Path(data_dir)))
+        get_store().update_mail_scores(session.pk, session.mail_scores)
     out: List[Dict[str, Any]] = []
     for rec in session.mails.public():
         sc = session.mail_scores.get(rec["event_id"], {})
@@ -663,6 +729,7 @@ def evaluate_mystery_accusation(
         (p["name"] for p in session.case["persons_of_interest"] if p["employee_id"] == session.culprit_id),
         session.culprit_id,
     )
+    get_store().save_outcome(session.pk or None, (employee_id or "").strip(), right_person and clean_verdict == "accuse", total, outcome, interviewed)
     feedback: List[str] = []
     if clean_verdict == "accuse" and right_person:
         feedback.append(f"Correct call: {culprit_name} ({session.culprit_id}) was the undercover spy.")

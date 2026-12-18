@@ -107,6 +107,17 @@ class WarnRequest(BaseModel):
     employee_ids: List[str] = []
 
 
+class DataReqStep(BaseModel):
+    session_id: str
+    step_id: str
+    choice: str
+
+
+class DataReqAnswer(BaseModel):
+    session_id: str
+    letters: str
+
+
 class ConverseRequest(BaseModel):
     case_id: str = "default"
     speaker_id: str = ""
@@ -545,14 +556,83 @@ def inspect_mystery_mail_route(event_id: str) -> Dict[str, Any]:
     return detail
 
 
+@app.get("/api/mystery/history")
+def mystery_history(limit: int = 20) -> List[Dict[str, Any]]:
+    """Past Mystery Spy sessions: seed, start time and outcome. The spy is only named once a case has an outcome."""
+    try:
+        from agents.store import get_store
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
+    return get_store().public_history(max(1, min(limit, 100)))
+
+
 @app.post("/api/mystery/reshuffle")
-def reshuffle_mystery() -> Dict[str, Any]:
-    """Assign a fresh random Office employee as the undercover Mystery Spy."""
+def reshuffle_mystery(difficulty: str = "") -> Dict[str, Any]:
+    """Assign a fresh random Office employee as the undercover Mystery Spy.
+
+    Optional ``difficulty``: easy, normal, hard, auto (adapts to your recent results) or a number from 0 to 1.
+    """
     try:
         from agents.mystery import reshuffle_mystery_case
     except ImportError as exc:
         raise HTTPException(status_code=501, detail="Mystery Spy module not available") from exc
-    return reshuffle_mystery_case(_data_dir())
+    wanted: Any = None
+    clean = difficulty.strip().lower()
+    if clean in {"easy", "normal", "hard", "auto"}:
+        wanted = clean
+    elif clean:
+        try:
+            wanted = min(1.0, max(0.0, float(clean)))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="difficulty must be easy, normal, hard, auto or a number from 0 to 1") from exc
+    return reshuffle_mystery_case(_data_dir(), difficulty=wanted)
+
+
+def _datareq() -> Any:
+    try:
+        from agents import datareq
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Data Request module not available") from exc
+    return datareq
+
+
+def _datareq_or_404(result: Any) -> Any:
+    if result is None:
+        raise HTTPException(status_code=404, detail="Unknown data request session")
+    return result
+
+
+@app.post("/api/mystery/datareq/start")
+def datareq_start(seed: Optional[int] = None) -> Dict[str, Any]:
+    """Begin a randomized inter-branch data request. The cipher and code are never returned."""
+    return _datareq().start(seed)
+
+
+@app.post("/api/mystery/datareq/send")
+def datareq_send(payload: DataReqStep) -> Dict[str, Any]:
+    """Submit one form step of the request; wrong picks bounce and cost a strike."""
+    return _datareq_or_404(_datareq().send_step(payload.session_id, payload.step_id, payload.choice))
+
+
+@app.get("/api/mystery/datareq/inbox")
+def datareq_inbox(session_id: str) -> List[Dict[str, Any]]:
+    """Bounces, the sent request and the branch reply (code still encoded)."""
+    return _datareq_or_404(_datareq().inbox(session_id))
+
+
+@app.get("/api/mystery/datareq/chart")
+def datareq_chart(session_id: str, channel: str) -> Dict[str, Any]:
+    """The cipher chart, only available through the channel the branch named in its reply."""
+    result = _datareq().chart(session_id, channel)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Nothing found here")
+    return result
+
+
+@app.post("/api/mystery/datareq/answer")
+def datareq_answer(payload: DataReqAnswer) -> Dict[str, Any]:
+    """Verify the four decoded letters."""
+    return _datareq_or_404(_datareq().answer(payload.session_id, payload.letters))
 
 
 @app.post("/api/cases/{case_id}/accuse")

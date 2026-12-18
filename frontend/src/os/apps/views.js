@@ -1,4 +1,5 @@
 // The view of each app in registry.js.
+import BranchLink from './BranchLink.jsx';
 import Campaigns from './Campaigns.jsx';
 import HtmlViewer from './HtmlViewer.jsx';
 import Mail from './Mail.jsx';
@@ -10,6 +11,7 @@ import { CasesApp, InterviewApp, LockerApp, OfficeApp, ReplayApp, SecurityApp } 
 export const VIEWS = {
   html: HtmlViewer,
   mail: Mail,
+  branchlink: BranchLink,
   thor: ThorBrowser,
   campaigns: Campaigns,
   cases: CasesApp,

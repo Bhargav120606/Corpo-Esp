@@ -1,0 +1,15 @@
+{
+  "samples": 1200,
+  "val_spearman": 0.766,
+  "val_mae": 0.1606,
+  "baseline_mae": 0.2917,
+  "quantiles": {
+    "min": 0.0,
+    "p20": 0.13333334028720856,
+    "p50": 0.46833333373069763,
+    "p80": 0.8633333444595337,
+    "max": 1.0
+  },
+  "train_seconds": 68.9,
+  "beats_baseline": true
+}

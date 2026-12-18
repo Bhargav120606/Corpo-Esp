@@ -7,7 +7,7 @@ import '../../styles/start.css';
 const PROBLEMS = [
   { name: 'Operation Paper Cut', topic: 'Who leaked the price plan?', href: '#/cutscene' },
   { name: 'The Fake Helpdesk', topic: 'Who sent the phishing email?', href: '#/helpdesk' },
-  { name: 'Mystery Spy', topic: 'Catch a random undercover mole', href: '#/interview/CASE-MYSTERY' },
+  { name: 'Mystery Spy', topic: 'Catch a random undercover mole', href: '#/os/branchlink' },
   { name: 'Classified', topic: 'Opens soon' },
 ];
 

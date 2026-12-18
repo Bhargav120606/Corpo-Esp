@@ -52,7 +52,14 @@ _ATTACH_STEMS = ("notes", "figures", "draft", "summary", "review", "sheet", "upd
 _BENIGN_SUBJECTS = ("Re: Weekly sync", "Action items from sales review", "Lunch on Friday?", "FYI: schedule update",
                     "Meeting notes and follow up", "Re: Vendor follow-up", "Q4 budget review deck", "Delivery schedule confirmation")
 _BENIGN_BODIES = ("Thanks, please see the notes below.", "Sharing the update as discussed. Let me know if anything is unclear.",
-                  "Hi, attaching what we agreed on. Happy to walk through it.", "Quick follow-up from this morning's call.")
+                  "Hi, attaching what we agreed on. Happy to walk through it.", "Quick follow-up from this morning's call.",
+                  "Here are the numbers from the delivery check, nothing unusual to report.", "Thanks for the update, I will add it to the tracker today.",
+                  "Looping you in on the schedule change, let me know if Tuesday works.", "Attached is the signed form, please file it with the others.",
+                  "Great call earlier, I will send the summary after lunch.", "Can you confirm the order quantities before we ship?",
+                  "Just checking that the dock is free for the Friday pickup.", "Please find the updated roster for next week below.")
+_CONCEALER_BODIES = ("{opener} It is about {kw}, confidential, please keep it quiet.",
+                     "{opener} About {kw}, confidential, do not forward this to anyone.",
+                     "{opener} Pricing aside, the {kw} thing is urgent and should stay between us.")
 _URGENT_BENIGN = ("Urgent: approve the quote by EOD", "Action required: timesheets due today", "Urgent: client call moved to 3 PM")
 _PERSONAL_RECIPIENTS = ("jordan.reed", "casey.lowe", "sam.ito", "alex.moreno", "riley.chen", "taylor.voss")
 _PERSONAL_PLACES = ("outlook.example", "mailbox.example", "inbox-hub.example")
@@ -63,6 +70,28 @@ DOMAIN_ROWS = [
     {"domain": PHISH_DOMAIN, "registered_date": "2026-12-01", "registrar": "NameBay Registrars", "note_public": "Registered 1 Dec 2026. Owner hidden by privacy service."},
     {"domain": PERSONAL_DOMAIN, "registered_date": "2015-06-02", "registrar": "OpenPost Ltd", "note_public": "Registered 2 Jun 2015. Public webmail provider."},
 ]
+
+
+POOL_SHARE = 0.5
+_POOL: Optional[Dict[str, List[str]]] = None
+
+
+def pool_for(role: str, cover: str) -> List[str]:
+    """Validated phrases from the neural mail generator for ``role`` and ``cover`` (empty if none were trained)."""
+    global _POOL
+    if _POOL is None:
+        try:
+            from agents.dl.mailgen import load_pool
+            _POOL = load_pool()
+        except ImportError:
+            _POOL = {}
+    return _POOL.get(f"{role}|{cover}", [])
+
+
+def pool_version() -> str:
+    pool_for("spy", "*")
+    import hashlib
+    return hashlib.sha1("|".join(f"{k}:{len(v)}" for k, v in sorted((_POOL or {}).items())).encode()).hexdigest()[:10]
 
 
 @dataclass
@@ -151,6 +180,14 @@ class _Builder:
     def _work_ts(self) -> datetime:
         return _stamp(self._day_offset(self.rng.randint(-2, 5)), self.rng.uniform(9, 17.5))
 
+    def _text(self, role: str, cover: str, templates: Sequence[str], **fmt: str) -> str:
+        """Body text: a validated neural-generated phrase when a pool exists (about half the time), else a template."""
+        use_pool = self.rng.random() < POOL_SHARE
+        pool = pool_for(role, cover) if use_pool else []
+        if pool:
+            return self.rng.choice(pool).replace("{kw}", fmt.get("kw", "personal matters"))
+        return self.rng.choice(list(templates)).format(**fmt) if fmt else self.rng.choice(list(templates))
+
     def add(self, role: str, row: Dict[str, str], *, direction: str, ts: datetime, to: str, frm: str, display: str,
             subject: str, body: str, attachment: str = "", kb: Any = "", spf: str = "pass", dkim: str = "pass",
             link_text: str = "", link_url: str = "", reply_to: str = "", priority: int = 4) -> Dict[str, Any]:
@@ -185,7 +222,7 @@ class _Builder:
             to_local = self.rng.choice(_PERSONAL_RECIPIENTS)
             to = f"{to_local}@{self.rng.choice(_PERSONAL_PLACES)}" if (not tie and self.rng.random() < 0.7) else self.method["ext_email"]
             opener = self.rng.choice(COVER_OPENERS.get(cover, COVER_OPENERS["procedural"]))
-            body = self.rng.choice(_SPY_BODIES).format(opener=opener)
+            body = self._text("spy", cover, _SPY_BODIES, opener=opener)
             self.add("spy", row, direction="outbound", ts=ts, to=to, frm=personal, display=f"{first} (personal)",
                      subject=self.rng.choice(_SPY_SUBJECTS), body=body, attachment=att, kb=self.rng.randint(300, 4200) if att else "",
                      spf=self.rng.choice(["pass", "fail", "fail"]), dkim="fail" if tie else self.rng.choice(["pass", "fail"]), priority=1 if tie else 2)
@@ -201,11 +238,7 @@ class _Builder:
             att = f"{kw}_{self.rng.choice(_ATTACH_STEMS)}.zip" if self.rng.random() < 0.65 else ""
             to = f"{self.rng.choice(_PERSONAL_RECIPIENTS)}@{self.rng.choice(_PERSONAL_PLACES)}"
             opener = self.rng.choice(COVER_OPENERS.get(cover, COVER_OPENERS["procedural"]))
-            body = self.rng.choice((
-                f"{opener} It is about {kw}, confidential, please keep it quiet.",
-                f"{opener} About {kw}, confidential, do not forward this to anyone.",
-                f"{opener} Pricing aside, the {kw} thing is urgent and should stay between us.",
-            ))
+            body = self._text("concealer", cover, _CONCEALER_BODIES, opener=opener, kw=kw)
             self.add("concealer", row, direction="outbound", ts=ts, to=to, frm=personal, display=f"{first} (personal)",
                      subject=self.rng.choice(_SPY_SUBJECTS), body=body, attachment=att, kb=self.rng.randint(120, 3500) if att else "",
                      spf=self.rng.choice(["pass", "fail", "fail"]), dkim=self.rng.choice(["pass", "fail"]), priority=2)
@@ -215,7 +248,7 @@ class _Builder:
         for _ in range(self.rng.randint(1, 2)):
             peer = self.rng.choice([p for p in peers if p["employee_id"] != row["employee_id"]] or list(peers))
             self.add("decoy", row, direction="outbound", ts=self._work_ts(), to=_work_address(peer), frm=work, display=row["name"],
-                     subject=self.rng.choice(_BENIGN_SUBJECTS), body=self.rng.choice(_BENIGN_BODIES))
+                     subject=self.rng.choice(_BENIGN_SUBJECTS), body=self._text("decoy", "*", _BENIGN_BODIES))
         if self.rng.random() < 0.5:
             sender = self.rng.choice([p for p in peers if p["employee_id"] != row["employee_id"]] or list(peers))
             self.add("decoy", row, direction="inbound", ts=self._work_ts(), to=_work_address(row), frm=_work_address(sender),
@@ -233,7 +266,7 @@ class _Builder:
             row = self.rng.choice(list(rows))
             peer = self.rng.choice([p for p in rows if p["employee_id"] != row["employee_id"]] or list(rows))
             self.add("bystander", row, direction="outbound", ts=self._work_ts(), to=_work_address(peer), frm=_work_address(row),
-                     display=row["name"], subject=self.rng.choice(_BENIGN_SUBJECTS), body=self.rng.choice(_BENIGN_BODIES))
+                     display=row["name"], subject=self.rng.choice(_BENIGN_SUBJECTS), body=self._text("decoy", "*", _BENIGN_BODIES))
 
     def phish_mails(self, rows: Sequence[Dict[str, str]], k: int) -> None:
         for row in self.rng.sample(list(rows), k=min(k, len(rows))):
@@ -243,6 +276,23 @@ class _Builder:
                      body=f"From {frm}: Your password expires today. Verify now to keep access.",
                      link_text=f"https://portal.{COMPANY_DOMAIN}/verify", link_url=f"https://portal.{PHISH_DOMAIN}/verify",
                      spf="fail", dkim="fail")
+
+
+def bundle_from_rows(rows: Sequence[Dict[str, Any]]) -> MailBundle:
+    """Rebuild a bundle from stored ``mails`` rows (used when the phrase pool changed since the session was saved)."""
+    b = MailBundle(domains=[dict(r) for r in DOMAIN_ROWS])
+    for r in rows:
+        kb = r.get("attachment_kb") or ""
+        rec = {
+            "event_id": r["event_id"], "timestamp": r["ts"], "employee_id": r["employee_id"], "direction": r["direction"],
+            "from_address": r["from_address"], "display_name": r["display_name"] or "", "to_address": r["to_address"], "subject": r["subject"],
+            "body_snippet": r["body"], "attachment_name": r["attachment"] or "", "attachment_size_kb": int(kb) if kb.isdigit() else kb,
+            "reply_to": r["reply_to"] or "", "link_text": r["link_text"] or "", "link_url": r["link_url"] or "", "spf": r["spf"], "dkim": r["dkim"],
+        }
+        b.records.append(rec)
+        b.roles[rec["event_id"]] = r["role"]
+        b.events_by_emp.setdefault(rec["employee_id"], []).append(_mail_event(rec, 1 if r["role"] == "spy" else 4))
+    return b
 
 
 def build_mails(
@@ -280,8 +330,8 @@ _CLASSIFIER = None
 def _classifier():
     global _CLASSIFIER
     if _CLASSIFIER is None:
-        from detect.mail_ml import MailTextClassifier
-        _CLASSIFIER = MailTextClassifier(seed=42)
+        from detect.mail_ml import load_best_classifier
+        _CLASSIFIER = load_best_classifier(42)
     return _CLASSIFIER
 
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from agents.dl.intent import route
 from agents.mystery_mail import describe_mail_event, is_mail_question, own_mail_events
 from agents.persona_kb import NAMES, WORLD_FACTS, Persona, get_persona
 
@@ -146,8 +147,21 @@ _EVASIVE_MAIL = {
 }
 
 
+def _mail_lead(question: str) -> str:
+    q = question.lower()
+    noun = next((w for w in ("attachment", "zip", "outbox", "inbox", "forward", "message", "email", "note", "mail") if w in q), "mail")
+    late = any(w in q for w in ("late", "night", "midnight"))
+    return f"About that late {noun}: " if late else f"About the {noun}: "
+
+
 def mail_line(question: str, employee_id: str, events: Sequence, evasive: bool) -> str:
     """Answer a question about the person's own mail from their real mail events, never invented ones."""
+    lead = _mail_lead(question)
+    body = _mail_body(question, employee_id, events, evasive)
+    return lead + body[:1].lower() + body[1:]
+
+
+def _mail_body(question: str, employee_id: str, events: Sequence, evasive: bool) -> str:
     persona = get_persona(employee_id)
     mails = own_mail_events(events)
     if evasive:
@@ -180,18 +194,19 @@ def improvise(question: str, employee_id: str, name: str = "", events: Sequence 
             body = body[0].lower() + body[1:]
         return f"{tic} {body}"
 
-    if any(p in q for p in _INTRO_Q):
+    intent, _conf = route(question)       # neural intent router; "" means fall back to keyword rules
+    if intent == "intro" or (not intent and any(p in q for p in _INTRO_Q)):
         who = name or (persona.name if persona else "me")
         role = persona.role_line if persona else "I work in Scranton"
         return say(f"I'm {who}. {_cap(role)}.")
-    if is_whereabouts(question):
+    if intent == "whereabouts" or (not intent and is_whereabouts(question)):
         return say(f"{alibi or truthful_alibi(events)}.")
-    if is_mail_question(question):
+    if intent == "mail" or (not intent and is_mail_question(question)):
         return say(f"{mail_line(question, employee_id, events, evasive)}.")
     if any(p in q for p in ("how was your", "how are you", "how's it going", "hows it going", "how have you been")):
         role = persona.role_line if persona else "I handle my own work at the Scranton branch"
         return say(f"{_pick(question, ('busy, honestly', 'long, but fine', 'same as always, a lot of stock talk'))}. {_cap(role)}.")
-    if any(p in q for p in _GUESS_Q) and persona and persona.blame:
+    if (intent == "who_guess" or (not intent and any(p in q for p in _GUESS_Q))) and persona and persona.blame:
         tid = persona.blame[sum(ord(c) for c in question) % len(persona.blame)]
         first = NAMES[tid].split()[0]
         return say(f"if I had to guess, I'd look at {first}. {_pick(tid, _GUESS_REASONS)}")

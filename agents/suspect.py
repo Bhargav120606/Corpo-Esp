@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -14,11 +15,13 @@ from agents.character_agent import (
     evaluate_answer_consistency,
     load_story_character,
 )
+from agents.dl.intent import classify as classify_intent
 from agents.email_explainer import explain_email
 from agents.llm import generate_llm_reply
 from agents.logs import EmployeeEvent
 from agents.office_personas import get_office_profile
 from agents.scripted import generate_scripted_reply
+from agents.store import get_store
 from agents.world import (
     get_agent_profile,
     get_office_thoughts,
@@ -123,12 +126,23 @@ def answer_with_meta(
     """Answer an investigator's question with consistency check and Office thought metadata."""
     world = get_world(data_dir=data_dir, session_id=session_id)
     agent = world.get_agent(employee_id)
-    return agent.respond_with_meta(
+    t0 = time.perf_counter()
+    result = agent.respond_with_meta(
         question=question,
         history=history,
         llm_fn=gated_llm_reply,
         scripted_fn=generate_scripted_reply,
     )
+    if session_id == "CASE-MYSTERY":
+        intent, conf = classify_intent(question)
+        result.setdefault("intent", intent)
+        result.setdefault("intent_conf", round(conf, 3))
+        get_store().log_transcript(
+            session_id, employee_id, question, str(result.get("answer", "")), str(result.get("mood", "")), str(result.get("source", "")),
+            str(result.get("intent", "")), float(result.get("intent_conf", 0.0) or 0.0), (time.perf_counter() - t0) * 1000,
+            int(result.get("pressure", 0) or 0), bool(getattr(agent, "caught", False)),
+        )
+    return result
 
 
 __all__ = [

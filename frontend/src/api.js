@@ -5,6 +5,13 @@ import { scoreCall } from './demo/scoring.js';
 import { demoOfficeThoughts, scriptedAnswer } from './demo/suspects.js';
 import { normaliseInspect } from './os/mailModel.js';
 import { buildReport } from './report.js';
+import * as datareq from './story/datareq.js';
+
+/** The offline Data Request returns null for a session it has never seen (e.g. after a reload). */
+function demoSession(result) {
+  if (result == null) throw new ApiError('That data request session is gone. Start a new one.', 'http', 404);
+  return result;
+}
 
 const BASE = (import.meta.env?.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const PROBE_TIMEOUT = 2_000;
@@ -130,6 +137,20 @@ const liveClient = {
   mysteryCase: () => request(`${BASE}/api/mystery`),
   reshuffleMystery: () => request(`${BASE}/api/mystery/reshuffle`, { method: 'POST' }),
   accuse: (id, body) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/accuse`, { method: 'POST', body }),
+  datareqStart: (seed) => request(`${BASE}/api/mystery/datareq/start${seed == null ? '' : `?seed=${encodeURIComponent(seed)}`}`, { method: 'POST' }),
+  datareqSend: (session_id, step_id, choice) =>
+    request(`${BASE}/api/mystery/datareq/send`, { method: 'POST', body: { session_id, step_id, choice } }),
+  datareqInbox: (sessionId) => request(`${BASE}/api/mystery/datareq/inbox?session_id=${encodeURIComponent(sessionId)}`),
+  datareqChart: async (sessionId, channel) => {
+    try {
+      return await request(`${BASE}/api/mystery/datareq/chart?session_id=${encodeURIComponent(sessionId)}&channel=${encodeURIComponent(channel)}`);
+    } catch (error) {
+      if (error.kind === 'http' && error.status === 404) return null; // nothing there
+      throw error;
+    }
+  },
+  datareqAnswer: (session_id, letters) =>
+    request(`${BASE}/api/mystery/datareq/answer`, { method: 'POST', body: { session_id, letters } }),
   mail: () => listOrEmpty(`${BASE}/api/mail`),
   mysteryMail: () => listOrEmpty(`${BASE}/api/mystery/mail`),
   inspect: async (id) => {
@@ -380,6 +401,11 @@ const demoClient = {
     }
     return scoreCall(c, call, (c.campaign_ids ?? []).every((x) => demoQuarantined.has(x)));
   },
+  datareqStart: async (seed) => datareq.start(seed),
+  datareqSend: async (sessionId, stepId, choice) => demoSession(datareq.sendStep(sessionId, stepId, choice)),
+  datareqInbox: async (sessionId) => demoSession(datareq.inbox(sessionId)),
+  datareqChart: async (sessionId, channel) => datareq.chart(sessionId, channel),
+  datareqAnswer: async (sessionId, letters) => demoSession(datareq.answer(sessionId, letters)),
   mail: () => mock('mail'),
   mysteryMail: async () => [],
   inspect: async (id) => {

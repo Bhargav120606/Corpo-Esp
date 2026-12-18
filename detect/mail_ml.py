@@ -46,3 +46,14 @@ class MailTextClassifier:
             weight=round(prob * blend_weight, 4),
             detail=f"TF-IDF text classifier phishing probability {prob:.2f}",
         )
+
+
+def load_best_classifier(seed: int = 42):
+    """Neural + TF-IDF ensemble when trained weights exist (they are only saved if they beat TF-IDF), else TF-IDF alone."""
+    base = MailTextClassifier(seed=seed)
+    try:
+        from agents.dl.mail_cnn import EnsembleMailClassifier, NeuralMailClassifier
+    except ImportError:
+        return base
+    neural = NeuralMailClassifier.load()
+    return EnsembleMailClassifier(neural, base) if neural is not None else base

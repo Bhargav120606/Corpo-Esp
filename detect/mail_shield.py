@@ -6,7 +6,7 @@ from typing import Any
 
 from detect.base import Alert
 from detect.loader import LogDataset
-from detect.mail_ml import MailTextClassifier
+from detect.mail_ml import MailTextClassifier, load_best_classifier
 from detect.mail_rules import (
     COMPANY_DOMAIN,
     classify_verdict,
@@ -29,7 +29,7 @@ def _mail_severity(risk: float) -> str:
 def score_emails(
     dataset: LogDataset,
     seed: int = 42,
-    classifier: MailTextClassifier | None = None,
+    classifier: Any = None,
 ) -> tuple[list[dict[str, Any]], list[Alert]]:
     """Score every email in ``dataset`` and emit alerts for phishing or impersonation.
 
@@ -40,7 +40,7 @@ def score_emails(
     if not resolved_rows:
         return [], []
 
-    classifier = classifier or MailTextClassifier(seed=seed)
+    classifier = classifier or load_best_classifier(seed)
     mail_scores: list[dict[str, Any]] = []
     alerts: list[Alert] = []
 
