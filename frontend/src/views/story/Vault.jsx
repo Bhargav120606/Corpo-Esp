@@ -4,37 +4,35 @@ import { recordStat } from '../../story/campaignStats.js';
 import PamPortrait from '../../story/PamPortrait.jsx';
 import { blip } from '../../story/sfx.js';
 import {
-  auditLost, auditWon, BRIEF, buildLog, DOCS, flagRow, LIVES, makeVault, OFFICE_RULES, penTest, rank, ROLES, score, startAudit, THREATS, toggleCell,
+  auditLost, auditWon, BRIEF, buildLog, flagRow, LIVES, OFFICE_RULES, rank, score, startAudit, THREATS,
 } from '../../story/vaultGame.js';
 import '../../styles/vault.css';
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
- * Checkpoint 4: The Insider Threat & Corporate Vault. A two-round office mini game.
- * brief -> audit (flag the real leaks) -> vault (fix who can open what) -> done.
+ * Checkpoint 4: The Insider Threat & Corporate Vault. One night at the vault: read the badge log and flag the real leaks.
+ * brief -> audit -> done.
  */
 export default function Vault() {
   const [seed, setSeed] = useState(newSeed);
   const [phase, setPhase] = useState('brief');
-  const [failedLocks, setFailedLocks] = useState(0);
   const [lives, setLives] = useState(LIVES);
 
-  const again = () => { setSeed(newSeed()); setFailedLocks(0); setLives(LIVES); setPhase('brief'); };
+  const again = () => { setSeed(newSeed()); setLives(LIVES); setPhase('brief'); };
 
   return (
     <main className="vault">
       <header className="vault-top">
         <strong className="vault-logo">DUNDER MIFFLIN SECURITY</strong>
         <span className="vault-step">
-          {['brief', 'audit', 'vault', 'done'].map((p, i) => <i key={p} className={phase === p ? 'on' : ''}>{i + 1}</i>)}
+          {['brief', 'audit', 'done'].map((p, i) => <i key={p} className={phase === p ? 'on' : ''}>{i + 1}</i>)}
         </span>
         <a className="button vault-exit" href="#/start">Exit to Homepage</a>
       </header>
       {phase === 'brief' && <Brief onStart={() => setPhase('audit')} />}
-      {phase === 'audit' && <Audit key={seed} seed={seed} onLost={again} onWon={(left) => { setLives(left); setPhase('vault'); }} />}
-      {phase === 'vault' && <VaultRound key={seed} seed={seed} onLocked={(fails) => { setFailedLocks(fails); recordStat({ vault: { points: score({ lives, failedLocks: fails }), lives, fails } }); setPhase('done'); }} />}
-      {phase === 'done' && <Done points={score({ lives, failedLocks })} lives={lives} failedLocks={failedLocks} onAgain={again} />}
+      {phase === 'audit' && <Audit key={seed} seed={seed} onLost={again} onWon={(left) => { setLives(left); recordStat({ vault: { points: score({ lives: left }), lives: left } }); setPhase('done'); }} />}
+      {phase === 'done' && <Done points={score({ lives })} lives={lives} onAgain={again} />}
     </main>
   );
 }
@@ -54,7 +52,7 @@ function Brief({ onStart }) {
     <section className="vault-brief">
       <div className="vault-card">
         <h1>The Insider Threat &amp; Corporate Vault</h1>
-        <p className="vault-sub">Round 1: spot the leak. Round 2: lock the vault.</p>
+        <p className="vault-sub">One night shift: spot the leaks before the Q3 price plan walks out the door.</p>
         <h2>Office rules (what normal looks like)</h2>
         <ul>{OFFICE_RULES.map((rule) => <li key={rule}>{rule}</li>)}</ul>
         <p className="vault-note">{BRIEF.warning}</p>
@@ -65,7 +63,7 @@ function Brief({ onStart }) {
   );
 }
 
-/** Round 1: the badge log. Click FLAG on a line you think is a real leak. */
+/** The badge log. Click FLAG on a line you think is a real leak. */
 function Audit({ seed, onWon, onLost }) {
   const log = useMemo(() => buildLog(seed), [seed]);
   const [state, setState] = useState(startAudit);
@@ -84,7 +82,7 @@ function Audit({ seed, onWon, onLost }) {
   return (
     <section className="vault-play">
       <div className="vault-bar">
-        <h2>Round 1: Night Shift Audit</h2>
+        <h2>Night Shift Audit</h2>
         <span aria-label={`${state.lives} of ${LIVES} staplers left`}>
           Staplers: {Array.from({ length: LIVES }, (_, i) => <i key={i} className={`stapler ${i < state.lives ? '' : 'gone'}`} />)}
         </span>
@@ -123,7 +121,7 @@ function Audit({ seed, onWon, onLost }) {
               ? <><strong>{verdict.kind === 'leak' ? 'Caught one! ' : 'Oops! '}{verdict.title}</strong><p>{verdict.who}: {verdict.why}</p></>
               : <p>Click FLAG on a line that breaks the rules.</p>}
           </div>
-          {won && <button type="button" className="button button-main" onClick={() => onWon(state.lives)}>Lock the vault &gt;</button>}
+          {won && <button type="button" className="button button-main" onClick={() => onWon(state.lives)}>Finish the shift &gt;</button>}
           {lost && (
             <div className="vault-lost">
               <p>Out of staplers! Michael sends you home. A new night, a new log.</p>
@@ -132,91 +130,23 @@ function Audit({ seed, onWon, onLost }) {
           )}
         </aside>
       </div>
-      {won && <Boss text={BRIEF.vault} />}
+      {won && <Boss text={BRIEF.won} />}
     </section>
   );
 }
 
-/** Round 2: the permission table. Toggle cells, then Dwight tries to break in. */
-function VaultRound({ seed, onLocked }) {
-  const [matrix, setMatrix] = useState(() => makeVault(seed));
-  const [fails, setFails] = useState(0);
-  const [test, setTest] = useState(null);
-
-  const toggle = (docId, role) => { setMatrix((m) => toggleCell(m, docId, role)); setTest(null); blip(true); };
-  const run = () => {
-    const result = penTest(matrix, seed + fails);
-    setTest(result);
-    blip(result.passed);
-    if (!result.passed) setFails(fails + 1);
-  };
-
-  return (
-    <section className="vault-play">
-      <div className="vault-bar">
-        <h2>Round 2: Vault Keeper</h2>
-        <span>Failed pen-tests: <b>{fails}</b></span>
-      </div>
-      <div className="vault-split">
-        <div className="vault-logwrap">
-          <table className="vault-matrix">
-            <thead><tr><th>File</th>{ROLES.map((role) => <th key={role}>{role}</th>)}</tr></thead>
-            <tbody>
-              {DOCS.map((doc) => (
-                <tr key={doc.id}>
-                  <th scope="row">{doc.name}</th>
-                  {ROLES.map((role) => {
-                    const yes = matrix[doc.id][role];
-                    return (
-                      <td key={role}>
-                        <button type="button" className={`cell ${yes ? 'yes' : 'no'}`} aria-pressed={yes} aria-label={`${role} ${yes ? 'can' : 'cannot'} open ${doc.name}`} onClick={() => toggle(doc.id, role)}>
-                          {yes ? 'OPEN' : 'LOCKED'}
-                        </button>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="vault-note">Rule: each file is opened only by the departments that need it. Managers see sales and finance files. IT looks after backups. Temps see nothing secret.</p>
-        </div>
-        <aside className="vault-side">
-          <button type="button" className="button button-main" onClick={run}>Run Dwight&apos;s pen-test</button>
-          <div className="vault-verdict" role="status" aria-live="polite">
-            {!test && <p>Dwight is waiting at the vault door in a ski mask.</p>}
-            {test && (
-              <>
-                <strong>{test.passed ? 'Vault secure! Dwight gave up.' : `Dwight found ${test.wrong} problem${test.wrong === 1 ? '' : 's'}.`}</strong>
-                <ul className="vault-results">
-                  {test.results.map((r) => (
-                    <li key={`${r.docId}-${r.role}`} className={r.ok ? 'pass' : 'fail'}>
-                      {r.ok ? 'OK' : 'FAIL'} - {r.who} ({r.role}) {r.granted ? 'opened' : 'was blocked from'} {r.doc}
-                      {!r.ok && <small>{r.shouldAllow ? ' They need this file.' : ' They should not get in.'}</small>}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-          {test?.passed && <button type="button" className="button button-main" onClick={() => onLocked(fails)}>Finish the shift &gt;</button>}
-        </aside>
-      </div>
-    </section>
-  );
-}
-
-function Done({ points, lives, failedLocks, onAgain }) {
+function Done({ points, lives, onAgain }) {
   return (
     <section className="vault-brief">
       <div className="vault-card">
-        <h1>Case closed</h1>
-        <p className="vault-sub">The leak is stopped and the vault is locked.</p>
+        <h1>Shift over</h1>
+        <p className="vault-sub">Every leak is caught, and the Q3 price plan is still in the vault.</p>
         <p className="vault-score"><b>{points}</b> / 1000</p>
         <p className="vault-rank">Rank: {rank(points)}</p>
         <ul>
+          <li>Leaks caught: {THREATS} of {THREATS}</li>
+          <li>Wrong flags: {LIVES - lives}</li>
           <li>Staplers left: {lives} of {LIVES}</li>
-          <li>Failed pen-tests: {failedLocks}</li>
         </ul>
         <button type="button" className="button" onClick={onAgain}>Play again (new night)</button>
         <ContinueButton from={4} />

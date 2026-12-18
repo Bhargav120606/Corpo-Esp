@@ -1,6 +1,5 @@
 // Checkpoint 4: The Insider Threat & Corporate Vault.
-// Round 1 (Detect): read the night's badge log and flag the real leaks, not the look-alikes.
-// Round 2 (Secure): fix the vault's who-can-open-what table, then Dwight's pen-test tries to break in.
+// Read the night's badge log at the vault (the Q3 price plan's folder) and flag the real leaks, not the look-alikes.
 // Pure logic only, seeded like the maze in checkpoint 3, so every run differs and tests can replay one. All the story text is here.
 import { Rng } from './datareq.js';
 
@@ -17,9 +16,9 @@ export const OFFICE_RULES = [
 ];
 
 export const BRIEF = {
-  michael: 'Pam got the access code for the Q3 price plan. But PaperPlex still has people inside, and that plan cannot leak like the last one. Dwight put badge readers on everything. Read tonight\'s log and flag the three real leaks.',
+  michael: 'Pam got the access code for the Q3 price plan, and it is locked in the vault. But PaperPlex still has people inside, and that plan cannot leak like the last one. Dwight put badge readers on everything. Read tonight\'s log and flag the three real leaks.',
   warning: 'Careful: some odd-looking entries are innocent. A wrong flag costs you a stapler.',
-  vault: 'Good work. Now lock the Q3 price plan in the vault. Someone left the permissions a mess. Set who may open each file, then Dwight tries to break in.',
+  won: 'All three leaks, caught red-handed. The Q3 price plan stays in the vault. Finish the shift!',
 };
 
 const P = {
@@ -109,54 +108,8 @@ export function flagRow(state, log, id) {
   return { state: { ...state, wrong: [...state.wrong, id], lives: state.lives - 1 }, row };
 }
 
-// ---- Round 2: the vault ----
-export const ROLES = ['Manager', 'Sales', 'Finance', 'IT', 'Temp'];
-export const DOCS = [
-  { id: 'price', name: 'Q3 Price Plan', allow: ['Manager', 'Sales'] },
-  { id: 'clients', name: 'Client List', allow: ['Manager', 'Sales'] },
-  { id: 'payroll', name: 'Payroll', allow: ['Manager', 'Finance'] },
-  { id: 'bid', name: 'Bid 2026', allow: ['Manager', 'Finance'] },
-  { id: 'backups', name: 'Server Backups', allow: ['IT'] },
-];
-const WHO_FOR_ROLE = { Manager: 'Michael Scott', Sales: 'Jim Halpert', Finance: 'Angela Martin', IT: 'Hank Tate', Temp: 'Kelly Kapoor' };
-
-/** The right answer: matrix[docId][role] is true when that role may open the file. */
-export const policyMatrix = () => Object.fromEntries(DOCS.map((d) => [d.id, Object.fromEntries(ROLES.map((r) => [r, d.allow.includes(r)]))]));
-
-/** The messy table the player starts with: four cells flipped (two too open, two too strict), different every run. */
-export function makeVault(seed) {
-  const rng = new Rng((seed ^ 0x2545f491) >>> 0);
-  const matrix = policyMatrix();
-  const open = rng.shuffle(DOCS.flatMap((d) => ROLES.filter((r) => !matrix[d.id][r]).map((r) => [d.id, r]))).slice(0, 2);
-  const strict = rng.shuffle(DOCS.flatMap((d) => ROLES.filter((r) => matrix[d.id][r]).map((r) => [d.id, r]))).slice(0, 2);
-  [...open, ...strict].forEach(([d, r]) => { matrix[d][r] = !matrix[d][r]; });
-  return matrix;
-}
-
-export const toggleCell = (matrix, docId, role) => ({ ...matrix, [docId]: { ...matrix[docId], [role]: !matrix[docId][role] } });
-
-/** Every cell that differs from the policy. */
-export function wrongCells(matrix) {
-  const right = policyMatrix();
-  return DOCS.flatMap((d) => ROLES.filter((r) => matrix[d.id][r] !== right[d.id][r]).map((r) => ({ docId: d.id, role: r })));
-}
-
-/**
- * Dwight's pen-test: he tries to open files as different people. Up to 3 broken cells show up as failures
- * (too open: he gets in; too strict: the right person is locked out), mixed with a few that work.
- */
-export function penTest(matrix, seed) {
-  const rng = new Rng((seed ^ 0x51ed270b) >>> 0);
-  const right = policyMatrix();
-  const name = (id) => DOCS.find((d) => d.id === id).name;
-  const asResult = ({ docId, role }) => ({ docId, role, who: WHO_FOR_ROLE[role], doc: name(docId), shouldAllow: right[docId][role], granted: matrix[docId][role], ok: matrix[docId][role] === right[docId][role] });
-  const broken = rng.shuffle(wrongCells(matrix)).slice(0, 3).map(asResult);
-  const fine = rng.shuffle(DOCS.flatMap((d) => ROLES.map((r) => ({ docId: d.id, role: r }))).filter(({ docId, role }) => matrix[docId][role] === right[docId][role])).slice(0, 6 - broken.length).map(asResult);
-  return { passed: wrongCells(matrix).length === 0, results: rng.shuffle([...broken, ...fine]), wrong: wrongCells(matrix).length };
-}
-
-/** Points, out of 1000: a stapler lost costs 150 and a failed pen-test costs 100. */
-export const score = ({ lives, failedLocks }) => Math.max(100, 1000 - (LIVES - lives) * 150 - failedLocks * 100);
+/** Points, out of 1000: every stapler lost to a wrong flag costs 300. */
+export const score = ({ lives }) => Math.max(100, 1000 - (LIVES - lives) * 300);
 
 export function rank(points) {
   if (points >= 900) return 'Head of Security';

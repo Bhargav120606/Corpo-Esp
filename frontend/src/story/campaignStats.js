@@ -54,7 +54,7 @@ export function campaignReport(stats = loadStats(), mission = getMission()) {
   }
   if (stats.vault) {
     card.push(`VAULT ${stats.vault.points}`);
-    said.push(`we locked the vault with ${stats.vault.points} of 1000 points`);
+    said.push(`we caught every vault leak for ${stats.vault.points} of 1000 points`);
   }
   const mystery = stats.suspects?.['CASE-MYSTERY'];
   if (mystery) {

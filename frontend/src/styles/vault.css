@@ -35,9 +35,8 @@
 
 .vault-split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
 .vault-logwrap { padding: 0; overflow-x: auto; }
-.vault-matrix + .vault-note, .vault-logwrap > .vault-note { margin: 12px; }
-.vault-log, .vault-matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
-.vault-log th, .vault-matrix thead th { padding: 8px; text-align: left; color: #fff; background: #23264a; }
+.vault-log { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vault-log th { padding: 8px; text-align: left; color: #fff; background: #23264a; }
 .vault-log td { padding: 8px; vertical-align: middle; border-bottom: 2px dotted var(--line); }
 .vault-log td small { display: block; color: var(--ink-soft); }
 .vault-log tr:hover td { background: var(--yellow-soft); }
@@ -56,16 +55,6 @@
 .vault-verdict p { margin: 4px 0 0; }
 .vault-lost { padding: 10px; background: #fbd5d5; border: 2px solid var(--critical); }
 
-.vault-matrix th[scope='row'] { padding: 8px; text-align: left; background: var(--panel-alt); white-space: nowrap; }
-.vault-matrix td { padding: 6px; text-align: center; border-bottom: 2px dotted var(--line); }
-.cell { width: 82px; padding: 8px 0; font: 700 11px var(--mono); color: #fff; border: 2px solid var(--ink); cursor: pointer; }
-.cell.yes { background: var(--valid); }
-.cell.no { background: var(--critical); }
-.cell:hover { filter: brightness(1.15); }
-.vault-results { list-style: none; padding: 0 !important; }
-.vault-results li { padding: 4px 0; border-bottom: 1px dotted var(--line); }
-.vault-results li.pass { color: var(--valid); }
-.vault-results li.fail { color: var(--critical); font-weight: 700; }
 
 @media (max-width: 860px) {
   .vault-brief, .vault-split { grid-template-columns: minmax(0, 1fr); }
