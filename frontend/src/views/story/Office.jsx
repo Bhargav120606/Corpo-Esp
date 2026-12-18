@@ -36,6 +36,11 @@ export default function Office() {
   useEffect(() => { scene.current?.setGoal(goal); }, [goal]);
 
   function open(place) {
+    if (place === 'door') {
+      try {
+        window.sessionStorage.removeItem('branch_shield_briefed');
+      } catch { /* ignore storage errors */ }
+    }
     if (getProblem() === 'paper-cut') {
       // Problem statement 1 is short: logs and emails on the computer, people at the door.
       go(place === 'computer' ? '#/logs' : `#/interview/${CASE_ID}`);
