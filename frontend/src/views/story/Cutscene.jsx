@@ -1,4 +1,3 @@
-import HomeLink from '../../components/HomeLink.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { createBossRoom, SHOT } from '../../story/pixel/bossRoom.js';
 import { CHAPTER_1_ACTS } from '../../story/openingActs.js';
@@ -109,46 +108,33 @@ function BossScene() {
   return (
     <main className={`cut ${last ? 'cut-end' : ''}`} onClick={next}>
       <PixelScene make={make} />
-      <HomeLink floating />
       <a className="button cut-back" href="#/start" aria-label="Back to all problem statements" onClick={(e) => e.stopPropagation()}>&lt; Back</a>
+      <button
+        type="button"
+        className="button"
+        style={{ position: 'fixed', right: 16, top: 16, zIndex: 4, boxShadow: '3px 3px 0 var(--ink)' }}
+        onClick={(e) => { e.stopPropagation(); finish(); }}
+      >
+        Skip &gt;&gt;
+      </button>
       {act.stock && <Stock fallen={act.stock === 'after'} />}
       {last && <p className="cut-bang" aria-hidden="true">BANG!</p>}
       {act.text && (
         <div className="cut-line">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <strong>Michael Scott</strong>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                type="button"
-                className="button"
-                style={{ padding: '2px 10px', fontSize: 12 }}
-                onClick={(e) => { e.stopPropagation(); next(); }}
-              >
-                Next &gt;
-              </button>
-              <button
-                type="button"
-                className="button"
-                style={{ padding: '2px 10px', fontSize: 12 }}
-                onClick={(e) => { e.stopPropagation(); finish(); }}
-              >
-                Skip &gt;&gt;
-              </button>
-            </div>
+            <button
+              type="button"
+              className="button"
+              style={{ padding: '2px 10px', fontSize: 12 }}
+              onClick={(e) => { e.stopPropagation(); next(); }}
+            >
+              Next &gt;
+            </button>
           </div>
           <p aria-hidden="true">{text}{!done && <span className="cursor" />}</p>
           <p className="sr-only" aria-live="polite">{act.text}</p>
         </div>
-      )}
-      {!act.text && (
-        <button
-          type="button"
-          className="button"
-          style={{ position: 'fixed', right: 16, top: 16, zIndex: 4 }}
-          onClick={(e) => { e.stopPropagation(); finish(); }}
-        >
-          Skip &gt;&gt;
-        </button>
       )}
     </main>
   );

@@ -97,7 +97,6 @@ export default function ScanOS() {
       {open_.filter((t) => t.kind === 'system').length > 1 && (
         <p className="scanos-foot">Shortcut for all the system threats at once: <code>{FIX_ALL_CMD}</code></p>
       )}
-      {saved.scannedAt && <p className="scanos-foot"><button type="button" className="link-button" onClick={() => { clearScan(); setPhase('ready'); }}>Forget this scan</button></p>}
     </div>
   );
 }
