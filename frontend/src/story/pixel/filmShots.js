@@ -364,7 +364,7 @@ export const SHOTS = {
   glassPamAgain: { cam: [[0, 140, 110, 1.6], [2.0, 122, 106, 2.2]], paint: (t, s) => glass(t, { handset: true, p: { gaze: 1, eyes: 'half', mouth: mouthOf(t, s, false) }, m: { mood: 'angry' } }) },
   glassNow: { shake: 4, cam: [[0, 296, 66, 2.4], [0.08, 296, 60, 3.6]], paint: (t, s) => glass(t, { handset: true, p: {}, m: { mood: 'angry', mouth: mouthOf(t, s + 0.4, true) } }) },
   putDown: { cam: [[0, 192, 108, 1], [0.8, 130, 108, 1.5]], paint: (t) => glass(t, { handset: t < 0.4, p: { eyes: 'half' }, jim: 330 + Math.max(0, t - 0.6) * 90, m: { mood: 'angry' } }) },
-  screen: { cam: [[0, 192, 108, 1], [0.3, 192, 92.5, 5.6, 1.5]], paint: (t) => { reception(0); person('pam', 318, 88, { gaze: -1 }, 1); counter(); monitor(141, 62, 3); if (t > 1.3) r(150, 71, 84, 57, '#0b2ee0'); if (t > 1.6) { word('ShieldOS', 192, 100, 9, '#f7f4ea'); } } },
+  screen: { cam: [[0, 192, 108, 1], [0.3, 192, 92.5, 5.6, 1.5]], paint: (t) => { reception(0); person('pam', 318, 88, { gaze: -1 }, 1); counter(); monitor(141, 62, 3); if (t > 1.3) r(0, 0, W, H, '#0b2ee0'); if (t > 1.6) { word('ShieldOS', 192, 100, 9, '#f7f4ea'); } } },
 };
 
 // ---------- drawing a shot on the page ----------
@@ -390,8 +390,7 @@ export function createFilmScene(w, h, act) {
   if (!shot) throw new Error(`No shot called ${act.shot}`);
   const keys = act.cam ?? shot.cam;
   const says = (act.talk ?? 0) * 0.08;
-  const ox = Math.floor((w - W) / 2);
-  const oy = Math.floor((h - H) / 2);
+  // The picture always fills the whole page, with no empty or stretched strips
   const world = Object.assign(document.createElement('canvas'), { width: W, height: H });
   return {
     draw(ctx, tick) {
@@ -402,20 +401,16 @@ export function createFilmScene(w, h, act) {
       shot.paint(t, says, act);
       const [cx, cy, z] = camera(keys, t);
       const zoom = Math.max(1, z);
-      const vw = W / zoom;
-      const vh = H / zoom;
+      // Keep the height the shot asks for and show more at the sides; crop top and bottom only when the whole room is too narrow
+      const vw = Math.min(W, ((H / zoom) * w) / h);
+      const vh = (vw * h) / w;
       const sx = Math.max(0, Math.min(W - vw, cx - vw / 2));
       const sy = Math.max(0, Math.min(H - vh, cy - vh / 2));
       const [jx, jy] = shot.shake && t < 0.5 ? SHAKE[Math.min(SHAKE.length - 1, tick)].map((n) => Math.round((n * shot.shake) / 3)) : [0, 0];
       ctx.imageSmoothingEnabled = false;
-      // Pages wider or taller than the picture get its edges stretched, so there is never an empty strip
-      if (ox > 0) { ctx.drawImage(world, 0, 0, 1, H, 0, oy, ox, H); ctx.drawImage(world, W - 1, 0, 1, H, ox + W, oy, w - ox - W, H); }
-      if (oy > 0) { ctx.drawImage(world, 0, 0, W, 1, ox, 0, W, oy); ctx.drawImage(world, 0, H - 1, W, 1, ox, oy + H, W, h - oy - H); }
-      if (ox > 0 && oy > 0) {
-        ctx.drawImage(world, 0, 0, 1, 1, 0, 0, ox, oy); ctx.drawImage(world, W - 1, 0, 1, 1, ox + W, 0, w - ox - W, oy);
-        ctx.drawImage(world, 0, H - 1, 1, 1, 0, oy + H, ox, h - oy - H); ctx.drawImage(world, W - 1, H - 1, 1, 1, ox + W, oy + H, w - ox - W, h - oy - H);
-      }
-      ctx.drawImage(world, sx, sy, vw, vh, ox + jx, oy + jy, W, H);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(world, sx, sy, vw, vh, jx, jy, w, h);
     },
   };
 }

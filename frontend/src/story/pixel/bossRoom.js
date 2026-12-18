@@ -1,6 +1,9 @@
 // The cutscene of problem statement 1: the boss sits down at his desk, talks to us and bangs the table. Drawn in code.
 import { createGrid, toCanvas } from './grid.js';
-import { edged, tone } from './portrait.js';
+import { edged, PORTRAIT, tone } from './portrait.js';
+import { face } from './filmChars.js';
+
+const SAME_FACE = true; // false brings back the older, rounder face drawn below
 
 export const SHOT = { w: 130, h: 196 }; // the part that must always be on the page, in dots
 const TOP = 12; // wall above the picture
@@ -8,7 +11,7 @@ const DESK = 148; // the table starts here
 const C = {
   wall: '#e6e2d3', wallLow: '#d8d2bf', frame: '#2c2a30', slat: '#d9d6c6', slatDark: '#8f8c7c', leaf: '#5d7f4d', leafDark: '#3f5f38',
   skin: '#edc4a0', shade: '#d39c78', dark: '#a86f50', hair: '#2d2320', hairHi: '#4d3b33', suit: '#3b3d45', stripe: '#4b4e58', suitHi: '#555965', suitDark: '#24252b',
-  shirt: '#bcd3ea', shirtDark: '#8eabc9', tie: '#57447a', tieHi: '#a697c9', white: '#f7f4ea', ink: '#1b1d3a', wood: '#5a3826', woodHi: '#8a5c3c', woodDark: '#3c2418',
+  shirt: '#a9c4f2', shirtDark: '#7f9ccc', tie: '#3a3d4a', tieHi: '#54586a', white: '#f7f4ea', ink: '#1b1d3a', wood: '#5a3826', woodHi: '#8a5c3c', woodDark: '#3c2418',
 };
 const RAINBOW = ['#e23b3b', '#f08a24', '#f5d02c', '#3fae4f', '#2f7fe0', '#e0489c', '#34c0c9'];
 
@@ -89,12 +92,28 @@ export function boss({ mood = 'calm', mouth = 0, blink = false } = {}) {
   row(70, 11, C.dark, 7);
   g.poly([[at(-13), 79], [at(13), 79], [at(2), 146], [at(-2), 146]], C.shirt);
   g.poly([[at(-14), 80], [at(-26), 87], [at(-24), 104], [at(-30), 108], [at(-3), 150], [at(-1), 144]], C.suitHi).poly([[at(14), 80], [at(26), 87], [at(24), 104], [at(30), 108], [at(3), 150], [at(1), 144]], C.suitHi);
-  g.poly([[at(-12), 76], [at(-3), 88], [at(-10), 97], [at(-16), 81]], '#d6e5f4').poly([[at(12), 76], [at(3), 88], [at(10), 97], [at(16), 81]], '#d6e5f4');
+  g.poly([[at(-12), 76], [at(-3), 88], [at(-10), 97], [at(-16), 81]], C.white).poly([[at(12), 76], [at(3), 88], [at(10), 97], [at(16), 81]], C.white);
   g.poly([[at(-12), 76], [at(-11), 76], [at(-2), 88], [at(-3), 89]], C.shirtDark).poly([[at(12), 76], [at(11), 76], [at(2), 88], [at(3), 89]], C.shirtDark);
   const check = (x, y) => ((x + y) % 6 < 2 && (x - y + 600) % 6 < 2 ? C.tieHi : C.tie);
   g.poly([[at(-4), 86], [at(4), 86], [at(3), 94], [at(-3), 94]], tone(C.tie, -0.2)).poly([[at(-3), 94], [at(3), 94], [at(7), 138], [at(0), 148], [at(-7), 138]], check);
 
-  // Head
+  // Head: the same Michael as the opening cutscenes (filmChars.js), scaled up to this size
+  if (SAME_FACE) {
+    const src = face('michael', { mood: mood === 'worried' ? 'annoyed' : mood, eyes: blink ? 'closed' : 'open', mouth: [null, 'talk', 'shout'][mouth] });
+    const k = 4 / 3;
+    const ox = B.mid - PORTRAIT.mid * k;
+    const oy = 76 - 53 * k;
+    for (let y = 0; y < 77; y += 1) {
+      const sy = Math.floor((y - oy) / k);
+      if (sy < 0 || sy > 53) continue;
+      for (let x = 0; x < B.w; x += 1) {
+        const sx = Math.floor((x - ox) / k);
+        const c = sx >= 0 && sx < src.w ? src.cells[sy * src.w + sx] : null;
+        if (c) g.rect(x, y, 1, 1, c);
+      }
+    }
+    return edged(g);
+  }
   both(20, 43, 3, 13, C.shade);
   both(20, 46, 1, 7, C.dark);
   row(22, 20, C.skin, 36);
