@@ -1,5 +1,6 @@
 import db from '../../localDb.js';
 import { CAR, createStakeout } from '../../story/pixel/stakeout.js';
+import { startMission } from '../../story/pamMission.js';
 import PixelScene from '../../story/PixelScene.jsx';
 import '../../styles/start.css';
 
@@ -7,7 +8,7 @@ import '../../styles/start.css';
 const PROBLEMS = [
   { name: 'Operation Paper Cut', topic: 'Who leaked the price plan?', href: '#/cutscene' },
   { name: 'The Fake Helpdesk', topic: 'Who sent the phishing email?', href: '#/helpdesk' },
-  { name: 'Mystery Spy', topic: 'Catch a random undercover mole', href: '#/os/branchlink' },
+  { name: 'Mystery Spy', topic: 'Catch a random undercover mole', href: '#/pam', onOpen: () => startMission() },
   { name: 'Classified', topic: 'Opens soon' },
 ];
 
@@ -22,11 +23,11 @@ export default function Start() {
           <h1>Employee Espionage</h1>
         </div>
         <ol className="start-blocks">
-          {PROBLEMS.map(({ name, topic, href }, i) => {
+          {PROBLEMS.map(({ name, topic, href, onOpen }, i) => {
             const Block = href ? 'a' : 'div';
             return (
               <li key={i}>
-                <Block className={`start-block ${href ? '' : 'locked'}`} href={href}>
+                <Block className={`start-block ${href ? '' : 'locked'}`} href={href} onClick={onOpen}>
                   <span>Checkpoint {i + 1}</span>
                   <strong>{name}</strong>
                   <span>{topic}</span>

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import HomeLink from '../components/HomeLink.jsx';
 import BossGuide from '../story/BossGuide.jsx';
+import { getMission, stageAtLeast, subscribeMission } from '../story/pamMission.js';
 import { useData, useResource } from '../DataContext.jsx';
 import '../styles/os.css';
 import '../styles/papercut.css';
@@ -13,6 +14,7 @@ import DemoGuide from './DemoGuide.jsx';
 import { appForHash } from './links.js';
 import Infection from './Infection.jsx';
 import { loadReadMail, onMailReadChange } from './mailReadStore.js';
+import MissionLayer from './MissionLayer.jsx';
 import { OsContext } from './OsContext.js';
 import { loadScan } from './scanos/threats.js';
 import { useWindows } from './useWindows.js';
@@ -42,15 +44,16 @@ function markOsIntroSeen() {
 }
 
 /** ShieldOS: the desktop, its icons, the two bars and the windows. */
-export default function Desktop({ route }) {
+export default function Desktop({ route, mission = false }) {
   const area = useRef(null);
   const desk = useWindows(area);
   const [toasts, setToasts] = useState([]);
   const nextToast = useRef(1);
-  const [booting, setBooting] = useState(!route.id); // a direct link to an app skips the start-up
+  // Pam's mission (checkpoint 3) has its own opening, so it skips the start-up, Michael's mail briefing and the spyware scare.
+  const [booting, setBooting] = useState(!route.id && !mission); // a direct link to an app skips the start-up
   const [guide, setGuide] = useState(false);
-  const [showIntro, setShowIntro] = useState(() => !route.id && !hasSeenOsIntro());
-  const [infecting, setInfecting] = useState(() => !route.id && !infectionPlayed && stillInfected());
+  const [showIntro, setShowIntro] = useState(() => !route.id && !mission && !hasSeenOsIntro());
+  const [infecting, setInfecting] = useState(() => !route.id && !mission && !infectionPlayed && stillInfected());
 
   const dismissIntro = useCallback(() => {
     markOsIntroSeen();
@@ -82,8 +85,9 @@ export default function Desktop({ route }) {
         <main className="os-area" ref={area}>
           <Wallpaper />
           <div className="os-top"><HomeLink /><a className="button" href="#/office">Back to Office</a></div>
-          <IconGrid open={open} />
+          <IconGrid open={open} mission={mission} />
           <WindowManager desk={desk} />
+          {mission && <MissionLayer open={open} toast={toast} />}
           {!booting && infecting && (
             <Infection
               onDone={(scan) => {
@@ -126,7 +130,7 @@ export default function Desktop({ route }) {
           </div>
         </main>
         {guide && <DemoGuide open={open} onClose={() => setGuide(false)} />}
-        <Taskbar desk={desk} guide={guide} onGuide={() => { setGuide(!guide); setToasts([]); }} />
+        <Taskbar desk={desk} guide={guide} mission={mission} onGuide={() => { setGuide(!guide); setToasts([]); }} />
       </div>
     </OsContext>
   );
@@ -135,8 +139,13 @@ export default function Desktop({ route }) {
 // These apps stay in the Start menu but are not on the desktop.
 const NOT_ON_DESKTOP = new Set(['html', 'interview', 'locker', 'campaigns']);
 
-function IconGrid({ open }) {
+// Send Message belongs to Pam's mission: it is on the desktop only once Michael has briefed her.
+const onlyInMission = (app, mission) => app.id !== 'sendmsg' || mission;
+
+function IconGrid({ open, mission }) {
   const [picked, setPicked] = useState(null);
+  const story = useSyncExternalStore(subscribeMission, getMission);
+  const sendVisible = mission && stageAtLeast(story, 'guide');
   const mails = useResource((api) => api.mail());
   const [readIds, setReadIds] = useState(loadReadMail);
 
@@ -149,12 +158,12 @@ function IconGrid({ open }) {
 
   return (
     <ul className="os-icons" aria-label="Apps">
-      {APPS.filter((app) => !NOT_ON_DESKTOP.has(app.id)).map((app) => {
+      {APPS.filter((app) => !NOT_ON_DESKTOP.has(app.id) && (app.id !== 'sendmsg' || sendVisible)).map((app) => {
         return (
           <li key={app.id}>
             <button
               type="button"
-              className={`os-icon ${picked === app.id ? 'picked' : ''}`}
+              className={`os-icon ${picked === app.id ? 'picked' : ''} ${app.id === 'sendmsg' && story?.stage === 'guide' ? 'pc-next' : ''}`}
               data-guide={`icon-${app.id}`}
               title={`Double click to open ${app.name}`}
               onClick={(e) => {
@@ -168,6 +177,7 @@ function IconGrid({ open }) {
               {app.id === 'mail' && unreadMail > 0 && (
                 <i className="os-icon-dot" aria-label={`${unreadMail} unread mail`} />
               )}
+              {app.id === 'sendmsg' && story?.stage === 'arrived' && <i className="os-icon-dot" aria-label="1 new message" />}
               <span>{app.name}</span>
             </button>
           </li>
@@ -177,7 +187,7 @@ function IconGrid({ open }) {
   );
 }
 
-function Taskbar({ desk, guide, onGuide }) {
+function Taskbar({ desk, guide, mission, onGuide }) {
   const [menu, setMenu] = useState(false);
   const clock = useSimClock();
   const { mode, forceDemo, setForceDemo } = useData();
@@ -203,7 +213,7 @@ function Taskbar({ desk, guide, onGuide }) {
         <button type="button" className="button button-main" aria-expanded={menu} onClick={() => setMenu(!menu)}>Start</button>
         {menu && (
           <div className="os-start-menu">
-            {APPS.map((app) => (
+            {APPS.filter((app) => onlyInMission(app, mission)).map((app) => (
               <button key={app.id} type="button" onClick={() => { desk.open(app.id); setMenu(false); }}><AppIcon id={app.id} size={24} />{app.name}</button>
             ))}
             <button type="button" aria-pressed={guide} onClick={() => { onGuide(); setMenu(false); }}>Demo guide</button>

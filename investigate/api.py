@@ -113,6 +113,12 @@ class DataReqStep(BaseModel):
     choice: str
 
 
+class BranchReplyRequest(BaseModel):
+    code: str
+    topic: str
+    facts: List[str] = []
+
+
 class DataReqAnswer(BaseModel):
     session_id: str
     letters: str
@@ -627,6 +633,16 @@ def datareq_chart(session_id: str, channel: str) -> Dict[str, Any]:
     if result is None:
         raise HTTPException(status_code=404, detail="Nothing found here")
     return result
+
+
+@app.post("/api/mystery/branch-reply")
+def branch_reply_note(payload: BranchReplyRequest) -> Dict[str, Any]:
+    """An AI-written cybersecurity note for the decoded code. ``text`` is null when no model is configured."""
+    try:
+        from agents.branch_reply import generate_branch_note
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail="Branch reply module not available") from exc
+    return generate_branch_note(payload.code, payload.topic, payload.facts)
 
 
 @app.post("/api/mystery/datareq/answer")

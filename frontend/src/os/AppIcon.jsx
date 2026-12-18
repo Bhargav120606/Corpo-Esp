@@ -19,7 +19,7 @@ const ICONS = {
   security: () => g().box(3, 2, 18, 12, P.blue, P.ink).rect(5, 14, 14, 3, P.ink).rect(7, 17, 10, 2, P.ink).rect(10, 19, 4, 2, P.ink).rect(5, 13, 14, 2, P.blue).rect(7, 15, 10, 2, P.blue).rect(10, 17, 4, 2, P.blue).rect(7, 9, 2, 2, P.yellow).rect(9, 11, 2, 2, P.yellow).rect(11, 9, 2, 2, P.yellow).rect(13, 7, 2, 2, P.yellow).rect(15, 5, 2, 2, P.yellow),
   scanos: () => g().oval(10, 10, 8, 8, P.ink).oval(10, 10, 6, 6, P.sky).rect(8, 8, 2, 2, P.red).rect(11, 11, 2, 2, P.red).rect(10, 5, 4, 1, P.yellow).rect(15, 15, 2, 2, P.ink).rect(17, 17, 2, 2, P.ink).rect(19, 19, 3, 3, P.ink),
   terminal: () => g().box(1, 3, 22, 18, P.ink, P.slate).rect(4, 7, 2, 2, P.yellow).rect(6, 9, 2, 2, P.yellow).rect(4, 11, 2, 2, P.yellow).rect(10, 13, 7, 2, P.cream),
-  branchlink: () => g().box(1, 6, 22, 14, P.cream, P.ink).rect(3, 8, 6, 2, P.blue).rect(15, 8, 6, 2, P.blue).rect(10, 12, 4, 2, P.yellow).rect(3, 12, 5, 2, P.slate).rect(16, 12, 5, 2, P.slate).rect(3, 16, 18, 1, P.ink),
+  sendmsg: () => g().box(1, 6, 22, 14, P.cream, P.ink).rect(3, 8, 6, 2, P.blue).rect(15, 8, 6, 2, P.blue).rect(10, 12, 4, 2, P.yellow).rect(3, 12, 5, 2, P.slate).rect(16, 12, 5, 2, P.slate).rect(3, 16, 18, 1, P.ink),
   notepad: () => g().box(3, 2, 18, 20, P.cream, P.ink).rect(4, 3, 16, 3, P.blue).rect(6, 9, 12, 1, P.slate).rect(6, 12, 12, 1, P.slate).rect(6, 15, 8, 1, P.slate).rect(15, 14, 2, 6, P.yellow).rect(15, 20, 2, 1, P.ink),
 };
 

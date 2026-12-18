@@ -35,6 +35,7 @@ const STORY_VIEWS = {
   character: lazy(() => import('./views/story/CharacterDossier.jsx')),
   office: lazy(() => import('./views/story/Office.jsx')),
   os: lazy(() => import('./os/Desktop.jsx')),
+  pam: lazy(() => import('./views/story/PamMission.jsx')),
   replay: lazy(() => import('./views/story/Replay.jsx')),
 };
 const opening = <div className="story"><main className="story-main"><Loading what="the office" /></main></div>;

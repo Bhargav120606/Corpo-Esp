@@ -167,6 +167,9 @@ const liveClient = {
   datareqAnswer: (session_id, letters) => (offlineDatareq.has(session_id)
     ? demoClient.datareqAnswer(session_id, letters)
     : request(`${BASE}/api/mystery/datareq/answer`, { method: 'POST', body: { session_id, letters } })),
+  // The AI-written security note. No model, an old server or any error all mean "use the built-in note": text is null.
+  branchReply: (body) => request(`${BASE}/api/mystery/branch-reply`, { method: 'POST', body, timeout: ANSWER_TIMEOUT })
+    .then((r) => ({ text: r?.text ?? null, source: r?.source ?? 'library' }), () => ({ text: null, source: 'library' })),
   mail: () => listOrEmpty(`${BASE}/api/mail`),
   mysteryMail: () => listOrEmpty(`${BASE}/api/mystery/mail`),
   inspect: async (id) => {
@@ -422,6 +425,7 @@ const demoClient = {
   datareqInbox: async (sessionId) => demoSession(datareq.inbox(sessionId)),
   datareqChart: async (sessionId, channel) => datareq.chart(sessionId, channel),
   datareqAnswer: async (sessionId, letters) => demoSession(datareq.answer(sessionId, letters)),
+  branchReply: async () => ({ text: null, source: 'library' }),
   mail: () => mock('mail'),
   mysteryMail: async () => [],
   inspect: async (id) => {
