@@ -76,6 +76,24 @@ test('datareq chart needs the unlock and the right channel, then decodes the rep
   assert.equal(result.solved, true);
 });
 
+test('datareq live client falls back to the offline task when the API has no such endpoints', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ detail: 'Not Found' }), { status: 404, headers: { 'content-type': 'application/json' } });
+  try {
+    const { createClient } = await import('../src/api.js');
+    const client = createClient('live');
+    const brief = await client.datareqStart(77);
+    assert.equal(brief.session_id, dr.start(77).session_id);
+    const task = dr.peek(brief.session_id);
+    for (const step of task.steps) await client.datareqSend(brief.session_id, step, task[step]);
+    const inbox = await client.datareqInbox(brief.session_id);
+    assert.ok(inbox.at(-1).body_snippet.includes(dr.applyCipher(task.plain, task.cipher)));
+    assert.equal((await client.datareqChart(brief.session_id, task.channel)).channel, task.channel);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('datareq wrong answer costs a strike and unknown sessions return null', () => {
   const brief = dr.start(41);
   const task = solveSteps(brief.session_id);

@@ -79,6 +79,7 @@ export async function probeApi() {
 }
 
 /** CP2 endpoints may not be there yet. Then the screen shows an empty list, not an error. */
+const offlineDatareq = new Set(); // Data Request sessions that run in the browser because the API lacks the endpoints
 const isMissing = (error) => error.kind === 'http' && [404, 405, 501].includes(error.status);
 const listOrEmpty = (url) => request(url).then((data) => (Array.isArray(data) ? data : []), (error) => {
   if (isMissing(error)) return [];
@@ -137,11 +138,25 @@ const liveClient = {
   mysteryCase: () => request(`${BASE}/api/mystery`),
   reshuffleMystery: () => request(`${BASE}/api/mystery/reshuffle`, { method: 'POST' }),
   accuse: (id, body) => request(`${BASE}/api/cases/${encodeURIComponent(id)}/accuse`, { method: 'POST', body }),
-  datareqStart: (seed) => request(`${BASE}/api/mystery/datareq/start${seed == null ? '' : `?seed=${encodeURIComponent(seed)}`}`, { method: 'POST' }),
-  datareqSend: (session_id, step_id, choice) =>
-    request(`${BASE}/api/mystery/datareq/send`, { method: 'POST', body: { session_id, step_id, choice } }),
-  datareqInbox: (sessionId) => request(`${BASE}/api/mystery/datareq/inbox?session_id=${encodeURIComponent(sessionId)}`),
+  // An API started before these endpoints existed answers 404/405/501 to start. Then the request runs offline in the browser.
+  datareqStart: async (seed) => {
+    try {
+      return await request(`${BASE}/api/mystery/datareq/start${seed == null ? '' : `?seed=${encodeURIComponent(seed)}`}`, { method: 'POST' });
+    } catch (error) {
+      if (!isMissing(error)) throw error;
+      const offline = datareq.start(seed);
+      offlineDatareq.add(offline.session_id);
+      return offline;
+    }
+  },
+  datareqSend: (session_id, step_id, choice) => (offlineDatareq.has(session_id)
+    ? demoClient.datareqSend(session_id, step_id, choice)
+    : request(`${BASE}/api/mystery/datareq/send`, { method: 'POST', body: { session_id, step_id, choice } })),
+  datareqInbox: (sessionId) => (offlineDatareq.has(sessionId)
+    ? demoClient.datareqInbox(sessionId)
+    : request(`${BASE}/api/mystery/datareq/inbox?session_id=${encodeURIComponent(sessionId)}`)),
   datareqChart: async (sessionId, channel) => {
+    if (offlineDatareq.has(sessionId)) return demoClient.datareqChart(sessionId, channel);
     try {
       return await request(`${BASE}/api/mystery/datareq/chart?session_id=${encodeURIComponent(sessionId)}&channel=${encodeURIComponent(channel)}`);
     } catch (error) {
@@ -149,8 +164,9 @@ const liveClient = {
       throw error;
     }
   },
-  datareqAnswer: (session_id, letters) =>
-    request(`${BASE}/api/mystery/datareq/answer`, { method: 'POST', body: { session_id, letters } }),
+  datareqAnswer: (session_id, letters) => (offlineDatareq.has(session_id)
+    ? demoClient.datareqAnswer(session_id, letters)
+    : request(`${BASE}/api/mystery/datareq/answer`, { method: 'POST', body: { session_id, letters } })),
   mail: () => listOrEmpty(`${BASE}/api/mail`),
   mysteryMail: () => listOrEmpty(`${BASE}/api/mystery/mail`),
   inspect: async (id) => {
