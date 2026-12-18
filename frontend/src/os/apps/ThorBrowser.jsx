@@ -15,6 +15,7 @@ import PasswordLab from './thor/PasswordLab.jsx';
 import PhishQuiz from './thor/PhishQuiz.jsx';
 import SecurityLog from './thor/SecurityLog.jsx';
 import QrScanner from './thor/QrScanner.jsx';
+import WebResults from './thor/WebResults.jsx';
 import '../../styles/thor.css';
 
 const DIRECTORY = [
@@ -196,6 +197,8 @@ export default function ThorBrowser({ params }) {
     () => searchDirectory(query, campaigns?.data),
     [query, campaigns?.data],
   );
+  // The office's own listings. The catch-all warning card is replaced by a note above the web results.
+  const localResults = useMemo(() => results.filter((r) => r.id !== 'unknown-warning'), [results]);
   // The domains of the phishing campaigns: links to them are forbidden.
   const flagged = useMemo(() => (campaigns?.data ?? []).map((c) => c.sender_domain).filter(Boolean), [campaigns?.data]);
   const analyze = (text) => {
@@ -433,10 +436,15 @@ export default function ThorBrowser({ params }) {
         {tab === 'search' && query && !selected && (
           <div style={{ maxWidth: 740, margin: '0 auto' }}>
             <p style={{ fontSize: 13, color: '#64748b', marginBottom: 14 }}>
-              Showing {results.length} result(s) for <strong>{query}</strong>
+              {localResults.length > 0 ? <>Showing {localResults.length} office result(s) for <strong>{query}</strong></> : <>Results for <strong>{query}</strong></>}
             </p>
+            {localResults.length === 0 && (
+              <p style={{ fontSize: 12.5, color: '#475569', margin: '0 0 12px' }}>
+                Not an office listing. Only addresses ending in <strong>dundermifflin.example</strong> are official Dunder Mifflin sites.
+              </p>
+            )}
             <div style={{ display: 'grid', gap: 14 }}>
-              {results.map((item) => (
+              {localResults.map((item) => (
                 <article
                   key={item.id}
                   style={{
@@ -475,6 +483,7 @@ export default function ThorBrowser({ params }) {
                 </article>
               ))}
             </div>
+            <WebResults query={query} flagged={flagged} onReport={() => os?.open?.('mail')} />
           </div>
         )}
 

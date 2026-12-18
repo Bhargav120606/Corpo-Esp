@@ -11,6 +11,7 @@ export const APPS = [
   { id: 'office', name: 'Pixel Office', file: 'office.exe', size: { w: 1060, h: 590 } },
   { id: 'interview', name: 'Video Call', file: 'interview.call', size: { w: 960, h: 590 } },
   { id: 'security', name: 'Security Center', file: 'status.log', size: { w: 1120, h: 590 } },
+  { id: 'scanos', name: 'ScanOS', file: 'scan.sys', size: { w: 980, h: 600 } },
   { id: 'terminal', name: 'Terminal', file: 'shield.sh', size: { w: 760, h: 460 } },
   { id: 'notepad', name: 'Notepad', file: 'final-call.txt', size: { w: 900, h: 590 } },
 ];

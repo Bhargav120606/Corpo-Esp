@@ -3,6 +3,7 @@ import { useData } from '../../DataContext.jsx';
 import { useStory } from '../../story/StoryContext.jsx';
 import { useOs } from '../OsContext.js';
 import { runCommand } from '../terminal.js';
+import { loadScan, markFixed } from '../scanos/threats.js';
 
 const HELLO = [{ lines: ['ShieldOS terminal. Type help and press Enter.'] }];
 
@@ -13,13 +14,14 @@ export default function Terminal() {
   const [log, setLog] = useState(HELLO);
   const [line, setLine] = useState('');
   const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState([]); // progress lines shown while a command runs
   const past = useRef({ list: [], at: 0 });
   const end = useRef(null);
   const input = useRef(null);
   const latest = useRef(campaigns.data);
   latest.current = campaigns.data;
 
-  useEffect(() => { end.current.scrollTop = end.current.scrollHeight; }, [log, busy]);
+  useEffect(() => { end.current.scrollTop = end.current.scrollHeight; }, [log, busy, live]);
   useEffect(() => { if (!busy) input.current?.focus({ preventScroll: true }); }, [busy]);
 
   async function submit(event) {
@@ -30,8 +32,11 @@ export default function Terminal() {
     past.current.at = past.current.list.length;
     setLine('');
     setBusy(true);
+    setLive([`shield> ${typed}`]);
     const result = await runCommand(typed, {
-      client, mode, quarantine, open,
+      client, mode, quarantine, open, stepMs: 450,
+      say: (text, replace) => setLive((old) => (replace ? [...old.slice(0, -1), text] : [...old, text])),
+      scanos: { found: () => loadScan().found, threats: () => loadScan().threats, fixed: () => loadScan().fixed, markFixed },
       campaigns: () => latest.current,
       scan: async () => {
         if (mode === 'demo') return null;
@@ -42,6 +47,7 @@ export default function Terminal() {
       onVerified: (id) => update(id, { verified: true }),
     });
     setLog((old) => (result.clear ? [] : [...old, { typed, ...result }]));
+    setLive([]);
     setBusy(false);
   }
 
@@ -64,6 +70,7 @@ export default function Terminal() {
           </div>
         ))}
       </div>
+      {busy && live.map((text, i) => <p key={i} className="term-live">{text}</p>)}
       {busy && <p>Working<span className="cursor" aria-hidden="true" /></p>}
       <form onSubmit={submit} hidden={busy}>
         <label htmlFor="term-input">shield&gt;</label>

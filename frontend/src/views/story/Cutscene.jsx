@@ -1,6 +1,7 @@
 import HomeLink from '../../components/HomeLink.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { createBossRoom, SHOT } from '../../story/pixel/bossRoom.js';
+import FilmPlayer from '../../story/FilmPlayer.jsx';
 import PixelScene from '../../story/PixelScene.jsx';
 import { useData } from '../../DataContext.jsx';
 import { setProblem } from '../../story/problem.js';
@@ -43,8 +44,17 @@ function markCutsceneSeen() {
   }
 }
 
-/** Problem statement 1 opens with the boss at his desk. A click, Space or Enter goes to the next line. */
+// The opening is a film (Dwight and the jello, Jim, the cabin). It runs once, then the boss scene below takes over.
+const INTRO_SRC = '/cutscenes/chapter1-intro.mp4';
+
+/** Problem statement 1: the film first, then the boss scene. A visit that already saw both goes straight to the office. */
 export default function Cutscene() {
+  const [filmDone, setFilmDone] = useState(hasSeenCutscene);
+  return filmDone ? <BossScene /> : <FilmPlayer src={INTRO_SRC} label="Chapter 1 opening cutscene" onDone={() => setFilmDone(true)} />;
+}
+
+/** The boss at his desk. A click, Space or Enter goes to the next line. */
+function BossScene() {
   const [step, setStep] = useState(0);
   const act = ACTS[step];
   const [text, done] = useTypewriter(act.text, { speed: LETTER_MS });

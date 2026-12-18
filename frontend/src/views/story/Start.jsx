@@ -62,8 +62,8 @@ export default function Start() {
 function startOver() {
   if (!window.confirm('Start over? This forgets your saved game: cases, chats, mails read and links checked.')) return;
   db.reset();
-  try { // the opening cutscene and the INVESTIGATION screen play again too
-    ['branch_shield_cutscene_seen', 'branch_shield_briefed'].forEach((k) => window.sessionStorage.removeItem(k));
+  try { // the opening cutscenes and the INVESTIGATION screen play again too
+    ['branch_shield_cutscene_seen', 'branch_shield_briefed', 'branch_shield_helpdesk_film_seen'].forEach((k) => window.sessionStorage.removeItem(k));
   } catch { /* storage is blocked: nothing was kept */ }
   window.location.reload();
 }

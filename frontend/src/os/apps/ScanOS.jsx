@@ -1,0 +1,161 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useData } from '../../DataContext.jsx';
+import { useOs } from '../OsContext.js';
+import { FIX_ALL_CMD, SEVERITY, buildThreats, quarantineCmd, clearScan, loadScan, onScanChange, saveScan } from '../scanos/threats.js';
+import '../../styles/scanos.css';
+
+// What the scan "looks at", stage by stage. Names are part of the game's pretend computer.
+const STAGES = [
+  { name: 'Running processes', items: ['explorer.exe', 'svchost.exe', 'kbd_helper.exe', 'mail_sync.exe', 'thor_browser.exe', 'printspool.exe'] },
+  { name: 'Startup items', items: ['HKCU\\Run\\OneDriveSync', 'HKCU\\Run\\kbd_helper', 'Startup\\ShieldAgent.lnk', 'Startup\\labelprint.lnk'] },
+  { name: 'Network ports', items: ['port 135', 'port 443', 'port 3389', 'port 7070', 'port 8080'] },
+  { name: 'User accounts', items: ['michael.scott', 'pam.beesly', 'intern.temp', 'it.admin', 'guest'] },
+  { name: 'Mail gateway', items: ['inbox.mbx', 'quarantine.db', 'campaigns.db', 'sender-reputation.db'] },
+  { name: 'Device settings', items: ['usb-policy.cfg', 'firewall.rules', 'autorun.inf', 'screen-lock.cfg'] },
+];
+const TICKS_PER_ITEM = 3;
+const TICK_MS = 140;
+
+export default function ScanOS() {
+  const { campaigns } = useData();
+  const { open } = useOs();
+  // Opening ScanOS always starts fresh, so the next scan finds a different set of threats.
+  const [saved, setSaved] = useState(() => { clearScan(); return loadScan(); });
+  const [phase, setPhase] = useState('ready');
+  const [copied, setCopied] = useState('');
+  useEffect(() => onScanChange(() => setSaved(loadScan())), []);
+
+  const list = campaigns.data ?? [];
+  const allThreats = useMemo(() => buildThreats(list, saved.threats), [list, saved]);
+  // A threat counts as found when the scan saw it. A fixed one shows ticked.
+  const shown = useMemo(() => {
+    const ids = new Set(saved.found);
+    return allThreats.filter((t) => ids.has(t.id)).map((t) => ({ ...t, fixed: Boolean(saved.fixed[t.id]) }));
+  }, [allThreats, saved]);
+  // Campaigns already quarantined drop out of allThreats, so add them back as fixed.
+  const quarantined = useMemo(() => list.filter((c) => c.quarantined && saved.found.includes(c.campaign_id)).map((c) => ({
+    id: c.campaign_id, kind: 'campaign', severity: 'high', where: 'Mail gateway', title: `Phishing campaign from ${c.sender_domain}`, why: 'Quarantined: the sender can no longer reach staff.', command: quarantineCmd(c.campaign_id), fixed: true,
+  })), [list, saved]);
+  const threats = [...shown, ...quarantined].sort((a, b) => SEVERITY[a.severity].rank - SEVERITY[b.severity].rank || Number(a.fixed) - Number(b.fixed));
+  const open_ = threats.filter((t) => !t.fixed);
+
+  const copy = async (cmd) => {
+    try { await navigator.clipboard.writeText(cmd); setCopied(cmd); setTimeout(() => setCopied(''), 1600); } catch { /* clipboard blocked: the command is on screen */ }
+  };
+
+  if (phase === 'ready') return <Ready saved={saved} onStart={() => setPhase('scanning')} onLast={() => setPhase('results')} />;
+  if (phase === 'scanning') return <Scanning onDone={() => { saveScan(list); setPhase('results'); }} onCancel={() => setPhase('ready')} />;
+
+  return (
+    <div className="scanos">
+      <header className="scanos-head">
+        <div>
+          <h2>Scan results</h2>
+          <p>{saved.scannedAt ? `Scanned ${new Date(saved.scannedAt).toLocaleTimeString()}` : ''} · training simulation of the game computer</p>
+        </div>
+        <div className="scanos-actions">
+          <button type="button" className="button" onClick={() => open('terminal')}>Open Terminal</button>
+          <button type="button" className="button button-main" onClick={() => setPhase('ready')}>Scan again</button>
+        </div>
+      </header>
+
+      <div className={`scanos-banner ${open_.length ? 'bad' : 'good'}`} role="status">
+        {open_.length
+          ? <><strong>{open_.length} threat{open_.length === 1 ? '' : 's'} found.</strong> Copy each command, open the Terminal, paste it and press Enter.</>
+          : <><strong>System clean.</strong> Every threat found by the scan has been fixed.</>}
+      </div>
+
+      <ul className="scanos-list">
+        {threats.map((t) => (
+          <li key={t.id} className={`scanos-threat ${t.fixed ? 'fixed' : ''}`}>
+            <div className="scanos-threat-top">
+              <span className="scanos-sev" style={{ background: t.fixed ? '#16a34a' : SEVERITY[t.severity].color }}>{t.fixed ? 'FIXED' : SEVERITY[t.severity].label}</span>
+              <strong>{t.title}</strong>
+              <span className="scanos-where">{t.where} · {t.id}</span>
+            </div>
+            <p>{t.why}</p>
+            {!t.fixed && (
+              <div className="scanos-fix">
+                <span>How to fix it. Type this in the Terminal and press Enter:</span>
+                <div className="scanos-code" role="group" aria-label={`Fix command for ${t.title}`}>
+                  <div className="scanos-code-bar">
+                    <i /><i /><i />
+                    <span>shield terminal</span>
+                    <button type="button" className="button" onClick={() => copy(t.command)}>{copied === t.command ? 'Copied' : 'Copy command'}</button>
+                  </div>
+                  <pre>
+                    {(t.comments ?? []).map((c, i) => <span key={c} className="ln"><b>{i + 1}</b><em># {c}</em>{'\n'}</span>)}
+                    <span className="ln main"><b>{(t.comments?.length ?? 0) + 1}</b><span className="prompt">shield&gt;</span> <code>{t.command}</code><span className="cursor" aria-hidden="true" />{'\n'}</span>
+                  </pre>
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {open_.filter((t) => t.kind === 'system').length > 1 && (
+        <p className="scanos-foot">Shortcut for all the system threats at once: <code>{FIX_ALL_CMD}</code></p>
+      )}
+      {saved.scannedAt && <p className="scanos-foot"><button type="button" className="link-button" onClick={() => { clearScan(); setPhase('ready'); }}>Forget this scan</button></p>}
+    </div>
+  );
+}
+
+function Ready({ saved, onStart, onLast }) {
+  return (
+    <div className="scanos scanos-center">
+      <div className="scanos-radar idle" aria-hidden="true" />
+      <h2>ScanOS</h2>
+      <p>Run a system scan? ScanOS checks the programs, startup items, network ports, accounts, mail gateway and settings of this computer for threats.</p>
+      <p className="scanos-note">This is a training simulation. It scans the game&apos;s pretend computer, not your real one, and nothing leaves your browser.</p>
+      <div className="scanos-actions">
+        <button type="button" className="button button-main" onClick={onStart}>Start scan</button>
+        {saved.scannedAt && <button type="button" className="button" onClick={onLast}>View last results</button>}
+      </div>
+    </div>
+  );
+}
+
+// Items the scan flags as suspicious while it runs. They only decorate the animation; the real results come from saveScan.
+const SUSPICIOUS = new Set(['kbd_helper.exe', 'HKCU\\Run\\kbd_helper', 'port 7070', 'intern.temp', 'autorun.inf', 'campaigns.db', 'mail_sync.exe']);
+const FLAT = STAGES.flatMap((s, stage) => s.items.map((name) => ({ name, stage, sus: SUSPICIOUS.has(name) })));
+const STARTS = STAGES.map((_, i) => STAGES.slice(0, i).reduce((n, s) => n + s.items.length, 0));
+const blipAt = (i) => { const a = (i * 137.5) % 360; const r = 22 + ((i * 53) % 55); return { left: `${50 + r * Math.cos((a * Math.PI) / 180) * 0.9}%`, top: `${50 + r * Math.sin((a * Math.PI) / 180) * 0.9}%` }; };
+
+function Scanning({ onDone, onCancel }) {
+  const total = FLAT.length * TICKS_PER_ITEM;
+  const [tick, setTick] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const done = useRef(onDone);
+  done.current = onDone;
+
+  useEffect(() => {
+    if (paused) return undefined;
+    const t = setInterval(() => setTick((n) => n + 1), TICK_MS);
+    return () => clearInterval(t);
+  }, [paused]);
+  useEffect(() => { if (tick >= total) done.current(); }, [tick, total]);
+
+  const idx = Math.min(Math.floor(tick / TICKS_PER_ITEM), FLAT.length - 1);
+  const current = FLAT[idx];
+  const pct = Math.min(100, Math.round((tick / total) * 100));
+  const flagged = FLAT.slice(0, idx + 1).filter((x) => x.sus);
+
+  return (
+    <div className="scanos scanos-center">
+      <div className={`scanos-radar ${paused ? 'idle' : ''}`} aria-hidden="true">
+        {!paused && <i />}
+        {flagged.map((f) => <b key={f.name} className="blip" style={blipAt(FLAT.indexOf(f))} />)}
+      </div>
+      <h2>{paused ? 'Paused' : 'Scanning...'}</h2>
+      <p className="scanos-stage" role="status" aria-live="polite">{STAGES[current.stage].name}</p>
+      <div className="scanos-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Scan progress"><i style={{ width: `${pct}%` }} /></div>
+      <p className="scanos-file">{current.name}</p>
+      <p className="scanos-note">{pct}% · {flagged.length === 0 ? 'nothing suspicious yet' : <strong className="scanos-hit">{flagged.length} suspicious found</strong>}</p>
+      <div className="scanos-actions">
+        <button type="button" className="button button-main" onClick={() => setPaused((p) => !p)}>{paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" className="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}

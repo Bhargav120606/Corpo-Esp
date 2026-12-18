@@ -11,12 +11,18 @@ import Boot from './Boot.jsx';
 import { useSimClock } from './clock.js';
 import DemoGuide from './DemoGuide.jsx';
 import { appForHash } from './links.js';
+import Infection from './Infection.jsx';
 import { loadReadMail, onMailReadChange } from './mailReadStore.js';
 import { OsContext } from './OsContext.js';
+import { loadScan } from './scanos/threats.js';
 import { useWindows } from './useWindows.js';
 import WindowManager from './WindowManager.jsx';
 
 const TOAST_MS = 5000;
+// The infection plays once each time the page opens, and only while a system threat is still unfixed.
+let infectionPlayed = false;
+const stillInfected = () => { const s = loadScan(); return !s.scannedAt || s.threats.some((t) => !s.fixed[t.id]); };
+
 const OS_INTRO_KEY = 'branch_shield_os_intro_seen';
 
 function hasSeenOsIntro() {
@@ -44,6 +50,7 @@ export default function Desktop({ route }) {
   const [booting, setBooting] = useState(!route.id); // a direct link to an app skips the start-up
   const [guide, setGuide] = useState(false);
   const [showIntro, setShowIntro] = useState(() => !route.id && !hasSeenOsIntro());
+  const [infecting, setInfecting] = useState(() => !route.id && !infectionPlayed && stillInfected());
 
   const dismissIntro = useCallback(() => {
     markOsIntroSeen();
@@ -77,7 +84,17 @@ export default function Desktop({ route }) {
           <div className="os-top"><HomeLink /><a className="button" href="#/office">Back to Office</a></div>
           <IconGrid open={open} />
           <WindowManager desk={desk} />
-          {!booting && showIntro && (
+          {!booting && infecting && (
+            <Infection
+              onDone={(scan) => {
+                infectionPlayed = true;
+                setInfecting(false);
+                if (scan) open('scanos');
+                else toast({ tone: 'alert', title: 'Spyware suspected. ', text: 'Open ScanOS to scan this computer and fix it.', action: { label: 'Open ScanOS', run: () => open('scanos') }, stay: true });
+              }}
+            />
+          )}
+          {!booting && !infecting && showIntro && (
             <BossGuide
               text="Hey Pam, there's a lot of scams going on, so make sure that whatever is coming, you read the mail and then you mark it as spam."
               mood="worried"

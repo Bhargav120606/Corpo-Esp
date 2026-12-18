@@ -4,6 +4,7 @@ import Campaigns from './Campaigns.jsx';
 import HtmlViewer from './HtmlViewer.jsx';
 import Mail from './Mail.jsx';
 import Notepad from './Notepad.jsx';
+import ScanOS from './ScanOS.jsx';
 import Terminal from './Terminal.jsx';
 import ThorBrowser from './ThorBrowser.jsx';
 import { CasesApp, InterviewApp, LockerApp, OfficeApp, ReplayApp, SecurityApp } from './wrappers.jsx';
@@ -20,6 +21,7 @@ export const VIEWS = {
   office: OfficeApp,
   interview: InterviewApp,
   security: SecurityApp,
+  scanos: ScanOS,
   terminal: Terminal,
   notepad: Notepad,
 };
