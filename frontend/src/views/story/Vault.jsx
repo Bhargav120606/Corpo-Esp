@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ContinueButton } from '../../story/Campaign.jsx';
+import { recordStat } from '../../story/campaignStats.js';
 import PamPortrait from '../../story/PamPortrait.jsx';
 import { blip } from '../../story/sfx.js';
 import {
@@ -32,7 +33,7 @@ export default function Vault() {
       </header>
       {phase === 'brief' && <Brief onStart={() => setPhase('audit')} />}
       {phase === 'audit' && <Audit key={seed} seed={seed} onLost={again} onWon={(left) => { setLives(left); setPhase('vault'); }} />}
-      {phase === 'vault' && <VaultRound key={seed} seed={seed} onLocked={(fails) => { setFailedLocks(fails); setPhase('done'); }} />}
+      {phase === 'vault' && <VaultRound key={seed} seed={seed} onLocked={(fails) => { setFailedLocks(fails); recordStat({ vault: { points: score({ lives, failedLocks: fails }), lives, fails } }); setPhase('done'); }} />}
       {phase === 'done' && <Done points={score({ lives, failedLocks })} lives={lives} failedLocks={failedLocks} onAgain={again} />}
     </main>
   );

@@ -14,7 +14,7 @@ function checkpoint1Culprit() {
   return { first, char };
 }
 
-/** Case Closed: plays after Checkpoint 3. Michael thanks Pam and the whole office, then it is back to the start page. */
+/** Case Closed: plays after Checkpoint 4, the Vault. Michael thanks Pam and the whole office, then it is back to the start page. */
 export default function Finale({ onDone }) {
   const acts = useMemo(() => {
     const { first, char } = checkpoint1Culprit();

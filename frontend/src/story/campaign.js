@@ -22,8 +22,8 @@ export const CHAPTERS = [
   { name: 'Operation Paper Cut', href: '#/cutscene', onOpen: () => markNewSpy() },
   { name: 'The Fake Helpdesk', href: '#/helpdesk', onOpen: () => shuffleMailbox() },
   { name: 'Mystery Spy', href: '#/pam', onOpen: () => startMission() },
-  // Hidden for now, so Case Closed plays right after Checkpoint 3 (the Vault page still works at #/vault):
-  // { name: 'The Insider Threat & Corporate Vault', href: '#/vault' },
+  // Pam got the Q3 price plan's access code in Checkpoint 3; now the last leaks are found and the plan is locked away.
+  { name: 'The Insider Threat & Corporate Vault', href: '#/vault' },
   { name: 'Case Closed', href: '#/finale', ending: true }, // the ending cutscene: views/story/Finale.jsx
 ];
 

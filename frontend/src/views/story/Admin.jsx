@@ -35,11 +35,11 @@ const CUTSCENES = [
   { id: 'infection', checkpoint: 2, name: 'Spyware infection', where: 'After the spam is submitted', play: (done) => <Infection onDone={done} /> },
   { id: 'ch3-webcam', checkpoint: 3, name: 'Pam on her webcam', where: 'Opens Checkpoint 3', play: (done) => <WebcamPam onDone={done} /> },
   { id: 'ch3-call', checkpoint: 3, name: 'Michael calls Pam over', where: 'After the webcam', play: (done) => <PamCutscene onDone={done} /> },
-  { id: 'finale', checkpoint: 'End', name: 'Case Closed and the score card', where: 'After Checkpoint 3', play: (done) => <Finale onDone={done} /> },
+  { id: 'finale', checkpoint: 'End', name: 'Case Closed and the score card', where: 'After Checkpoint 4', play: (done) => <Finale onDone={done} /> },
 ];
 
 // Pages that are not in the campaign order but still exist.
-const EXTRA_PAGES = [{ name: 'The Insider Threat & Corporate Vault', href: '#/vault', note: 'Not in the campaign order for now' }];
+const EXTRA_PAGES = []; // e.g. { name, href, note }
 
 const backToAdmin = () => { window.location.hash = '#/admin'; };
 

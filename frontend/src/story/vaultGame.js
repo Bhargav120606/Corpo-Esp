@@ -17,9 +17,9 @@ export const OFFICE_RULES = [
 ];
 
 export const BRIEF = {
-  michael: 'Somebody is leaking our secrets to PaperPlex! Dwight put badge readers on everything. Read tonight\'s log and flag the three real leaks.',
+  michael: 'Pam got the access code for the Q3 price plan. But PaperPlex still has people inside, and that plan cannot leak like the last one. Dwight put badge readers on everything. Read tonight\'s log and flag the three real leaks.',
   warning: 'Careful: some odd-looking entries are innocent. A wrong flag costs you a stapler.',
-  vault: 'Good work. Now lock the vault. Someone left the permissions a mess. Set who may open each file, then Dwight tries to break in.',
+  vault: 'Good work. Now lock the Q3 price plan in the vault. Someone left the permissions a mess. Set who may open each file, then Dwight tries to break in.',
 };
 
 const P = {

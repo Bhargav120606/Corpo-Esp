@@ -20,6 +20,9 @@ export function recordSuspect(caseId, employeeId) {
   recordStat({ suspects: { ...s.suspects, [caseId]: employeeId } });
 }
 
+/** a, b, and c */
+const listOf = (parts) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}`);
+
 const firstName = (id) => getEmployeeBadge(id).name.split(' ')[0];
 
 /**
@@ -34,11 +37,6 @@ export function campaignReport(stats = loadStats(), mission = getMission()) {
     card.push(`SPY: ${firstName(spy).toUpperCase()}`);
     said.push(`we named ${getEmployeeBadge(spy).name} as the spy`);
   }
-  const mystery = stats.suspects?.['CASE-MYSTERY'];
-  if (mystery) {
-    card.push(`MOLE: ${firstName(mystery).toUpperCase()}`);
-    said.push(`we caught ${getEmployeeBadge(mystery).name} as the undercover mole`);
-  }
   if (stats.mail) {
     const { caught, scams, wrong } = stats.mail;
     card.push(`MAIL ${caught}/${scams}`);
@@ -48,15 +46,23 @@ export function campaignReport(stats = loadStats(), mission = getMission()) {
     const { fixed, found, spyware, phishing } = stats.scan;
     card.push(`FIXED ${fixed}/${found}`);
     if (spyware) card.push(`SPYWARE ${spyware}`);
-    if (phishing) card.push(`SCAMS OFF ${phishing}`);
     said.push(`ScanOS found ${found} threat${found === 1 ? '' : 's'} and we fixed ${fixed}: ${spyware} spyware and system threat${spyware === 1 ? '' : 's'}${phishing ? ` and ${phishing} phishing campaign${phishing === 1 ? '' : 's'} blocked` : ''}`);
   }
   if (stageAtLeast(mission, 'done')) {
     card.push('CODE: CRACKED');
-    said.push('and Pam cracked the coded reply from the other branch');
+    said.push('Pam cracked the coded reply from the other branch');
+  }
+  if (stats.vault) {
+    card.push(`VAULT ${stats.vault.points}`);
+    said.push(`we locked the vault with ${stats.vault.points} of 1000 points`);
+  }
+  const mystery = stats.suspects?.['CASE-MYSTERY'];
+  if (mystery) {
+    card.push(`MOLE: ${firstName(mystery).toUpperCase()}`);
+    said.push(`we caught ${getEmployeeBadge(mystery).name} as the undercover mole`);
   }
   const text = said.length
-    ? `The report. ${said.join(', ').replace(/^./, (c) => c.toUpperCase())}.`
+    ? `The report. ${listOf(said).replace(/^./, (c) => c.toUpperCase())}.`
     : 'The report. Huh. It is blank. Did we do anything at all?';
   return { card: card.slice(0, 6), text };
 }

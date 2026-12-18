@@ -54,7 +54,7 @@ export const CHAPTER_2_ACTS = [
  * 'culprit' and {culprit} become whoever leaked the price plan in Checkpoint 1 (see views/story/Finale.jsx). */
 export const FINALE_ACTS = [
   { shot: 'confWide', who: 'Michael Scott', text: 'Okay, everybody. Conference room. Gather round.' },
-  { shot: 'close', char: 'michael', bg: 'board', who: 'Michael Scott', text: 'As you know, it has been a crazy few weeks. Scams. A fake helpdesk. A spy. A stapler in jello.' },
+  { shot: 'close', char: 'michael', bg: 'board', who: 'Michael Scott', text: 'As you know, it has been a crazy few weeks. Scams. A fake helpdesk. A spy. A vault. A stapler in jello.' },
   { shot: 'closeLoud', char: 'dwight', mood: 'angry', loud: true, who: 'Dwight', text: 'Identity theft is not a joke, Michael! Millions of families suffer every year!' },
   { shot: 'close', char: 'michael', bg: 'board', mood: 'annoyed', who: 'Michael Scott', text: 'Thank you, Dwight. Sit down.' },
   { shot: 'close', char: 'michael', bg: 'board', mouth: 'smile', who: 'Michael Scott', text: 'But today I have good news. We caught them. All of them.' },
