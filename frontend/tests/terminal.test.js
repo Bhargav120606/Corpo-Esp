@@ -57,3 +57,26 @@ test('the score breakdown reads the names the API may use', () => {
   assert.deepEqual(rows.map((r) => r.points), [40, 10, 10, 0, 15]);
   assert.deepEqual(breakdownRows(undefined), []);
 });
+
+test('fix needs a scan first, then fixes the threat step by step', async () => {
+  const env = fakeEnv();
+  const state = { found: [], fixed: {} };
+  env.scanos = { found: () => state.found, fixed: () => state.fixed, markFixed: (id) => { state.fixed[id] = true; } };
+  const shown = [];
+  env.say = (text, replace) => shown.push({ text, replace });
+  const say = async (line) => (await runCommand(line, env)).lines.join('\n');
+
+  assert.match(await say('fix THR-101'), /run a scan first/);
+  state.found = ['THR-101', 'THR-102'];
+  assert.match(await say('fix nope'), /Which threat/);
+  assert.match(await say('fix THR-103'), /was not found by a scan/);
+  const out = await say('fix thr-101');
+  assert.match(out, /Stopping process kbd_helper\.exe/);
+  assert.match(out, /THR-101 is fixed/);
+  assert.equal(state.fixed['THR-101'], true);
+  assert.ok(shown.some((s) => s.replace && /100%/.test(s.text)), 'shows progress while it works');
+  assert.match(await say('fix THR-101'), /already fixed/);
+  assert.match(await say('fix all'), /1 threat fixed/);
+  assert.match(await say('fix all'), /already fixed/);
+  assert.match(await say('help'), /fix THR-101/);
+});
