@@ -1,6 +1,6 @@
 // The cast for the opening cutscenes, built on the game's own portrait(). To change how someone looks, edit their line in CHARS.
 import { createGrid } from './grid.js';
-import { portrait, PALE, BROWN, edged } from './portrait.js';
+import { portrait, PALE, TAN, BROWN, edged } from './portrait.js';
 
 export const CHARS = {
   dwight: { ...PALE, hair: 'short', hairColour: '#7a4d2b', wear: 'shirt', cloth: '#d9a52e', tie: '#4a3525', tie2: '#7a5c42', eye: '#4d6a7a', glasses: true, part: true },
@@ -9,6 +9,18 @@ export const CHARS = {
   michael: { ...PALE, hair: 'short', hairColour: '#2d2320', wear: 'suit', cloth: '#3b3d45', tie: '#3a3d4a', eye: '#5d7a8a', stripes: '#54586a', shirt: '#a9c4f2', dots: '#8a93a8', dots2: '#6f86c8' },
   pam: { ...PALE, woman: true, hair: 'curls', hairColour: '#96422c', wear: 'blouse', cloth: '#8e2b45', eye: '#4d7a5a' },
   jimWork: { ...PALE, hair: 'messy', hairColour: '#4a2f1e', wear: 'shirt', cloth: '#f4f1e6', tie: '#1f2030', eye: '#4d6a4a' },
+  // The rest of the office, for the Case Closed finale
+  kevin: { ...PALE, hair: 'thin', hairColour: '#8a6a48', wear: 'shirt', cloth: '#c3d0b4', tie: '#7a5230', eye: '#5b4a3a', wide: true },
+  angela: { ...PALE, woman: true, hair: 'bob', hairColour: '#e3c46e', wear: 'knit', cloth: '#efe3c8', eye: '#4d6a7a' },
+  oscar: { ...TAN, hair: 'short', hairColour: '#1e1612', wear: 'shirt', cloth: '#bccbe0', tie: '#5a3a6a', eye: '#3b2a1e' },
+  andy: { ...PALE, hair: 'short', hairColour: '#7a5a3a', wear: 'knit', cloth: '#b23a3a', eye: '#4d6a7a' },
+  creed: { ...PALE, hair: 'thin', hairColour: '#e2ded6', wear: 'shirt', cloth: '#a8b4a0', tie: '#5a5a4a', eye: '#5d6a6a', old: true },
+  meredith: { ...PALE, woman: true, hair: 'bob', hairColour: '#c4532c', wear: 'blouse', cloth: '#5a8a6a', eye: '#4d6a5a', old: true },
+  kelly: { ...TAN, woman: true, hair: 'long', hairColour: '#1a1210', wear: 'blouse', cloth: '#e0508c', eye: '#3b2a1e' },
+  ryan: { ...PALE, hair: 'messy', hairColour: '#241a14', wear: 'suit', cloth: '#26272e', tie: '#26272e', eye: '#4d5a6a' },
+  phyllis: { ...PALE, woman: true, hair: 'bob', hairColour: '#a8683e', wear: 'knit', cloth: '#8ea0cf', eye: '#4d6a5a', old: true },
+  darryl: { ...BROWN, hair: 'short', hairColour: '#140e0a', wear: 'shirt', cloth: '#6a7c9a', eye: '#2b1d14' },
+  toby: { ...PALE, hair: 'thin', hairColour: '#6a5040', wear: 'shirt', cloth: '#d8d0b8', tie: '#4a5a7a', eye: '#5d6a5a' },
 };
 const M = 44;
 

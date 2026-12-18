@@ -4,6 +4,7 @@ import { useResource } from '../../DataContext.jsx';
 import { loadUserSpam, onUserSpamChange, saveUserSpam } from '../mailReadStore.js';
 import { useOs } from '../OsContext.js';
 import { loadReports } from '../reportStore.js';
+import { recordStat } from '../../story/campaignStats.js';
 import { analyzeMail, pickFive } from './Mail.jsx';
 
 export default function SubmitSpam() {
@@ -44,6 +45,8 @@ function SubmitSpamForm({ mails }) {
 
   const handleSubmit = () => {
     setSubmitted(true);
+    const caught = markedMails.filter((m) => actualSpamIds.has(m.event_id)).length;
+    recordStat({ mail: { caught, scams: actualSpamIds.size, wrong: markedMails.length - caught } }); // for the score card at the end
     window.dispatchEvent(new Event('shield-spam-submitted'));
   };
 

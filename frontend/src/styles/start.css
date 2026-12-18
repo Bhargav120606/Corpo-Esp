@@ -49,9 +49,6 @@ a.start-block:active { transform: translate(6px, 6px); box-shadow: none; }
   .chapter-fade-hold .chapter-card { opacity: 1; }
 }
 
-/* The ending, still to be made */
-.finale { min-height: 100vh; background: #000; }
-
 /* A wrong call: the campaign is lost */
 .campaign-failed { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 20px; background: #0b0b10; animation: chapter-dark 900ms ease-out; }
 .campaign-failed-card { display: grid; gap: 14px; max-width: 560px; padding: 26px 28px; text-align: center; color: var(--ink); background: #fdeeb0; border: 4px solid var(--ink); box-shadow: 8px 8px 0 #7a1022; }

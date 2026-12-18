@@ -10,6 +10,7 @@ import { suspicion } from '../../story/suspicion.js';
 import { useStory } from '../../story/StoryContext.jsx';
 import { useTypewriter } from '../../story/useTypewriter.js';
 import { restartCampaign } from '../../story/campaign.js';
+import { recordSuspect } from '../../story/campaignStats.js';
 import Reveal, { failShots } from './Reveal.jsx';
 
 const BOSS_LINE = "Okay everybody, coffee table. Now. We've heard enough. Let's decide the suspect.";
@@ -122,6 +123,7 @@ function CoffeeTable({ c, cast, back }) {
     setAnswer({ ...next, id });
     if (next.right && id !== NOBODY) setRevealing(true); // the big moment plays first
     if (!next.right) { setFailed('cutscene'); return; } // a wrong call loses the whole campaign
+    if (id !== NOBODY) recordSuspect(c.case_id, id); // for the score card at the end
     update(c.case_id, (old) => {
       if (!next.right) return { missed: true };
       const score = old.firstScore ?? (old.missed ? 50 : 100); // full points only on the first try

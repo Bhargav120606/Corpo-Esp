@@ -3,6 +3,7 @@ import { useData } from '../../DataContext.jsx';
 import { useOs } from '../OsContext.js';
 import { FIX_ALL_CMD, SEVERITY, buildThreats, quarantineCmd, clearScan, loadScan, onScanChange, openCount, planScan, saveScan } from '../scanos/threats.js';
 import { ContinueButton } from '../../story/Campaign.jsx';
+import { recordStat } from '../../story/campaignStats.js';
 import '../../styles/scanos.css';
 
 // What the scan "looks at", stage by stage. Names are part of the game's pretend computer.
@@ -40,6 +41,16 @@ export default function ScanOS() {
   })), [list, saved]);
   const threats = [...shown, ...quarantined].sort((a, b) => SEVERITY[a.severity].rank - SEVERITY[b.severity].rank || Number(a.fixed) - Number(b.fixed));
   const open_ = threats.filter((t) => !t.fixed);
+
+  // The latest scan's numbers, for the score card at the end. Opening ScanOS again wipes the scan, so keep them here.
+  const tally = saved.scannedAt && phase === 'results' ? {
+    found: threats.length,
+    fixed: threats.length - open_.length,
+    spyware: threats.filter((t) => t.kind !== 'campaign' && t.fixed).length,
+    phishing: threats.filter((t) => t.kind === 'campaign' && t.fixed).length,
+  } : null;
+  const tallyKey = tally && JSON.stringify(tally);
+  useEffect(() => { if (tallyKey) recordStat({ scan: JSON.parse(tallyKey) }); }, [tallyKey]);
 
   const copy = async (cmd) => {
     try { await navigator.clipboard.writeText(cmd); setCopied(cmd); setTimeout(() => setCopied(''), 1600); } catch { /* clipboard blocked: the command is on screen */ }

@@ -27,8 +27,3 @@ export function ChapterFade() {
     </div>
   );
 }
-
-/** The ending after the last checkpoint. The animation is still to be made, so it is a black page for now. */
-export function Finale() {
-  return <main className="finale" aria-label="The end" />;
-}

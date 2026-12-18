@@ -322,6 +322,117 @@ function glass(t, o) {
   if (o.jim !== null) behind('jim', o.jim ?? 330, 92, 1.1);
 }
 
+// ---------- Case Closed (the finale): the conference room ----------
+const RED = '#c2303a';
+const tick = (x, y) => poly([[x, y + 4], [x + 3, y + 7], [x + 10, y - 2], [x + 12, y], [x + 3, y + 10], [x - 2, y + 6]], RED, null);
+
+function whiteboard(x, y) {
+  box(x, y, 150, 86, '#fbfbf6', '#8f8c7c'); r(x + 4, y + 86, 142, 4, '#a9a699');
+  g.textAlign = 'left'; g.font = `7px ${FONT}`; g.fillStyle = INK; g.fillText('PROBLEMS', x + 10, y + 16);
+  ['SCAMS', 'FAKE HELPDESK', 'THE SPY', 'JELLO'].forEach((t, i) => { g.font = `5px ${FONT}`; g.fillStyle = '#2f4f8a'; g.textAlign = 'left'; g.fillText(t, x + 14, y + 32 + i * 14); tick(x + 120, y + 24 + i * 14); });
+  g.textAlign = 'center';
+}
+
+function confWall() {
+  r(0, 0, W, H, '#e2ddcc'); r(0, 0, W, 10, '#cfccc0');
+  for (let x = 20; x < W; x += 96) box(x, 2, 52, 6, '#fffef2', '#a9a699');
+}
+
+/** Michael and Dwight at the front, the board behind, three heads of the team in front of us. */
+function conference(t, o) {
+  confWall(); blinds(196, 22, 176, 98); whiteboard(14, 20);
+  person('dwight', 326, 54, o.d ?? {}, 0.95);
+  person('michael', 234, 38, o.m ?? {}, 1);
+  behind('kevin', 70, 150); behind('angela', 168, 158); behind('oscar', 310, 156);
+}
+
+/** One person close up. bg: board, window or wall. */
+function closeUp(t, says, a) {
+  confWall();
+  if (a.bg === 'board') whiteboard(-4, 30);
+  else if (a.bg === 'wall') { box(30, 40, 60, 46, '#f7f4ea', '#c9a13a'); word('DUNDIES', 60, 60, 5, INK); r(56, 66, 8, 12, '#c9a13a'); }
+  else blinds(-10, 10, 404, 130);
+  const talks = a.who && a.char && a.who.toLowerCase().startsWith(a.char);
+  const mouth = (talks && mouthOf(t, says, a.loud)) || a.mouth || null;
+  person(a.char, a.x ?? 192, a.y ?? 40, { mood: a.mood ?? 'calm', eyes: a.eyes ?? 'open', gaze: a.gaze ?? 0, mouth, arm: a.arm ?? 0 }, 1.3);
+}
+
+/** Everyone in a row behind the long table. The camera slides along them. */
+const TEAM = ['stanley', 'phyllis', 'kevin', 'angela', 'oscar', 'andy', 'creed', 'meredith', 'kelly', 'ryan', 'darryl', 'pam', 'jim'];
+function crowd(t, pan) {
+  confWall();
+  for (let x = -pan % 192 - 192; x < W; x += 192) blinds(x + 20, 24, 150, 70);
+  TEAM.forEach((name, i) => person(name, 40 + i * 64 - pan, 72, { mouth: 'smile', eyes: tickOf(t + i) % 40 === 0 ? 'closed' : 'open' }, 0.8));
+  r(0, 150, W, H - 150, '#8a5a37'); r(0, 150, W, 1, INK); r(0, 151, W, 4, '#b5794a');
+  for (let x = 30 - (pan % 120); x < W; x += 120) { box(x, 156, 26, 8, '#f7f4ea'); box(x + 56, 152, 10, 12, '#f7f4ea'); }
+}
+
+function tobyDoor(t, says) {
+  confWall();
+  box(126, 14, 132, 202, '#b5794a', '#2c2a30'); r(134, 22, 116, 194, '#3b3d45');
+  poly([[134, 22], [96, 6], [96, 216], [134, 216]], '#c98a52');
+  person('toby', 192, 54, { eyes: 'half', mouth: mouthOf(t, says, false) ?? 'smile', arm: 1 }, 1.1);
+}
+
+function chili(t) {
+  r(0, 0, W, H, '#5e6b85'); for (let i = 0; i < 60; i += 1) r((i * 53) % W, (i * 37) % H, 2, 2, '#55617a');
+  r(0, 0, W, 28, '#8a5a37'); r(0, 28, W, 2, INK);
+  for (const x of [150, 214]) { box(x, 24, 22, 40, '#4a4b57'); box(x - 4, 60, 30, 12, '#2c2a30'); }
+  const land = Math.min(1, t / 0.35);
+  if (land < 1) { box(176, 30 + land * 110, 34, 26, '#aab0bc'); return; }
+  const k = Math.min(1, (t - 0.35) / 0.5);
+  g.fillStyle = '#7a3a1e'; g.beginPath(); g.ellipse(196, 160, 30 + k * 110, 10 + k * 34, 0, 0, 7); g.fill();
+  for (let i = 0; i < 40; i += 1) r(196 + Math.cos(i * 2.4) * (i * 3.2) * k, 160 + Math.sin(i * 2.4) * (i * 1.0) * k, 4, 3, i % 3 ? '#a0522d' : '#e8d3a0');
+  box(230, 132, 38, 28, '#aab0bc'); r(232, 136, 34, 4, '#c9ced8');
+}
+
+/** The banner, like Dwight's "It is your birthday." one. */
+function bannerShot(t, says, a) {
+  confWall(); blinds(110, 60, 164, 80);
+  g.save(); g.translate(192, 30); g.rotate(-0.03);
+  box(-160, -14, 320, 32, '#fdfdf8', '#b9b4a2'); g.font = `14px ${FONT}`; g.fillStyle = '#1a1a1a'; g.textAlign = 'center'; g.fillText('IT IS SOLVED.', 0, 9);
+  g.restore();
+  r(30, 16, 2, 10, '#8f8c7c'); r(352, 20, 2, 10, '#8f8c7c');
+  const talker = (name) => (a.who && a.who.toLowerCase().startsWith(name) ? mouthOf(t, says, false) : null);
+  person('dwight', 96, 70, { mouth: talker('dwight') ?? 'smile' }, 1.05);
+  person('michael', 290, 66, { mouth: talker('michael') ?? 'smile' }, 1.05);
+}
+
+/**
+ * The last shot, drawn after Jim's famous "Nobody has said anything in... 14 min!" note: Jim to the camera, holding up a legal pad.
+ * lines: what is written on the pad, one string per line (the score goes here). Empty leaves the pad blank.
+ */
+/** Someone (Michael at the end of the campaign) holds up the SCORE CARD, with up to six short lines on it. */
+function scoreNote(t, lines = [], holder = 'jim', says = 0) {
+  r(0, 0, W, H, '#d2bfae');
+  box(-4, -4, 150, 64, '#cfd6da', '#2c2a30'); for (let j = 0; j < 60; j += 5) { r(0, j, 146, 3, '#e8e6dc'); r(0, j + 3, 146, 1, '#9a978a'); }
+  r(146, 0, 22, 70, '#3a3b40'); // the window frame behind
+  const blink = tickOf(t) % 46 < 2 ? 'closed' : 'open';
+  person(holder, 270, 30, { eyes: blink, gaze: 0, mood: holder === 'michael' ? 'calm' : 'annoyed', mouth: holder === 'michael' ? (talking(t, says, false) ?? 'smile') : null }, 1.4);
+  const bob = Math.round(Math.sin(t * 2.2) * 1.5);
+  g.save(); g.translate(112, 108 + bob); g.rotate(-0.025);
+  box(-64, -68, 128, 136, '#f8f1c4', '#8a7a4a');
+  r(-63, -67, 126, 8, '#e9dfa6'); // the glued top
+  for (let y = -52; y < 66; y += 8) r(-62, y, 124, 1, '#a9c1d6');
+  r(-48, -59, 1, 126, '#d98a8a'); r(-45, -59, 1, 126, '#d98a8a'); // the margin
+  g.font = `7px ${FONT}`; g.fillStyle = '#3b3570'; g.textAlign = 'left';
+  g.font = `9px ${FONT}`; g.fillStyle = '#c2303a'; g.textAlign = 'center'; g.fillText('SCORE CARD', 6, -42);
+  g.font = `7px ${FONT}`; g.fillStyle = '#3b3570'; g.textAlign = 'left';
+  lines.slice(0, 6).forEach((line, i) => g.fillText(String(line), -40, -22 + i * 16));
+  g.restore();
+  // His hand at the bottom left of the pad, and his sleeve
+  box(34, 138 + bob, 26, 26, '#edc4a0', '#8a5a43'); for (let i = 0; i < 3; i += 1) r(36, 144 + bob + i * 6, 22, 1, '#d39c78');
+  box(30, 162 + bob, 34, 54, '#c9d3e6', '#2c2a30');
+}
+
+function endCard(t) {
+  r(0, 0, W, H, '#101225');
+  g.globalAlpha = Math.min(1, t / 0.8);
+  word('CASE CLOSED', 192, 104, 16, YELLOW);
+  word('Dunder Mifflin, Scranton branch', 192, 132, 6, '#e6e2d3');
+  g.globalAlpha = 1;
+}
+
 // ---------- the shots ----------
 // cam steps: [seconds, x, y, zoom, seconds it takes]. 192, 108 and 1 is the whole picture.
 const WHOLE = [[0, 192, 108, 1]];
@@ -365,6 +476,20 @@ export const SHOTS = {
   glassNow: { shake: 4, cam: [[0, 296, 66, 2.4], [0.08, 296, 60, 3.6]], paint: (t, s) => glass(t, { handset: true, p: {}, m: { mood: 'angry', mouth: mouthOf(t, s + 0.4, true) } }) },
   putDown: { cam: [[0, 192, 108, 1], [0.8, 130, 108, 1.5]], paint: (t) => glass(t, { handset: t < 0.4, p: { eyes: 'half' }, jim: 330 + Math.max(0, t - 0.6) * 90, m: { mood: 'angry' } }) },
   screen: { cam: [[0, 192, 108, 1], [0.3, 192, 92.5, 5.6, 1.5]], paint: (t) => { reception(0); person('pam', 318, 88, { gaze: -1 }, 1); counter(); monitor(141, 62, 3); if (t > 1.3) r(0, 0, W, H, '#0b2ee0'); if (t > 1.6) { word('ShieldOS', 192, 100, 9, '#f7f4ea'); } } },
+
+  // --- Case Closed: Michael thanks the team ---
+  confWide: { cam: [[0, 192, 108, 1], [1.4, 250, 96, 1.4]], paint: (t, s) => conference(t, { m: { mouth: mouthOf(t, s, false) ?? 'smile' }, d: { mood: 'calm' } }) },
+  close: { cam: [[0, 192, 108, 1], [1.4, 192, 100, 1.12, 1.2]], paint: closeUp },
+  closeSnap: { cam: [[0, 192, 108, 1], [0.08, 192, 86, 1.6]], paint: closeUp },
+  closeLoud: { shake: 4, cam: [[0, 192, 96, 1.3], [0.08, 192, 84, 2.0]], paint: closeUp },
+  crowdPan: { cam: WHOLE, paint: (t) => crowd(t, Math.min(448, Math.max(0, t - 0.4) * 120)) },
+  crowdEnd: { cam: [[0, 192, 108, 1], [0.6, 312, 104, 1.5]], paint: (t) => crowd(t, 448) },
+  toby: { cam: [[0, 192, 108, 1]], paint: tobyDoor },
+  chili: { shake: 3, cam: WHOLE, paint: (t) => chili(t) },
+  jimLook: { cam: [[0, 225, 104, 1.0], [0.9, 232, 92, 1.7, 0.1]], paint: (t) => talkingHead(t, { j: { gaze: 0 } }) },
+  banner: { cam: [[0, 192, 108, 1]], paint: bannerShot },
+  caseClosed: { cam: WHOLE, paint: (t) => endCard(t) },
+  scoreNote: { cam: [[0, 192, 108, 1], [0.2, 192, 106, 1.06, 4]], paint: (t, s, a) => scoreNote(t, a.lines, a.holder, s) },
 };
 
 // ---------- drawing a shot on the page ----------
