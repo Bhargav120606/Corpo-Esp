@@ -27,10 +27,10 @@
 .scanos-code-bar i:nth-child(3) { background: #4ade80; }
 .scanos-code-bar span { flex: 1; margin-left: 6px; font: 12px/1 'IBM Plex Mono', monospace; color: #9aa0c8; }
 .scanos-code-bar .button { padding: 3px 12px; font-size: 12px; }
-.scanos-code pre { margin: 0; padding: 14px 16px; font: 15px/1.9 'IBM Plex Mono', monospace; overflow-x: auto; white-space: pre; }
+.scanos-code pre { margin: 0; padding: 14px 16px; font: 15px/1.9 'IBM Plex Mono', monospace; white-space: pre-wrap; }
 .scanos-code .ln b { display: inline-block; width: 28px; color: #4a4f7a; font-weight: 400; user-select: none; }
 .scanos-code .ln em { color: #6b7fa8; font-style: normal; }
-.scanos-code .main { font-size: 24px; line-height: 2; }
+.scanos-code .main { display: block; font-size: 19px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; padding-left: 28px; text-indent: -28px; }
 .scanos-code .prompt { color: #4ade80; font-weight: 700; }
 .scanos-code .main code { color: var(--yellow, #f2c230); font-weight: 700; user-select: all; }
 .scanos-foot { font-size: 12.5px !important; color: #9aa0c8; }
@@ -50,3 +50,8 @@
 .scanos-stages .now { color: var(--yellow, #f2c230); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .scanos-radar i { animation-duration: 6s; } .scanos-bar i { transition: none; } }
 .scanos-code .cursor { width: 14px; height: 26px; background: #4ade80; vertical-align: -5px; }
+
+/* ---- The scan in progress ---- */
+.scanos-radar .blip { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #ff6b5e; box-shadow: 0 0 8px 2px #ff6b5e; animation: scanos-blip 1.2s ease-in-out infinite; }
+@keyframes scanos-blip { 50% { transform: scale(1.5); opacity: 0.6; } }
+.scanos-hit { color: #ff6b5e; }

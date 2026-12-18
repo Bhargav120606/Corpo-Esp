@@ -4,18 +4,11 @@ import '../styles/infection.css';
 // A pretend infection that plays when ShieldOS opens: hidden terminals flash by and ads pop up.
 // Every line and ad below is made up. Nothing here runs, loads or opens anything.
 const TERMS = [
-  { x: 8, y: 14, lines: ['C:\\> cmd /c start /min svc_update.exe', 'reg add HKCU\\...\\Run /v kbd_helper', 'The operation completed successfully.'] },
-  { x: 52, y: 10, lines: ['> disabling antivirus .......... done', '> keylog: capturing keystrokes', '> screenshot: saved 14 frames'] },
-  { x: 30, y: 46, lines: ['> connecting to 203.0.113.45:7070', '> connection OK', '> uploading passwords.db (2.1 MB)'] },
-  { x: 62, y: 52, lines: ['> netsh advfirewall set allprofiles off', '> adding user intern.temp ..... ok', '> cleaning traces ...'] },
-  { x: 14, y: 58, lines: ['C:\\> whoami /priv', '> SeDebugPrivilege   ENABLED', '> spreading to mail gateway ...'] },
+  { x: 8, y: 14, lines: ['C:\\> cmd /c start /min svc_update.exe', 'reg add HKCU\\...\\Run /v kbd_helper', '> uploading passwords.db (2.1 MB)'] },
 ];
 const ADS = [
-  { x: 6, y: 24, title: 'CONGRATULATIONS!', body: 'You are visitor #1,000,000. Claim your FREE tablet now!', cta: 'CLAIM NOW', tone: 'gold' },
-  { x: 58, y: 28, title: 'WARNING: virus found!', body: 'Your computer is infected. Call 1-800-555-0100 immediately.', cta: 'FIX NOW', tone: 'red' },
-  { x: 34, y: 14, title: 'FREE PC Speed Booster', body: 'Your PC is 87% slower than it should be. Download free.', cta: 'DOWNLOAD', tone: 'blue' },
-  { x: 68, y: 60, title: 'Paper deals near Scranton', body: '90% off reams today only. Click before midnight!', cta: 'OPEN', tone: 'green' },
-  { x: 20, y: 54, title: 'Password expires today', body: 'Your Dunder Mifflin password expires. Verify it now.', cta: 'VERIFY', tone: 'red' },
+  { x: 52, y: 20, title: 'WARNING: virus found!', body: 'Your computer is infected. Call 1-800-555-0100 immediately.', cta: 'FIX NOW', tone: 'red' },
+  { x: 30, y: 52, title: 'FREE PC Speed Booster', body: 'Your PC is 87% slower than it should be. Download free.', cta: 'DOWNLOAD', tone: 'blue' },
 ];
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,12 +18,12 @@ function FlashTerm({ term, onClose }) {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    const t = setInterval(() => setShown((n) => n + 1), 330);
+    const t = setInterval(() => setShown((n) => n + 1), 200);
     return () => clearInterval(t);
   }, []);
   useEffect(() => {
     if (shown <= term.lines.length) return undefined;
-    const t = setTimeout(() => close.current(), 450);
+    const t = setTimeout(() => close.current(), 300);
     return () => clearTimeout(t);
   }, [shown, term.lines.length]);
   return (
@@ -56,12 +49,12 @@ export default function Infection({ onDone }) {
   useEffect(() => {
     if (phase !== 'play') return undefined;
     const at = (ms, fn) => timers.current.push(setTimeout(fn, ms));
-    TERMS.forEach((t, i) => at(500 + i * 1100, () => setTerms((old) => [...old, { ...t, id: i }])));
+    TERMS.forEach((t, i) => at(300 + i * 1100, () => setTerms((old) => [...old, { ...t, id: i }])));
     ADS.forEach((a, i) => {
-      at(1400 + i * 1250, () => setAds((old) => [...old, { ...a, id: i }]));
-      if (i % 2 === 0) at(1400 + i * 1250 + 2600, () => setAds((old) => old.filter((x) => x.id !== i))); // some ads leave again, others stay
+      at(500 + i * 500, () => setAds((old) => [...old, { ...a, id: i }]));
+      at(500 + i * 500 + 1000, () => setAds((old) => old.filter((x) => x.id !== i)));
     });
-    at(8600, () => setPhase('alert'));
+    at(2400, () => setPhase('alert'));
     const run = timers.current;
     return () => run.forEach(clearTimeout);
   }, [phase]);

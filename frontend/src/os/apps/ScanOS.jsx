@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../../DataContext.jsx';
 import { useOs } from '../OsContext.js';
-import { SEVERITY, buildThreats, clearScan, loadScan, onScanChange, saveScan } from '../scanos/threats.js';
+import { FIX_ALL_CMD, SEVERITY, buildThreats, quarantineCmd, clearScan, loadScan, onScanChange, saveScan } from '../scanos/threats.js';
 import '../../styles/scanos.css';
 
 // What the scan "looks at", stage by stage. Names are part of the game's pretend computer.
@@ -19,13 +19,14 @@ const TICK_MS = 140;
 export default function ScanOS() {
   const { campaigns } = useData();
   const { open } = useOs();
-  const [saved, setSaved] = useState(loadScan);
-  const [phase, setPhase] = useState(() => (loadScan().scannedAt ? 'results' : 'ready'));
+  // Opening ScanOS always starts fresh, so the next scan finds a different set of threats.
+  const [saved, setSaved] = useState(() => { clearScan(); return loadScan(); });
+  const [phase, setPhase] = useState('ready');
   const [copied, setCopied] = useState('');
   useEffect(() => onScanChange(() => setSaved(loadScan())), []);
 
   const list = campaigns.data ?? [];
-  const allThreats = useMemo(() => buildThreats(list), [list]);
+  const allThreats = useMemo(() => buildThreats(list, saved.threats), [list, saved]);
   // A threat counts as found when the scan saw it. A fixed one shows ticked.
   const shown = useMemo(() => {
     const ids = new Set(saved.found);
@@ -33,7 +34,7 @@ export default function ScanOS() {
   }, [allThreats, saved]);
   // Campaigns already quarantined drop out of allThreats, so add them back as fixed.
   const quarantined = useMemo(() => list.filter((c) => c.quarantined && saved.found.includes(c.campaign_id)).map((c) => ({
-    id: c.campaign_id, kind: 'campaign', severity: 'high', where: 'Mail gateway', title: `Phishing campaign from ${c.sender_domain}`, why: 'Quarantined: the sender can no longer reach staff.', command: `quarantine ${c.campaign_id}`, fixed: true,
+    id: c.campaign_id, kind: 'campaign', severity: 'high', where: 'Mail gateway', title: `Phishing campaign from ${c.sender_domain}`, why: 'Quarantined: the sender can no longer reach staff.', command: quarantineCmd(c.campaign_id), fixed: true,
   })), [list, saved]);
   const threats = [...shown, ...quarantined].sort((a, b) => SEVERITY[a.severity].rank - SEVERITY[b.severity].rank || Number(a.fixed) - Number(b.fixed));
   const open_ = threats.filter((t) => !t.fixed);
@@ -93,7 +94,7 @@ export default function ScanOS() {
         ))}
       </ul>
       {open_.filter((t) => t.kind === 'system').length > 1 && (
-        <p className="scanos-foot">Shortcut for all the system threats at once: <code>fix all</code></p>
+        <p className="scanos-foot">Shortcut for all the system threats at once: <code>{FIX_ALL_CMD}</code></p>
       )}
       {saved.scannedAt && <p className="scanos-foot"><button type="button" className="link-button" onClick={() => { clearScan(); setPhase('ready'); }}>Forget this scan</button></p>}
     </div>
@@ -115,38 +116,46 @@ function Ready({ saved, onStart, onLast }) {
   );
 }
 
+// Items the scan flags as suspicious while it runs. They only decorate the animation; the real results come from saveScan.
+const SUSPICIOUS = new Set(['kbd_helper.exe', 'HKCU\\Run\\kbd_helper', 'port 7070', 'intern.temp', 'autorun.inf', 'campaigns.db', 'mail_sync.exe']);
+const FLAT = STAGES.flatMap((s, stage) => s.items.map((name) => ({ name, stage, sus: SUSPICIOUS.has(name) })));
+const STARTS = STAGES.map((_, i) => STAGES.slice(0, i).reduce((n, s) => n + s.items.length, 0));
+const blipAt = (i) => { const a = (i * 137.5) % 360; const r = 22 + ((i * 53) % 55); return { left: `${50 + r * Math.cos((a * Math.PI) / 180) * 0.9}%`, top: `${50 + r * Math.sin((a * Math.PI) / 180) * 0.9}%` }; };
+
 function Scanning({ onDone, onCancel }) {
-  const total = STAGES.reduce((n, s) => n + s.items.length, 0) * TICKS_PER_ITEM;
+  const total = FLAT.length * TICKS_PER_ITEM;
   const [tick, setTick] = useState(0);
+  const [paused, setPaused] = useState(false);
   const done = useRef(onDone);
   done.current = onDone;
 
   useEffect(() => {
+    if (paused) return undefined;
     const t = setInterval(() => setTick((n) => n + 1), TICK_MS);
     return () => clearInterval(t);
-  }, []);
+  }, [paused]);
   useEffect(() => { if (tick >= total) done.current(); }, [tick, total]);
 
-  let left = Math.floor(tick / TICKS_PER_ITEM);
-  let stage = 0;
-  while (stage < STAGES.length - 1 && left >= STAGES[stage].items.length) { left -= STAGES[stage].items.length; stage += 1; }
-  const current = STAGES[stage].items[Math.min(left, STAGES[stage].items.length - 1)];
+  const idx = Math.min(Math.floor(tick / TICKS_PER_ITEM), FLAT.length - 1);
+  const current = FLAT[idx];
   const pct = Math.min(100, Math.round((tick / total) * 100));
-  // The counter climbs while the scan runs. It is a part of the animation, so the number is a plain tally of items looked at.
-  const looked = Math.min(Math.floor(tick / TICKS_PER_ITEM), total / TICKS_PER_ITEM);
+  const flagged = FLAT.slice(0, idx + 1).filter((x) => x.sus);
 
   return (
     <div className="scanos scanos-center">
-      <div className="scanos-radar" aria-hidden="true"><i /></div>
-      <h2>Scanning...</h2>
-      <p className="scanos-stage" role="status" aria-live="polite">{STAGES[stage].name}</p>
+      <div className={`scanos-radar ${paused ? 'idle' : ''}`} aria-hidden="true">
+        {!paused && <i />}
+        {flagged.map((f) => <b key={f.name} className="blip" style={blipAt(FLAT.indexOf(f))} />)}
+      </div>
+      <h2>{paused ? 'Paused' : 'Scanning...'}</h2>
+      <p className="scanos-stage" role="status" aria-live="polite">{STAGES[current.stage].name}</p>
       <div className="scanos-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Scan progress"><i style={{ width: `${pct}%` }} /></div>
-      <p className="scanos-file">{current}</p>
-      <ol className="scanos-stages">
-        {STAGES.map((s, i) => <li key={s.name} className={i < stage ? 'done' : i === stage ? 'now' : ''}>{i < stage ? '✓' : i === stage ? '›' : '·'} {s.name}</li>)}
-      </ol>
-      <p className="scanos-note">{looked} items checked</p>
-      <button type="button" className="button" onClick={onCancel}>Cancel</button>
+      <p className="scanos-file">{current.name}</p>
+      <p className="scanos-note">{pct}% · {flagged.length === 0 ? 'nothing suspicious yet' : <strong className="scanos-hit">{flagged.length} suspicious found</strong>}</p>
+      <div className="scanos-actions">
+        <button type="button" className="button button-main" onClick={() => setPaused((p) => !p)}>{paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" className="button" onClick={onCancel}>Cancel</button>
+      </div>
     </div>
   );
 }

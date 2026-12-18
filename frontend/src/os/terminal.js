@@ -5,7 +5,17 @@ import { SYSTEM_THREATS } from './scanos/threats.js';
 
 /** "verify case-2" becomes { name: 'verify', args: ['case-2'] }. */
 export function parseCommand(line) {
-  const [name = '', ...args] = line.trim().split(/\s+/);
+  let words = line.trim().split(/\s+/);
+  if (words[0]?.toLowerCase() === 'shield' && words.length > 1) words = words.slice(1); // 'shield fix ...' is the same as 'fix ...'
+  const [name = '', ...rest] = words;
+  // Long form: 'fix --threat THR-101 --kill-process x --confirm'. The target is the value after --threat/--campaign/--case; --all means 'all'; other flags only describe the action.
+  const args = [];
+  for (let i = 0; i < rest.length; i += 1) {
+    const w = rest[i];
+    if (w === '--all') args.push('all');
+    else if (w === '--threat' || w === '--campaign' || w === '--case') { if (rest[i + 1]) args.push(rest[i + 1]); i += 1; }
+    else if (!w.startsWith('--') && !rest[i - 1]?.startsWith('--')) args.push(w);
+  }
   return { name: name.toLowerCase(), args };
 }
 
@@ -97,16 +107,18 @@ export async function runCommand(line, env) {
         const say = env.say ?? (() => {});
         const found = env.scanos.found();
         const fixed = env.scanos.fixed();
+        const saved = env.scanos.threats?.() ?? [];
+        const pool = saved.length ? saved : SYSTEM_THREATS; // the set this scan found
         if (!found.length) return bad('Nothing to fix yet. Open ScanOS and run a scan first.');
         const wanted = args[0]?.toLowerCase();
         if (wanted === 'all') {
-          const todo = SYSTEM_THREATS.filter((t) => found.includes(t.id) && !fixed[t.id]);
+          const todo = pool.filter((t) => found.includes(t.id) && !fixed[t.id]);
           if (!todo.length) return { lines: ['All system threats are already fixed. Campaigns need: quarantine CAMP-001'] };
           const lines = [];
           for (const t of todo) lines.push(...await fixOne(t, env, say));
           return { lines: [...lines, `${todo.length} threat${todo.length === 1 ? '' : 's'} fixed. Open ScanOS and scan again to confirm.`], streamed: true };
         }
-        const threat = SYSTEM_THREATS.find((t) => t.id.toLowerCase() === wanted);
+        const threat = pool.find((t) => t.id.toLowerCase() === wanted);
         if (!threat) return bad('Which threat? Try: fix THR-101, or fix all. ScanOS shows the exact command.');
         if (!found.includes(threat.id)) return bad(`${threat.id} was not found by a scan. Run ScanOS first.`);
         if (fixed[threat.id]) return { lines: [`${threat.id} is already fixed.`] };

@@ -14,14 +14,14 @@ import { appForHash } from './links.js';
 import Infection from './Infection.jsx';
 import { loadReadMail, onMailReadChange } from './mailReadStore.js';
 import { OsContext } from './OsContext.js';
-import { SYSTEM_THREATS, loadScan } from './scanos/threats.js';
+import { loadScan } from './scanos/threats.js';
 import { useWindows } from './useWindows.js';
 import WindowManager from './WindowManager.jsx';
 
 const TOAST_MS = 5000;
 // The infection plays once each time the page opens, and only while a system threat is still unfixed.
 let infectionPlayed = false;
-const stillInfected = () => SYSTEM_THREATS.some((t) => !loadScan().fixed[t.id]);
+const stillInfected = () => { const s = loadScan(); return !s.scannedAt || s.threats.some((t) => !s.fixed[t.id]); };
 
 const OS_INTRO_KEY = 'branch_shield_os_intro_seen';
 

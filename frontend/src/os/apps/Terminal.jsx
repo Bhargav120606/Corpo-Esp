@@ -36,7 +36,7 @@ export default function Terminal() {
     const result = await runCommand(typed, {
       client, mode, quarantine, open, stepMs: 450,
       say: (text, replace) => setLive((old) => (replace ? [...old.slice(0, -1), text] : [...old, text])),
-      scanos: { found: () => loadScan().found, fixed: () => loadScan().fixed, markFixed },
+      scanos: { found: () => loadScan().found, threats: () => loadScan().threats, fixed: () => loadScan().fixed, markFixed },
       campaigns: () => latest.current,
       scan: async () => {
         if (mode === 'demo') return null;
