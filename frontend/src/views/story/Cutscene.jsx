@@ -1,6 +1,7 @@
 import HomeLink from '../../components/HomeLink.jsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createBossRoom, SHOT } from '../../story/pixel/bossRoom.js';
+import FilmPlayer from '../../story/FilmPlayer.jsx';
 import PixelScene from '../../story/PixelScene.jsx';
 import { useData } from '../../DataContext.jsx';
 import { setProblem } from '../../story/problem.js';
@@ -43,44 +44,13 @@ function markCutsceneSeen() {
   }
 }
 
-// The first minute is a film (Dwight and the jello, Jim, the cabin). It runs once, then the boss scene below takes over.
+// The opening is a film (Dwight and the jello, Jim, the cabin). It runs once, then the boss scene below takes over.
 const INTRO_SRC = '/cutscenes/chapter1-intro.mp4';
-
-/** Plays the film. If the browser blocks sound, a click starts it. Skip jumps to the boss scene. */
-function IntroVideo({ onDone }) {
-  const video = useRef(null);
-  const [blocked, setBlocked] = useState(false);
-
-  useEffect(() => {
-    video.current?.play().catch(() => setBlocked(true));
-  }, []);
-
-  return (
-    <main className="cut-film">
-      <video
-        ref={video}
-        src={INTRO_SRC}
-        autoPlay
-        playsInline
-        preload="auto"
-        onEnded={onDone}
-        onError={onDone}
-        aria-label="Chapter 1 opening cutscene"
-      />
-      {blocked && (
-        <button type="button" className="button button-main cut-film-play" onClick={() => { setBlocked(false); video.current?.play(); }}>
-          Play cutscene
-        </button>
-      )}
-      <button type="button" className="button cut-film-skip" onClick={onDone}>Skip &gt;&gt;</button>
-    </main>
-  );
-}
 
 /** Problem statement 1: the film first, then the boss scene. A visit that already saw both goes straight to the office. */
 export default function Cutscene() {
   const [filmDone, setFilmDone] = useState(hasSeenCutscene);
-  return filmDone ? <BossScene /> : <IntroVideo onDone={() => setFilmDone(true)} />;
+  return filmDone ? <BossScene /> : <FilmPlayer src={INTRO_SRC} label="Chapter 1 opening cutscene" onDone={() => setFilmDone(true)} />;
 }
 
 /** The boss at his desk. A click, Space or Enter goes to the next line. */
