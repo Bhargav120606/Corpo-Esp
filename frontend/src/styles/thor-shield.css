@@ -1,0 +1,19 @@
+/* Thor Shield: cybersecurity tools inside Thor Browser. */
+.shield-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font: 700 11px/1.2 system-ui, sans-serif; letter-spacing: 0.05em; color: #fff; background: #64748b; border: 2px solid #181825; white-space: nowrap; }
+.shield-meter { height: 14px; background: #e2e8f0; border: 2px solid #181825; }
+.shield-meter > i { display: block; height: 100%; transition: width 0.25s; }
+.shield-card { padding: 14px; background: #f8fafc; border: 2px solid #181825; box-shadow: 3px 3px 0 #181825; color: #181825; }
+.shield-card h3 { margin: 0 0 8px; font-size: 16px; }
+.shield-grid { display: grid; gap: 14px; max-width: 800px; margin: 0 auto; }
+.shield-field { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 2px solid #cbd5e1; font: 13px/1.5 'IBM Plex Mono', monospace; background: #fff; color: #0f172a; }
+.shield-row { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 7px 10px; background: #fff; border: 2px solid #cbd5e1; font-size: 13.5px; line-height: 1.45; }
+.shield-row.bad { border-color: #dc2626; }
+.shield-row .shield-mark { position: static; padding: 0; font-size: 13px; display: grid; place-items: center; width: 22px; height: 22px; color: #fff; font-weight: 800; background: #16a34a; border: 2px solid #181825; }
+.shield-row.bad .shield-mark { background: #dc2626; }
+.shield-row.warn .shield-mark { background: #ca8a04; }
+.shield-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.shield-interstitial { max-width: 720px; margin: 0 auto; padding: 22px; color: #450a0a; background: repeating-linear-gradient(-45deg, #fef2f2 0 22px, #fde4e4 22px 44px); border: 3px solid #181825; box-shadow: 6px 6px 0 #181825; }
+.shield-interstitial h2 { margin: 6px 0 8px; font-size: 26px; color: #991b1b; }
+.shield-danger-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12.5px; color: #991b1b; text-decoration: underline; cursor: pointer; }
+.shield-option { display: block; width: 100%; padding: 8px 12px; text-align: left; background: #fff; border: 2px solid #181825; cursor: pointer; font-size: 14px; }
+.shield-option:hover:not(:disabled) { background: #faf5e6; }

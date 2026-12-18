@@ -1,0 +1,23 @@
+// "Spot the phish": invented examples for training. phish: true means it is a fake.
+export const QUIZ = [
+  { kind: 'Email', from: 'it-support@dundermifflin-helpdesk.example', title: 'Your password expires today', body: 'Click https://dundermifflin-helpdesk.example/login to keep your account.', phish: true,
+    why: 'The domain only borrows our name. Real IT mail comes from @dundermifflin.example. Urgency plus a login link is the classic lure.' },
+  { kind: 'Email', from: 'it-support@dundermifflin.example', title: 'Planned maintenance on Saturday', body: 'The file server will be offline 02:00-04:00. No action is needed.', phish: false,
+    why: 'Official domain, no link, no request for secrets. Real notices can sound urgent but never ask for a password.' },
+  { kind: 'Email', from: 'talent@dundermifflin-careers.example', title: 'Your internship, you are hired!', body: 'Reply within 24 hours with your bank details and ID scan to start.', phish: true,
+    why: 'Only HR at dundermifflin.example hires. Asking for bank and ID details by email under a deadline is a scam.' },
+  { kind: 'Website', from: 'https://dundermifflin.example@evil.example/login', title: 'Dunder Mifflin sign-in', body: 'A sign-in page asking for your staff ID and password.', phish: true,
+    why: 'Everything before the @ is ignored. The real site is evil.example.' },
+  { kind: 'Email', from: 'news@staplerco.example', title: 'StaplerCo spring catalogue', body: 'Limited time offer on staples! Browse https://staplerco.example/catalogue', phish: false,
+    why: 'A checked vendor. The "limited time" wording is ordinary marketing, and the link goes to the vendor\'s own site.' },
+  { kind: 'Email', from: 'michael.scott@dundermifflin-corp.example', title: 'Urgent: send me the Scranton bid file', body: 'I am in a meeting. Do not call. Send the bid file to me now.', phish: true,
+    why: 'CEO fraud. The domain is a look-alike, and it asks you to skip the normal checks (do not call).' },
+  { kind: 'Website', from: 'https://portal.dundermifflin.example/maintenance', title: 'Maintenance notice page', body: 'Shows the server maintenance schedule. Uses http, not https.', phish: false,
+    why: 'It is a subdomain of the official site. (In real life, still prefer https. Thor treats http as a warning even here.)' },
+  { kind: 'Email', from: 'payroll@dundermifflin.example', title: 'Q4 payroll summary.pdf.exe', body: 'Please open the attached file.', phish: true,
+    why: 'The sender looks official but the attachment is a program disguised with a double extension. The account may be taken over.' },
+  { kind: 'Website', from: 'https://dunderrnifflin.example', title: 'Dunder Mifflin staff portal', body: 'Looks identical to our portal.', phish: true,
+    why: '"rn" next to each other looks like "m". It reads "dunderrnifflin". Always check letter by letter.' },
+  { kind: 'Email', from: 'hr@dundermifflin.example', title: 'Welcome, new starters', body: 'Your orientation is on Monday. Bring your ID badge. Questions? Reply to this email.', phish: false,
+    why: 'Official domain, a normal request, and no link or secret asked for.' },
+];

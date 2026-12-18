@@ -4,9 +4,17 @@ import { useResource } from '../../DataContext.jsx';
 import { CHARACTER_QUIRKS, EMPLOYEE_DIRECTORY, getEmployeeBadge } from '../../demo/suspects.js';
 import { AppIcon } from '../AppIcon.jsx';
 import db from '../../localDb.js';
-import { checkLink, looksLikeLink } from '../linkCheck.js';
+import { looksLikeLink } from '../linkCheck.js';
 import { useOs } from '../OsContext.js';
 import ThorLinkPage from './ThorLinkPage.jsx';
+import { analyzeLink } from './thor/analyze.js';
+import { addLog, threatLevel, useShieldLog } from './thor/shieldLog.js';
+import { Interstitial, RiskMeter, ShieldBadge } from './thor/ShieldUi.jsx';
+import HeaderLab from './thor/HeaderLab.jsx';
+import PasswordLab from './thor/PasswordLab.jsx';
+import PhishQuiz from './thor/PhishQuiz.jsx';
+import SecurityLog from './thor/SecurityLog.jsx';
+import QrScanner from './thor/QrScanner.jsx';
 import '../../styles/thor.css';
 
 const DIRECTORY = [
@@ -190,12 +198,19 @@ export default function ThorBrowser({ params }) {
   );
   // The domains of the phishing campaigns: links to them are forbidden.
   const flagged = useMemo(() => (campaigns?.data ?? []).map((c) => c.sender_domain).filter(Boolean), [campaigns?.data]);
-  const check = (text) => {
+  const analyze = (text) => {
     const clean = text.trim();
     const known = db.get('links', clean) ?? db.get('links', clean.replace(/\/$/, ''));
-    return checkLink(clean, { known, flagged });
+    return analyzeLink(clean, { known, flagged });
   };
-  const checkResult = useMemo(() => check(checkInput), [checkInput, flagged]);
+  const check = (text) => analyze(text)?.base ?? null;
+  const checkAnalysis = useMemo(() => analyze(checkInput), [checkInput, flagged]);
+  const checkResult = checkAnalysis?.base ?? null;
+  const liveAnalysis = useMemo(() => (looksLikeLink(input) ? analyze(input) : null), [input, flagged]);
+  const shieldLog = useShieldLog();
+  const threat = threatLevel(shieldLog);
+  const [analysis, setAnalysis] = useState(null);
+  const [proceeded, setProceeded] = useState(false);
   const [link, setLink] = useState(null); // the pasted link on show
   const [history, setHistory] = useState(() => db.all('thorHistory'));
   useEffect(() => db.onChange('thorHistory', () => setHistory(db.all('thorHistory'))), []);
@@ -215,9 +230,13 @@ export default function ThorBrowser({ params }) {
 
   // A pasted link goes through the link protocol. Anything else is a search.
   const openLink = (text) => {
-    const result = check(text);
-    if (!result) return;
+    const a = analyze(text);
+    if (!a) return;
+    const result = a.base;
     setInput(result.input);
+    setAnalysis(a);
+    setProceeded(false);
+    addLog({ type: 'link', target: result.input, level: a.level, score: a.score, action: result.official ? 'allowed' : 'blocked', notes: a.signals[0]?.text });
     setLink(result);
     setTab('link');
     setSelected(null);
@@ -274,6 +293,7 @@ export default function ThorBrowser({ params }) {
             color: '#0f172a',
           }}
         />
+        <ShieldBadge analysis={liveAnalysis} />
         <button type="submit" className="button button-main">{looksLikeLink(input) ? 'Go' : 'Search'}</button>
       </form>
 
@@ -285,6 +305,11 @@ export default function ThorBrowser({ params }) {
           { id: 'guide', label: 'Guide Book' },
           { id: 'spam', label: 'How Spam & Phishing Work' },
           { id: 'checker', label: 'URL & Sender Checker' },
+          { id: 'qr', label: 'QR Checker' },
+          { id: 'headers', label: 'Header Inspector' },
+          { id: 'password', label: 'Password Lab' },
+          { id: 'quiz', label: 'Phish Quiz' },
+          { id: 'log', label: 'Security Log' },
         ].map((b) => (
           <button
             key={b.id}
@@ -310,6 +335,15 @@ export default function ThorBrowser({ params }) {
               <span style={{ color: '#64748b', fontSize: 20, marginLeft: 8, fontWeight: 500 }}>Browser</span>
             </h2>
             <div style={{ textAlign: 'left' }}>
+              <button
+                type="button"
+                className="shield-card"
+                onClick={() => setTab('log')}
+                style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 18, cursor: 'pointer', textAlign: 'left' }}
+              >
+                <span><strong style={{ display: 'block', fontSize: 13 }}>Thor Shield is on</strong><span style={{ fontSize: 12, color: '#475569' }}>{threat.checked} checked · {threat.blocked} blocked · {threat.proceeded} proceeded anyway</span></span>
+                <span className="shield-badge" style={{ background: threat.color }}>THREAT LEVEL · {threat.label}</span>
+              </button>
               <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#475569', margin: '0 0 10px' }}>
                 Thor Mini Apps
               </p>
@@ -319,6 +353,11 @@ export default function ThorBrowser({ params }) {
                   { title: 'Guide Book', sub: 'Investigation steps', icon: 'guide', action: () => setTab('guide') },
                   { title: 'How Spam Works', sub: 'Spoofing & red flags', icon: 'spam', action: () => setTab('spam') },
                   { title: 'URL Checker', sub: 'Test any sender/link', icon: 'security', action: () => setTab('checker') },
+                  { title: 'QR Checker', sub: 'Scan with camera', icon: 'security', action: () => setTab('qr') },
+                  { title: 'Header Inspector', sub: 'SPF, DKIM & attachments', icon: 'mail', action: () => setTab('headers') },
+                  { title: 'Password Lab', sub: 'Strength & breach check', icon: 'security', action: () => setTab('password') },
+                  { title: 'Phish Quiz', sub: 'Spot the fake', icon: 'spam', action: () => setTab('quiz') },
+                  { title: 'Security Log', sub: 'Blocked & flagged', icon: 'campaigns', action: () => setTab('log') },
                   { title: 'Mail Inbox', sub: 'Inspect suspicious mail', icon: 'mail', action: () => os?.open?.('mail') },
                   { title: 'Campaigns', sub: 'Quarantine & stats', icon: 'campaigns', action: () => os?.open?.('campaigns') },
                 ].map((app) => (
@@ -368,12 +407,27 @@ export default function ThorBrowser({ params }) {
           </div>
         )}
 
-        {tab === 'link' && (
-          <ThorLinkPage
-            result={link}
-            onHome={() => { setTab('search'); setInput(''); setQuery(''); setLink(null); }}
+        {tab === 'link' && analysis && !link?.official && !proceeded && (
+          <Interstitial
+            analysis={analysis}
+            onBack={() => { setTab('search'); setInput(''); setQuery(''); setLink(null); setAnalysis(null); }}
             onReport={() => os?.open?.('mail')}
+            onProceed={() => {
+              setProceeded(true);
+              addLog({ type: 'link', target: link.input, level: analysis.level, score: analysis.score, action: 'proceeded anyway' });
+            }}
           />
+        )}
+
+        {tab === 'link' && (!analysis || link?.official || proceeded) && (
+          <div style={{ display: 'grid', gap: 14, maxWidth: 760, margin: '0 auto' }}>
+            <RiskMeter analysis={analysis} />
+            <ThorLinkPage
+              result={link}
+              onHome={() => { setTab('search'); setInput(''); setQuery(''); setLink(null); setAnalysis(null); }}
+              onReport={() => os?.open?.('mail')}
+            />
+          </div>
         )}
 
         {tab === 'search' && query && !selected && (
@@ -519,9 +573,16 @@ export default function ThorBrowser({ params }) {
                 </button>
               ))}
             </div>
+            <RiskMeter analysis={checkAnalysis} />
             {checkResult && <ThorLinkPage result={checkResult} onHome={() => setCheckInput('')} onReport={() => os?.open?.('mail')} />}
           </div>
         )}
+
+        {tab === 'qr' && <QrScanner flagged={flagged} onReport={() => os?.open?.('mail')} />}
+        {tab === 'headers' && <HeaderLab />}
+        {tab === 'password' && <PasswordLab />}
+        {tab === 'quiz' && <PhishQuiz />}
+        {tab === 'log' && <SecurityLog />}
 
         {tab === 'portal' && (
           <div style={{ maxWidth: 860, margin: '0 auto', display: 'grid', gap: 14 }}>
