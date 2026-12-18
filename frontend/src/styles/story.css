@@ -187,27 +187,27 @@
 .lineup-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #c2303a; }
 .lineup-head h2 { margin-top: 8px; font-size: clamp(16px, 1.9vw, 24px); }
 .lineup-head p { margin-top: 8px; color: var(--ink-soft); }
-.crew-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
-.crew-row li { animation: crew-in 460ms cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--delay) both; }
-.crew { position: relative; display: grid; justify-items: center; height: 100%; padding: 14px 14px 16px; text-decoration: none; color: var(--ink); background: var(--panel); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease; }
+.crew-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
+.crew-row li { display: flex; flex-direction: column; min-width: 0; animation: crew-in 460ms cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--delay) both; }
+.crew { position: relative; display: grid; justify-items: center; align-content: start; flex: 1; min-width: 0; padding: 14px 12px 16px; text-decoration: none; color: var(--ink); background: var(--panel); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease; }
 .crew:hover, .crew:focus-visible { transform: translate(-3px, -4px); box-shadow: 9px 10px 0 var(--ink); background: #fff6d8; outline: none; }
-.crew-name { z-index: 2; margin-bottom: -14px; padding: 5px 14px; font: 400 11px/1.4 var(--pixel); color: #fff; background: var(--slot); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); text-shadow: 1px 1px 0 var(--ink); white-space: nowrap; }
-.crew-photo { display: block; overflow: hidden; border: 4px solid var(--ink); background: #fdeeb0; }
-.crew-photo .avatar { display: block; width: 230px !important; height: auto !important; border: 0; image-rendering: pixelated; transition: transform 200ms ease; }
+.crew-name { z-index: 2; max-width: calc(100% - 4px); margin-bottom: -14px; padding: 5px 10px; font: 400 10px/1.35 var(--pixel); text-align: center; color: #fff; background: var(--slot); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); text-shadow: 1px 1px 0 var(--ink); overflow-wrap: break-word; }
+.crew-photo { display: block; width: 100%; max-width: 218px; overflow: hidden; border: 4px solid var(--ink); background: #fdeeb0; }
+.crew-photo .avatar { display: block; width: 100% !important; height: auto !important; border: 0; image-rendering: pixelated; transition: transform 200ms ease; }
 .crew:hover .crew-photo .avatar, .crew:focus-visible .crew-photo .avatar { transform: scale(1.05); }
-.crew-card { display: grid; justify-items: center; align-content: start; gap: 5px; width: 100%; margin-top: 12px; text-align: center; }
+.crew-card { display: grid; justify-items: center; align-content: start; gap: 5px; width: 100%; min-width: 0; margin-top: 12px; text-align: center; }
 .crew-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 2px; }
 .crew-tag, .crew-done { padding: 2px 9px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border: 2px solid var(--ink); }
 .crew-tag { background: #dbe5fb; }
 .is-lead .crew-tag { color: #fff; background: #c2303a; }
 .crew-done { color: #fff; background: var(--valid); }
-.crew-role { font-size: 16px; font-weight: 700; }
+.crew-role { max-width: 100%; font-size: 15px; font-weight: 700; overflow-wrap: break-word; }
 .crew-meta { font-size: 13px; color: var(--ink-soft); }
-.sus { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; width: 100%; margin-top: 6px; }
-.sus-label { font: 400 8px/1.3 var(--pixel); color: #c2303a; white-space: nowrap; }
-.sus-bar { height: 12px; overflow: hidden; background: #f3dd8e; border: 2px solid var(--ink); }
+.sus { display: grid; grid-template-columns: minmax(0, auto) minmax(28px, 1fr) auto; align-items: center; gap: 6px; width: 100%; min-width: 0; margin-top: 6px; }
+.sus-label { font: 400 7.5px/1.3 var(--pixel); color: #c2303a; white-space: nowrap; }
+.sus-bar { height: 12px; min-width: 24px; overflow: hidden; background: #f3dd8e; border: 2px solid var(--ink); }
 .sus-bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, #c2303a 0 6px, #d94452 6px 12px); }
-.sus-num { font-size: 12px; font-weight: 700; color: #c2303a; }
+.sus-num { font-size: 12px; font-weight: 700; color: #c2303a; white-space: nowrap; }
 .crew-cta { margin-top: 8px; padding: 6px 16px; font-size: 13px; font-weight: 700; background: var(--yellow); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); opacity: 0; transform: translateY(6px); transition: opacity 140ms ease, transform 140ms ease; }
 .crew:hover .crew-cta, .crew:focus-visible .crew-cta { opacity: 1; transform: none; }
 @keyframes crew-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
@@ -236,8 +236,8 @@
 @keyframes id-stamp { from { opacity: 0; transform: rotate(-9deg) scale(2.4); } to { opacity: 0.85; transform: rotate(-9deg) scale(1); } }
 
 /* Face to face: their file on the left, the confessional on the right */
-.meet { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 22px; height: max(660px, calc(100vh - 116px)); max-width: 1480px; margin: 0 auto; }
-.file-panel { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; min-height: 0; padding: 14px; background: var(--panel); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.meet { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 22px; min-height: max(640px, calc(100vh - 116px)); max-width: 1480px; margin: 0 auto; align-items: start; }
+.file-panel { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; min-height: 0; max-height: max(640px, calc(100vh - 116px)); position: sticky; top: 16px; padding: 14px; background: var(--panel); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
 .file-who { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid var(--line); }
 .file-who .avatar { flex: none; border: 2px solid var(--ink); background: #fdeeb0; }
 .file-who div { display: grid; min-width: 0; line-height: 1.35; }
@@ -264,8 +264,8 @@
 .file-detail p { line-height: 1.45; }
 .file-detail .button { justify-self: start; }
 
-.meet-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-height: 0; }
-.meet-stage { position: relative; min-height: 420px; overflow: hidden; background: #fdeeb0 repeating-linear-gradient(90deg, transparent 0 94px, #f3dd8e 94px 96px); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.meet-main { display: grid; grid-template-rows: auto minmax(340px, 1fr) auto; gap: 12px; min-height: max(640px, calc(100vh - 116px)); }
+.meet-stage { position: relative; min-height: 340px; overflow: hidden; background: #fdeeb0 repeating-linear-gradient(90deg, transparent 0 94px, #f3dd8e 94px 96px); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
 .blinds-left { left: 3%; top: 7%; width: 24%; height: 58%; }
 .blinds-right { right: 4%; top: 7%; width: 34%; height: 58%; }
 .meet-actor { position: absolute; bottom: 30px; left: 50%; z-index: 2; margin: 0; transform: translateX(-50%); }
@@ -368,8 +368,10 @@
 }
 
 /* Problem 1: Michael stands beside the lineup, so the four cards share the rest of the row */
-.lineup-guided .crew-row { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.lineup-guided .crew-photo .avatar { width: 180px !important; }
+.lineup-guided .crew-row { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 16px; }
+.lineup-guided .crew-photo { max-width: 178px; }
+.lineup-guided .crew-photo .avatar { width: 100% !important; }
+.lineup-guided .sus-label { font-size: 7px; }
 
 /* The reveal: Michael names the culprit, points, and fires them */
 .reveal { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; background: #e6e2d3; }

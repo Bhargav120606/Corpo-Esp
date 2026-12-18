@@ -182,6 +182,8 @@ export function detailedPortrait(id, mood = 'calm', spec = {}, { backdrop = true
   const shirt = ov.shirt ?? looks.shirt ?? '#b98f35';
   const shirtDark = '#785a1c';
   const suit = ov.jacket ?? (id === 'E002' ? '#4b4340' : '#3d425c');
+  const hasSuit = Boolean(suit);
+  const shirtShade = id === 'E003' ? '#adc5e0' : '#b88920';
   const suitDark = '#26283a';
   const suitLight = '#5d627d';
   const tie = ov.tie ?? (looks.accent && looks.outfit === 'tie' ? looks.accent : '#5a3426');
@@ -203,16 +205,22 @@ export function detailedPortrait(id, mood = 'calm', spec = {}, { backdrop = true
   if (style === 2) g.rect(18, 18, 36, 46, hair).rect(20, 22, 2, 36, hairLight);
   if (style === 3) row(3, 8, hair, 5);
 
-  // Suit shoulders & shirt V-neck
-  [[60, 13], [61, 17], [62, 21], [63, 24], [64, 27], [65, 29], [66, 31], [68, 32], [71, 33], [75, 34], [81, 35]].forEach(([y, half]) => row(y, half, suit, 92 - y));
-  g.rect(10, 78, 1, 14, suitDark).rect(61, 78, 1, 14, suitDark);
+  // Suit shoulders & shirt V-neck (or full dress shirt when the person wears no jacket)
+  const torsoColour = hasSuit ? suit : shirt;
+  [[60, 13], [61, 17], [62, 21], [63, 24], [64, 27], [65, 29], [66, 31], [68, 32], [71, 33], [75, 34], [81, 35]].forEach(([y, half]) => row(y, half, torsoColour, 92 - y));
+  if (hasSuit) {
+    g.rect(10, 78, 1, 14, suitDark).rect(61, 78, 1, 14, suitDark);
 
-  for (let y = 56; y < 92; y += 1) row(y, Math.max(0, Math.round(12 - (y - 56) * 0.28)), shirt);
-  for (let y = 58; y < 92; y += 1) {
-    const inner = Math.round(12 - (y - 56) * 0.28);
-    const wide = y < 76 ? 3 + Math.round((y - 58) * 0.22) : Math.max(2, 8 - Math.round((y - 76) * 0.4));
-    g.rect(36 - inner - wide, y, wide, 1, suitLight).rect(36 + inner, y, wide, 1, suitLight);
-    g.rect(36 - inner - 1, y, 1, 1, suitDark).rect(36 + inner, y, 1, 1, suitDark);
+    for (let y = 56; y < 92; y += 1) row(y, Math.max(0, Math.round(12 - (y - 56) * 0.28)), shirt);
+    for (let y = 58; y < 92; y += 1) {
+      const inner = Math.round(12 - (y - 56) * 0.28);
+      const wide = y < 76 ? 3 + Math.round((y - 58) * 0.22) : Math.max(2, 8 - Math.round((y - 76) * 0.4));
+      g.rect(36 - inner - wide, y, wide, 1, suitLight).rect(36 + inner, y, wide, 1, suitLight);
+      g.rect(36 - inner - 1, y, 1, 1, suitDark).rect(36 + inner, y, 1, 1, suitDark);
+    }
+  } else {
+    g.rect(10, 78, 1, 14, shirtShade).rect(61, 78, 1, 14, shirtShade);
+    g.rect(35, 64, 2, 28, shirtShade);
   }
 
   // Neck, collar, and patterned tie
