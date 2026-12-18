@@ -84,91 +84,93 @@ function Compose() {
   );
 }
 
-// The maze is drawn as a little spaceship: dark hull, lit corridors, a few rooms, relay stations to pass, and a crewmate carrying the message.
+// The maze is a cartoon pool: blue water floor, chunky purple walls with a dark front face, thick outlines.
+// It is drawn at twice the size so it stays sharp on every screen.
+const SCALE = 2;
+const PAD = 12; // room around the maze for the outer wall
+const DEPTH = 9; // how tall the walls look
+const mapSize = (maze) => [maze.cols * CELL + PAD * 2, maze.rows * CELL + PAD * 2 + DEPTH];
 const rounded = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+const C = { water: '#5fcde6', waterDeep: '#49bcd9', pool: '#7fdcf0', foam: '#e6fbff', top: '#8b92de', face: '#4d52a3', line: '#23275a', hq: '#3b5bdb', br: '#2f9e5b', relay: '#f59f1a' };
 
-function drawShip(ctx, maze, pos, trail) {
-  const { cols, rows, open, rooms, relays } = maze;
-  const W = cols * CELL;
-  const H = rows * CELL;
-  ctx.fillStyle = '#0a0e1f';
-  ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 70; i += 1) { // stars, fixed per size so they do not flicker
-    const sx = (i * 977 + 131) % W;
-    const sy = (i * 619 + 47) % H;
-    ctx.fillStyle = i % 5 === 0 ? '#9fb0ff' : '#3a4373';
-    ctx.fillRect(sx, sy, 2, 2);
-  }
-  const GAP = 11; // wall thickness on each side of a corridor
+function drawMap(ctx, maze, pos, trail) {
+  const { cols, rows, open, rooms } = maze;
+  const [LW, LH] = mapSize(maze);
+  const mid = (x, y) => [x * CELL + CELL / 2, y * CELL + CELL / 2];
   const lit = (x, y) => trail.has(`${x},${y}`);
-  const passages = (fill, grow, mode) => {
-    ctx.fillStyle = fill;
-    for (let y = 0; y < rows; y += 1) {
-      for (let x = 0; x < cols; x += 1) {
-        const o = open[y * cols + x];
-        const px = x * CELL + GAP - grow;
-        const py = y * CELL + GAP - grow;
-        const size = CELL - GAP * 2 + grow * 2;
-        const on = mode === 'trail' ? lit(x, y) : true;
-        if (!on) continue;
-        ctx.fillRect(px, py, size, size);
-        if (o & 2 && (mode !== 'trail' || lit(x + 1, y))) ctx.fillRect(px, py, size + CELL, size);
-        if (o & 4 && (mode !== 'trail' || lit(x, y + 1))) ctx.fillRect(px, py, size, size + CELL);
-      }
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  ctx.fillStyle = C.water;
+  ctx.fillRect(0, 0, LW, LH);
+  ctx.translate(PAD, PAD);
+
+  ctx.strokeStyle = C.waterDeep; ctx.lineWidth = 2; // a few ripples on the water
+  for (let i = 0; i < cols * rows * 0.35; i += 1) {
+    const rx = ((i * 7919) % (cols * CELL - 20)) + 10;
+    const ry = ((i * 104729) % (rows * CELL - 20)) + 10;
+    ctx.beginPath(); ctx.ellipse(rx, ry, 9 + (i % 3) * 3, 5 + (i % 3) * 2, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  rooms.forEach(([rx, ry]) => { // the three big pools
+    rounded(ctx, rx * CELL + 4, ry * CELL + 4, CELL * 2 - 8, CELL * 2 - 8, 16); ctx.fillStyle = C.pool; ctx.fill();
+    ctx.strokeStyle = C.foam; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
+    rounded(ctx, rx * CELL + 12, ry * CELL + 12, CELL * 2 - 24, CELL * 2 - 24, 10); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  // The route taken: a trail of foam.
+  ctx.strokeStyle = C.foam; ctx.lineWidth = 11; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < cols; x += 1) {
+      if (!lit(x, y)) continue;
+      const [cx, cy] = mid(x, y);
+      ctx.moveTo(cx, cy); ctx.lineTo(cx, cy);
+      if (open[y * cols + x] & 2 && lit(x + 1, y)) { ctx.moveTo(cx, cy); ctx.lineTo(cx + CELL, cy); }
+      if (open[y * cols + x] & 4 && lit(x, y + 1)) { ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + CELL); }
     }
-  };
-  passages('#6f7fc4', 3); // hull edge
-  passages('#222c52', 0); // floor
-  rooms.forEach(([rx, ry]) => { // 2x2 rooms
-    rounded(ctx, rx * CELL + 4, ry * CELL + 4, CELL * 2 - 8, CELL * 2 - 8, 8);
-    ctx.fillStyle = '#6f7fc4'; ctx.fill();
-    rounded(ctx, rx * CELL + 7, ry * CELL + 7, CELL * 2 - 14, CELL * 2 - 14, 6);
-    ctx.fillStyle = '#2d3a6c'; ctx.fill();
-    ctx.fillStyle = '#3d4d88';
-    ctx.fillRect(rx * CELL + 16, ry * CELL + 16, CELL * 2 - 32, CELL * 2 - 32);
-  });
-  ctx.globalAlpha = 0.55;
-  passages('#4fd8ff', -2, 'trail'); // where the message has already travelled
-  ctx.globalAlpha = 1;
+  }
+  ctx.stroke();
 
-  relays.forEach(([x, y]) => { // relay stations, like task markers
-    const cx = x * CELL + CELL / 2;
-    const cy = y * CELL + CELL / 2;
-    const done = lit(x, y);
-    ctx.fillStyle = done ? '#3fd47a' : '#f2c230';
-    ctx.beginPath(); ctx.moveTo(cx, cy - 9); ctx.lineTo(cx + 9, cy); ctx.lineTo(cx, cy + 9); ctx.lineTo(cx - 9, cy); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#0a0e1f'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#0a0e1f'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
-    ctx.fillText(done ? '\u2713' : '!', cx, cy + 4);
-  });
-
-  const pad = (cell, text, colour, glow) => {
-    const [x, y] = cell;
-    ctx.shadowColor = glow; ctx.shadowBlur = 14;
-    rounded(ctx, x * CELL + 5, y * CELL + 5, CELL - 10, CELL - 10, 7);
-    ctx.fillStyle = colour; ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#e9eeff'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
-    ctx.fillText(text, x * CELL + CELL / 2, y * CELL + CELL / 2 + 4);
+  // Walls: every wall segment, plus the outer frame.
+  const walls = new Path2D();
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < cols; x += 1) {
+      const o = open[y * cols + x];
+      if (x < cols - 1 && !(o & 2)) { walls.moveTo((x + 1) * CELL, y * CELL); walls.lineTo((x + 1) * CELL, (y + 1) * CELL); }
+      if (y < rows - 1 && !(o & 4)) { walls.moveTo(x * CELL, (y + 1) * CELL); walls.lineTo((x + 1) * CELL, (y + 1) * CELL); }
+    }
+  }
+  walls.rect(0, 0, cols * CELL, rows * CELL);
+  const T = 13;
+  ctx.lineCap = 'square'; ctx.lineJoin = 'miter';
+  const pass = (dy, outer, inner) => {
+    ctx.save(); ctx.translate(0, dy);
+    ctx.lineWidth = T + 5; ctx.strokeStyle = C.line; ctx.stroke(walls);
+    ctx.lineWidth = T; ctx.strokeStyle = outer; ctx.stroke(walls);
+    if (inner) { ctx.lineWidth = T - 5; ctx.strokeStyle = inner; ctx.stroke(walls); } // a lighter top edge
+    ctx.restore();
   };
-  pad(maze.start, 'HQ', '#3b45c9', '#7f8cff');
-  pad(maze.goal, 'BR', '#17874a', '#5dffa0');
-  crewmate(ctx, pos[0] * CELL + CELL / 2, pos[1] * CELL + CELL / 2);
+  pass(DEPTH, C.face); // the dark front faces first,
+  pass(0, C.top, '#a3a9ec'); // then the lit tops over them
+
+  const node = (cell, text, colour) => { // the two branch offices
+    const [cx, cy] = mid(cell[0], cell[1]);
+    rounded(ctx, cx - 15, cy - 15, 30, 30, 8); ctx.fillStyle = colour; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(text, cx, cy + 4);
+  };
+  node(maze.start, 'HQ', C.hq);
+  node(maze.goal, 'BR', C.br);
+  packet(ctx, ...mid(pos[0], pos[1]));
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-function crewmate(ctx, cx, cy) { // a small bean with a visor, holding the message
-  ctx.fillStyle = 'rgba(0,0,0,.35)';
-  ctx.beginPath(); ctx.ellipse(cx, cy + 12, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#c2517a'; rounded(ctx, cx - 13, cy - 4, 6, 12, 3); ctx.fill(); // backpack
-  ctx.fillStyle = '#e86a9b'; rounded(ctx, cx - 9, cy - 12, 18, 24, 8); ctx.fill(); // body
-  ctx.strokeStyle = '#0a0e1f'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#9be8ff'; rounded(ctx, cx - 1, cy - 8, 11, 8, 4); ctx.fill(); // visor
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(cx + 3, cy - 6, 4, 2);
-  ctx.fillStyle = '#f2c230'; ctx.fillRect(cx - 5, cy + 2, 10, 7); // the envelope
-  ctx.strokeStyle = '#0a0e1f'; ctx.lineWidth = 1.5; ctx.strokeRect(cx - 5, cy + 2, 10, 7);
-  ctx.beginPath(); ctx.moveTo(cx - 5, cy + 2); ctx.lineTo(cx, cy + 6); ctx.lineTo(cx + 5, cy + 2); ctx.stroke();
+function packet(ctx, cx, cy) { // the message: a yellow envelope floating on the water
+  ctx.fillStyle = 'rgba(35, 39, 90, 0.25)';
+  ctx.beginPath(); ctx.ellipse(cx, cy + 12, 12, 4, 0, 0, Math.PI * 2); ctx.fill();
+  rounded(ctx, cx - 13, cy - 9, 26, 19, 3); ctx.fillStyle = '#ffd43b'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = C.line; ctx.stroke();
+  ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 12, cy - 8); ctx.lineTo(cx, cy + 2); ctx.lineTo(cx + 12, cy - 8); ctx.stroke();
+  ctx.fillStyle = '#e8590c'; ctx.beginPath(); ctx.arc(cx, cy + 2, 2.5, 0, Math.PI * 2); ctx.fill(); // the seal
 }
 
 function Maze({ seed }) {
@@ -199,18 +201,24 @@ function Maze({ seed }) {
 
   useEffect(() => {
     const ctx = canvas.current.getContext('2d');
-    drawShip(ctx, maze, pos, trail);
+    drawMap(ctx, maze, pos, trail);
   }, [maze, pos, trail]);
 
   return (
     <div className="sm-card">
       <h3>Delivering your message</h3>
       <Route />
-      <p className="sm-muted">Guide the message from the {FROM_BRANCH.short} (HQ) to the {TO_BRANCH.short} (BR), passing the relay stations if you can. Arrow keys or W A S D.</p>
+      <p className="sm-muted">Route the message from the {FROM_BRANCH.short} (HQ) to the {TO_BRANCH.short} (BR). Use the arrow keys or W A S D.</p>
       <div className="sm-maze-wrap">
-        <canvas ref={canvas} className="sm-maze" width={maze.cols * CELL} height={maze.rows * CELL} tabIndex={0} aria-label="Maze. Use the arrow keys to move the message." />
+        <canvas ref={canvas} className="sm-maze" width={mapSize(maze)[0] * SCALE} height={mapSize(maze)[1] * SCALE} style={{ width: mapSize(maze)[0] }} tabIndex={0} aria-label="Maze. Use the arrow keys to move the message." />
         <div className="sm-side-info">
-          <p className="sm-stat"><b>{trail.size}</b> {trail.size === 1 ? "corridor" : "corridors"} explored<br /><b>{maze.relays.filter(([x, y]) => trail.has(`${x},${y}`)).length}/{maze.relays.length}</b> relays reached</p>
+          <div className="sm-stats">
+            <div><b>{trail.size}</b><span>{trail.size === 1 ? 'path' : 'paths'} explored</span></div>
+          </div>
+          <ul className="sm-legend" aria-label="Map key">
+            <li><i className="hq" />HQ, where it starts</li>
+            <li><i className="br" />Branch, where it must arrive</li>
+          </ul>
           <div className="sm-pad" aria-label="Move">
             {['up', 'left', 'down', 'right'].map((d) => <button key={d} type="button" className={d} onClick={() => move(d)} aria-label={d}>{{ up: '▲', left: '◀', down: '▼', right: '▶' }[d]}</button>)}
           </div>

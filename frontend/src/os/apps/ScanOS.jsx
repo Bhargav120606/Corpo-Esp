@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../../DataContext.jsx';
 import { useOs } from '../OsContext.js';
-import { FIX_ALL_CMD, SEVERITY, buildThreats, quarantineCmd, clearScan, loadScan, onScanChange, saveScan } from '../scanos/threats.js';
+import { FIX_ALL_CMD, SEVERITY, buildThreats, quarantineCmd, clearScan, loadScan, onScanChange, openCount, planScan, saveScan } from '../scanos/threats.js';
 import '../../styles/scanos.css';
 
 // What the scan "looks at", stage by stage. Names are part of the game's pretend computer.
@@ -23,6 +23,7 @@ export default function ScanOS() {
   const [saved, setSaved] = useState(() => { clearScan(); return loadScan(); });
   const [phase, setPhase] = useState('ready');
   const [copied, setCopied] = useState('');
+  const [plan, setPlan] = useState(null); // what the running scan will find
   useEffect(() => onScanChange(() => setSaved(loadScan())), []);
 
   const list = campaigns.data ?? [];
@@ -43,8 +44,8 @@ export default function ScanOS() {
     try { await navigator.clipboard.writeText(cmd); setCopied(cmd); setTimeout(() => setCopied(''), 1600); } catch { /* clipboard blocked: the command is on screen */ }
   };
 
-  if (phase === 'ready') return <Ready saved={saved} onStart={() => setPhase('scanning')} onLast={() => setPhase('results')} />;
-  if (phase === 'scanning') return <Scanning onDone={() => { saveScan(list); setPhase('results'); }} onCancel={() => setPhase('ready')} />;
+  if (phase === 'ready') return <Ready saved={saved} onStart={() => { setPlan(saved.scannedAt ? { threats: saved.threats, fixed: saved.fixed } : planScan()); setPhase('scanning'); }} onLast={() => setPhase('results')} />;
+  if (phase === 'scanning') return <Scanning flags={openCount(plan, list)} onDone={() => { saveScan(list, plan); setPhase('results'); }} onCancel={() => setPhase('ready')} />;
 
   return (
     <div className="scanos">
@@ -104,7 +105,7 @@ export default function ScanOS() {
 function Ready({ saved, onStart, onLast }) {
   return (
     <div className="scanos scanos-center">
-      <div className="scanos-radar idle" aria-hidden="true" />
+      <Radar idle />
       <h2>ScanOS</h2>
       <p>Run a system scan? ScanOS checks the programs, startup items, network ports, accounts, mail gateway and settings of this computer for threats.</p>
       <p className="scanos-note">This is a training simulation. It scans the game&apos;s pretend computer, not your real one, and nothing leaves your browser.</p>
@@ -116,13 +117,55 @@ function Ready({ saved, onStart, onLast }) {
   );
 }
 
-// Items the scan flags as suspicious while it runs. They only decorate the animation; the real results come from saveScan.
-const SUSPICIOUS = new Set(['kbd_helper.exe', 'HKCU\\Run\\kbd_helper', 'port 7070', 'intern.temp', 'autorun.inf', 'campaigns.db', 'mail_sync.exe']);
-const FLAT = STAGES.flatMap((s, stage) => s.items.map((name) => ({ name, stage, sus: SUSPICIOUS.has(name) })));
+// The scan screen flags as many items as the scan really finds. Which items they are is only decoration.
+const FLAT = STAGES.flatMap((s, stage) => s.items.map((name) => ({ name, stage })));
 const STARTS = STAGES.map((_, i) => STAGES.slice(0, i).reduce((n, s) => n + s.items.length, 0));
-const blipAt = (i) => { const a = (i * 137.5) % 360; const r = 22 + ((i * 53) % 55); return { left: `${50 + r * Math.cos((a * Math.PI) / 180) * 0.9}%`, top: `${50 + r * Math.sin((a * Math.PI) / 180) * 0.9}%` }; };
+const blipAt = (i) => { const a = ((i * 137.5) % 360) * (Math.PI / 180); const r = 0.25 + (((i * 53) % 55) / 100); return { x: Math.cos(a) * r, y: Math.sin(a) * r }; };
 
-function Scanning({ onDone, onCancel }) {
+// A radar drawn on a tiny canvas (45 x 45 dots) and scaled up with hard edges, so every dot is a visible square.
+const DOTS = 45;
+const C = (DOTS - 1) / 2;
+function Radar({ idle = false, blips = [] }) {
+  const ref = useRef(null);
+  const angle = useRef(0);
+  const blipsRef = useRef(blips);
+  blipsRef.current = blips;
+  useEffect(() => {
+    const ctx = ref.current.getContext('2d');
+    const draw = () => {
+      ctx.clearRect(0, 0, DOTS, DOTS);
+      for (let y = 0; y < DOTS; y += 1) {
+        for (let x = 0; x < DOTS; x += 1) {
+          const dx = x - C; const dy = y - C;
+          const d = Math.hypot(dx, dy);
+          if (d > C + 0.5) continue;
+          let colour = idle ? '#0b0c1d' : '#0b1f14';
+          if (d > C - 1) colour = idle ? '#3a3e72' : '#4ade80'; // the rim
+          else if (Math.abs(d - C * 0.33) < 0.6 || Math.abs(d - C * 0.66) < 0.6) colour = idle ? '#1b1d3a' : '#14502b'; // the rings
+          else if (dx === 0 || dy === 0) colour = idle ? '#1b1d3a' : '#14502b'; // the cross
+          if (!idle && d < C - 1) {
+            let behind = angle.current - Math.atan2(dy, dx); // how far the sweep has moved past this dot
+            behind = ((behind % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            if (behind < 1.3) colour = ['#4ade80', '#33b562', '#26874b', '#1b6139'][Math.min(3, Math.floor(behind / 0.33))];
+          }
+          ctx.fillStyle = colour;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+      ctx.fillStyle = '#ff6b5e';
+      blipsRef.current.forEach((b) => { // a 2 x 2 dot that blinks
+        if (Math.floor(Date.now() / 500) % 2) ctx.fillRect(Math.round(C + b.x * C) - 1, Math.round(C + b.y * C) - 1, 2, 2);
+      });
+    };
+    draw();
+    if (idle) return undefined;
+    const t = setInterval(() => { angle.current = (angle.current + 0.28) % (2 * Math.PI); draw(); }, 90); // steps, not a smooth turn
+    return () => clearInterval(t);
+  }, [idle]);
+  return <canvas ref={ref} className="scanos-radar" width={DOTS} height={DOTS} aria-hidden="true" />;
+}
+
+function Scanning({ flags, onDone, onCancel }) {
   const total = FLAT.length * TICKS_PER_ITEM;
   const [tick, setTick] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -139,19 +182,18 @@ function Scanning({ onDone, onCancel }) {
   const idx = Math.min(Math.floor(tick / TICKS_PER_ITEM), FLAT.length - 1);
   const current = FLAT[idx];
   const pct = Math.min(100, Math.round((tick / total) * 100));
-  const flagged = FLAT.slice(0, idx + 1).filter((x) => x.sus);
+  // Spread the flags evenly along the scan, so the count reaches exactly `flags` at the end.
+  const flagAt = useMemo(() => new Set(Array.from({ length: flags }, (_, k) => Math.floor(((k + 0.5) * FLAT.length) / flags))), [flags]);
+  const flagged = FLAT.filter((x, k) => k <= idx && flagAt.has(k));
 
   return (
     <div className="scanos scanos-center">
-      <div className={`scanos-radar ${paused ? 'idle' : ''}`} aria-hidden="true">
-        {!paused && <i />}
-        {flagged.map((f) => <b key={f.name} className="blip" style={blipAt(FLAT.indexOf(f))} />)}
-      </div>
+      <Radar idle={paused} blips={flagged.map((f) => blipAt(FLAT.indexOf(f)))} />
       <h2>{paused ? 'Paused' : 'Scanning...'}</h2>
       <p className="scanos-stage" role="status" aria-live="polite">{STAGES[current.stage].name}</p>
       <div className="scanos-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Scan progress"><i style={{ width: `${pct}%` }} /></div>
       <p className="scanos-file">{current.name}</p>
-      <p className="scanos-note">{pct}% · {flagged.length === 0 ? 'nothing suspicious yet' : <strong className="scanos-hit">{flagged.length} suspicious found</strong>}</p>
+      <p className="scanos-note">{pct}% · {flagged.length === 0 ? 'no threats yet' : <strong className="scanos-hit">{flagged.length} threat{flagged.length === 1 ? '' : 's'} found</strong>}</p>
       <div className="scanos-actions">
         <button type="button" className="button button-main" onClick={() => setPaused((p) => !p)}>{paused ? 'Resume' : 'Pause'}</button>
         <button type="button" className="button" onClick={onCancel}>Cancel</button>

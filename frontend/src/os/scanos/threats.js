@@ -97,14 +97,20 @@ const empty = () => ({ scannedAt: null, found: [], fixed: {}, threats: [] });
 
 export const loadScan = () => ({ ...empty(), ...db.get(TABLE, KEY, {}) });
 
-/**
- * Runs a new scan: picks a random set of system threats and remembers it.
- * With four or more found, one of them was already handled by the system, so the list mixes fixed and open items.
- */
-export function saveScan(campaigns = []) {
+/** Decides what a scan will find, before it runs, so the scan screen and the results agree. With 4 or more system threats, one was already handled. */
+export function planScan() {
   const threats = pickSystemThreats();
   const fixed = {};
   if (threats.length >= 4) fixed[rand(threats).id] = new Date().toISOString();
+  return { threats, fixed };
+}
+
+/** How many threats are still open in a plan: its unfixed system threats plus the active phishing campaigns. */
+export const openCount = (plan, campaigns = []) => plan.threats.filter((t) => !plan.fixed[t.id]).length + campaigns.filter((c) => !c.quarantined).length;
+
+/** Remembers a finished scan. Pass the plan the scan screen was showing. */
+export function saveScan(campaigns = [], plan = planScan()) {
+  const { threats, fixed } = plan;
   return db.set(TABLE, KEY, { scannedAt: new Date().toISOString(), found: buildThreats(campaigns, threats).map((t) => t.id), fixed, threats });
 }
 

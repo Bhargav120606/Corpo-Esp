@@ -76,13 +76,21 @@
 .sm-learn { margin: 0; padding: 12px 14px; font-size: 12px; line-height: 1.6; border: 2px dashed var(--blue); background: #eef0ff; }
 .sm-learn b { color: var(--blue); }
 .sm-maze-wrap { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
-.sm-maze { max-width: 100%; height: auto; border: 4px solid #1b1d3a; border-radius: 12px; box-shadow: 0 0 0 3px #6f7fc4, 5px 6px 0 #1b1d3a; background: #0a0e1f; outline: none; }
-.sm-maze:focus-visible { outline: 3px solid var(--blue); }
-.sm-side-info { display: grid; gap: 10px; }
-.sm-stat { margin: 0; font-size: 12px; }
-.sm-stat b { font-size: 20px; }
-.sm-pad { display: grid; grid-template-columns: repeat(3, 40px); gap: 4px; }
-.sm-pad button { padding: 6px 0; }
+.sm-maze { max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 3px #23275a, 4px 5px 0 3px #23275a; background: #5fcde6; outline: none; }
+.sm-maze:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sm-side-info { display: grid; gap: 12px; align-content: start; min-width: 190px; }
+.sm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sm-stats div { padding: 8px 10px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; }
+.sm-stats b { display: block; font-size: 20px; line-height: 1.2; }
+.sm-stats span { font-size: 11px; color: #475569; }
+.sm-progress { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+.sm-progress i { display: block; height: 100%; background: #16a34a; transition: width 0.2s ease; }
+.sm-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12px; color: #334155; }
+.sm-legend li { display: flex; align-items: center; gap: 8px; }
+.sm-legend i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sm-legend .hq { background: #2563eb; } .sm-legend .br { background: #16a34a; } .sm-legend .relay { background: #f59e0b; border-radius: 50%; }
+.sm-pad { display: grid; grid-template-columns: repeat(3, 40px); gap: 4px; justify-content: start; }
+.sm-pad button { padding: 6px 0; border-radius: 6px; }
 .sm-pad .up { grid-column: 2; }
 .sm-pad .left { grid-column: 1; grid-row: 2; }
 .sm-pad .down { grid-column: 2; grid-row: 2; }

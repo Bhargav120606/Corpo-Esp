@@ -36,11 +36,8 @@
 .scanos-foot { font-size: 12.5px !important; color: #9aa0c8; }
 .scanos-foot .link-button { color: #9aa0c8; }
 
-.scanos-radar { position: relative; width: 150px; height: 150px; border-radius: 50%; border: 3px solid #4ade80; background:
-  radial-gradient(circle, transparent 0 28%, rgba(74, 222, 128, 0.25) 28% 29%, transparent 29% 56%, rgba(74, 222, 128, 0.25) 56% 57%, transparent 57%), #0b1f14; overflow: hidden; margin-bottom: 8px; }
-.scanos-radar.idle { border-color: #3a3e72; background: #0b0c1d; }
-.scanos-radar i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(74, 222, 128, 0.7), transparent 25%); animation: scanos-sweep 1.6s linear infinite; }
-@keyframes scanos-sweep { to { transform: rotate(360deg); } }
+/* The radar is a 45 x 45 canvas drawn up big with hard pixel edges. */
+.scanos-radar { width: 180px; height: 180px; image-rendering: pixelated; margin-bottom: 8px; display: block; }
 .scanos-stage { color: var(--yellow, #f2c230); font-weight: 700; }
 .scanos-bar { width: min(460px, 90%); height: 16px; margin-top: 8px; background: #0b0c1d; border: 2px solid #4ade80; }
 .scanos-bar i { display: block; height: 100%; background: #4ade80; transition: width 0.15s linear; }
@@ -48,10 +45,8 @@
 .scanos-stages { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 16px; margin: 10px 0 0; padding: 0; width: min(560px, 95%); text-align: left; font-size: 13px; color: #6b7099; }
 .scanos-stages .done { color: #4ade80; }
 .scanos-stages .now { color: var(--yellow, #f2c230); font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .scanos-radar i { animation-duration: 6s; } .scanos-bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .scanos-bar i { transition: none; } }
 .scanos-code .cursor { width: 14px; height: 26px; background: #4ade80; vertical-align: -5px; }
 
 /* ---- The scan in progress ---- */
-.scanos-radar .blip { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #ff6b5e; box-shadow: 0 0 8px 2px #ff6b5e; animation: scanos-blip 1.2s ease-in-out infinite; }
-@keyframes scanos-blip { 50% { transform: scale(1.5); opacity: 0.6; } }
 .scanos-hit { color: #ff6b5e; }
